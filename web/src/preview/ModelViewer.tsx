@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { authorized, failure } from '../api';
 import { formatSize, type LibraryFile } from '../library/types';
+import { describeProblem } from './problem';
 import type { View, Viewer } from './scene';
 
 const views: [View, string][] = [
@@ -21,7 +22,11 @@ export default function ModelViewer({
   const viewer = useRef<Viewer | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   // The outcome belongs to one file; for any other one the viewer is still loading.
-  const [outcome, setOutcome] = useState<{ id: string; state: 'ready' | 'error' } | null>(null);
+  const [outcome, setOutcome] = useState<{
+    id: string;
+    state: 'ready' | 'error';
+    reason?: string;
+  } | null>(null);
   const state = outcome?.id === file.id ? outcome.state : 'loading';
   const tooLarge = file.sizeBytes > warningMegabytes * 1024 * 1024 && !confirmed;
   const { id, format } = file;
@@ -37,8 +42,10 @@ export default function ModelViewer({
       if (abort.signal.aborted) return;
       viewer.current = createViewer(container.current!, data, format);
       setOutcome({ id, state: 'ready' });
-    })().catch(() => {
-      if (!abort.signal.aborted) setOutcome({ id, state: 'error' });
+    })().catch((error: unknown) => {
+      if (!abort.signal.aborted) {
+        setOutcome({ id, state: 'error', reason: describeProblem(error) });
+      }
     });
     return () => {
       abort.abort();
@@ -64,7 +71,9 @@ export default function ModelViewer({
   return (
     <section aria-label={`3D-Vorschau von ${file.name}`}>
       {state === 'loading' && <p role="status">3D-Vorschau wird geladen …</p>}
-      {state === 'error' && <p role="alert">Die 3D-Vorschau ist nicht möglich.</p>}
+      {state === 'error' && (
+        <p role="alert">Die 3D-Vorschau ist nicht möglich. {outcome?.reason}</p>
+      )}
       <div ref={container} className="viewer" hidden={state === 'error'} />
       {state === 'ready' && (
         <div className="toolbar" role="group" aria-label="Ansicht">

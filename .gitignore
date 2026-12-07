@@ -491,3 +491,4 @@ src/PrintLib.Api/wwwroot/
 
 # Own test models, not part of the repository
 /samples/
+/stl/

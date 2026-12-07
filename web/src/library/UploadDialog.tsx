@@ -1,5 +1,6 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { authorized, failure } from '../api';
+import { describeProblem } from '../preview/problem';
 import { createThumbnail } from '../preview/thumbnails';
 import type { LibraryConfig, LibraryFile } from './types';
 
@@ -69,7 +70,16 @@ export default function UploadDialog({
     if (!response.ok) throw await failure(response);
     const { file } = (await response.json()) as { file: LibraryFile };
     // A missing thumbnail is created now; if that fails, the detail page tries again.
-    if (!file.thumbnailVersion) await createThumbnail(file).catch(() => undefined);
+    if (!file.thumbnailVersion) {
+      try {
+        await createThumbnail(file);
+      } catch (error) {
+        return {
+          state: 'done',
+          message: `gespeichert, ohne Vorschaubild: ${describeProblem(error)}`,
+        };
+      }
+    }
     return { state: 'done', message: 'gespeichert' };
   }
 
