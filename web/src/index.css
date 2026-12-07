@@ -9,3 +9,67 @@ main {
   margin: 0 auto;
   padding: 1rem;
 }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+}
+
+nav a[aria-current='page'] {
+  font-weight: bold;
+}
+
+nav button {
+  margin-left: auto;
+}
+
+form,
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.field input {
+  width: min(24rem, 100%);
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+}
+
+:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 2px;
+}
+
+.error {
+  color: light-dark(#a30000, #ff9a9a);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.8rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}

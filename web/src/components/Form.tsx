@@ -1,0 +1,62 @@
+import { type InputHTMLAttributes, type ReactNode, type SubmitEvent, useId, useState } from 'react';
+
+export function Field({
+  label,
+  hint,
+  ...input
+}: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} required {...input} />
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
+    </div>
+  );
+}
+
+/** A form that shows errors and the success message of its submit action. */
+export function Form({
+  submitLabel,
+  onSubmit,
+  children,
+}: {
+  submitLabel: string;
+  onSubmit: (data: Record<string, string>, form: HTMLFormElement) => Promise<string | void>;
+  children: ReactNode;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      setMessage((await onSubmit(data, form)) ?? '');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Unbekannter Fehler.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit}>
+      {children}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {message && <p role="status">{message}</p>}
+      <button type="submit" disabled={busy}>
+        {submitLabel}
+      </button>
+    </form>
+  );
+}

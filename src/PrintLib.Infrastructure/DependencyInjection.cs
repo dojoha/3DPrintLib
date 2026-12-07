@@ -12,7 +12,7 @@ public static class DependencyInjection
     public const string ReadinessTag = "ready";
 
     // Pinned instead of auto-detected, so that startup does not need a running database.
-    private static readonly MariaDbServerVersion ServerVersion = new(new Version(12, 3, 0));
+    internal static readonly MariaDbServerVersion ServerVersion = new(new Version(12, 3, 0));
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -39,6 +39,8 @@ public static class DependencyInjection
 
             options.UseMySql(connectionString, ServerVersion);
         });
+
+        services.AddAuth(configuration);
 
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: [ReadinessTag]);
 

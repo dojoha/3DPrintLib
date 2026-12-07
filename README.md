@@ -2,8 +2,8 @@
 
 3D-Druck Bibliothek: selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten.
 
-**Stand:** Grundgerüst. Die Anwendung startet, verbindet sich mit der Datenbank und zeigt eine leere Startseite.
-Es gibt noch keine fachlichen Funktionen und keine Anmeldung.
+**Stand:** Benutzer und Anmeldung sind umgesetzt ([Details](docs/01-benutzer-und-auth.md)). Bibliothek,
+Druckhistorie und Filamente folgen.
 
 ## Betrieb mit Docker
 
@@ -11,7 +11,7 @@ Voraussetzung: Docker mit Compose-Plugin.
 
 ```bash
 cp .env.example .env
-nano .env                        # DB_PASSWORD und DB_ROOT_PASSWORD setzen
+nano .env                        # DB_PASSWORD, DB_ROOT_PASSWORD, JWT_SIGNING_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
 docker compose up -d --build
 docker compose ps                # beide Dienste sollen "healthy" sein
 curl http://localhost:8080/health/ready
@@ -42,12 +42,18 @@ Werte in `.env` (Docker):
 | `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
 | `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
 | `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe [ADR 0003](docs/adr/0003-datei-speicherkonzept.md) |
+| `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |
+| `REGISTRATION_ENABLED` | `false` | Offene Registrierung |
+| `PUBLIC_URL` | `http://localhost:8080` | Basis für Links in E-Mails |
+| `TRUSTED_PROXIES` | leer | Adressen eines Reverse-Proxys |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | leer / `587` | E-Mail-Versand |
 
 Die Datenbankpasswörter gelten ab der ersten Initialisierung des Volumes. Eine spätere Änderung in `.env`
 ändert die Passwörter in der Datenbank nicht.
 
 Ohne Docker liest die Anwendung `ConnectionStrings__Default`, `Database__MigrateOnStartup`, `LIBRARY_PATH`,
-`THUMBNAIL_PATH` und `IMPORT_ROOTS` aus der Umgebung.
+`THUMBNAIL_PATH`, `IMPORT_ROOTS`, `KEYS_PATH` und die obigen Variablen aus der Umgebung.
 
 ## Entwicklung
 

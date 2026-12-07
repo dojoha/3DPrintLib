@@ -45,6 +45,9 @@ jobs:
     env:
       DB_PASSWORD: ci-only-password
       DB_ROOT_PASSWORD: ci-only-root-password
+      JWT_SIGNING_KEY: ci-only-signing-key-ci-only-signing-key
+      ADMIN_EMAIL: admin@example.org
+      ADMIN_PASSWORD: ci-only-admin-password
     steps:
       - uses: actions/checkout@v7
       - run: docker compose build
