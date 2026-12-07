@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
 import ModelViewer from '../preview/ModelViewer';
+import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
 import { createThumbnail } from '../preview/thumbnails';
 import {
@@ -51,21 +52,6 @@ export default function FilePage() {
         show(d);
         setCategories(c);
         setConfig(limits);
-        // First view of a file without a preview image: render it, unless the file is large.
-        if (
-          !d.file.thumbnailVersion &&
-          d.file.sizeBytes <= limits.previewWarningMegabytes * 1024 * 1024
-        ) {
-          createThumbnail(d.file)
-            .then((version) =>
-              setDetail((current) =>
-                current
-                  ? { ...current, file: { ...current.file, thumbnailVersion: version } }
-                  : current,
-              ),
-            )
-            .catch(() => undefined);
-        }
       })
       .catch((e: Error) => setError(e.message));
   }, [id, show]);
@@ -77,6 +63,18 @@ export default function FilePage() {
   const { file, printSettings: settings } = detail;
   const folder = file.path.split('/').slice(0, -1).join('/');
   const fileName = file.path.split('/').at(-1)!;
+
+  // Files without a preview image get one as soon as the model is shown.
+  function addThumbnail() {
+    if (file.thumbnailVersion) return;
+    createThumbnail(file)
+      .then((version) =>
+        setDetail((current) =>
+          current ? { ...current, file: { ...current.file, thumbnailVersion: version } } : current,
+        ),
+      )
+      .catch((e: unknown) => setError(`Kein Vorschaubild: ${describeProblem(e)}`));
+  }
 
   async function download() {
     const response = await authorized(`/api/files/${file.id}/content`);
@@ -116,7 +114,13 @@ export default function FilePage() {
           {error}
         </p>
       )}
-      {config && <ModelViewer file={file} warningMegabytes={config.previewWarningMegabytes} />}
+      {config && (
+        <ModelViewer
+          file={file}
+          warningMegabytes={config.previewWarningMegabytes}
+          onReady={addThumbnail}
+        />
+      )}
 
       <h2>Eigenschaften</h2>
       <Thumbnail id={file.id} version={file.thumbnailVersion} />

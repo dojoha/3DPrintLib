@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { Form, Field } from '../components/Form';
+import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
+import { createThumbnail } from '../preview/thumbnails';
 import {
   type Category,
   formatNames,
@@ -26,6 +28,7 @@ export default function LibraryPage() {
   const [config, setConfig] = useState<LibraryConfig | null>(null);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [thumbnailProblem, setThumbnailProblem] = useState('');
   const [revision, setRevision] = useState(0);
   const [layout, setLayout] = useState(() => localStorage.getItem('layout') ?? 'tiles');
 
@@ -83,6 +86,24 @@ export default function LibraryPage() {
       })
       .catch((e: Error) => setError(e.message));
   }, [revision]);
+
+  // Renders missing preview images of the shown files, one after the other. Large files are
+  // left to the detail page, where loading them is confirmed first.
+  const limit = (config?.previewWarningMegabytes ?? 0) * 1024 * 1024;
+  useEffect(() => {
+    // The upload dialog creates the thumbnails of its own files.
+    if (uploading) return;
+    for (const file of files) {
+      if (file.thumbnailVersion || file.status === 'Missing' || file.sizeBytes > limit) continue;
+      createThumbnail(file)
+        .then((version) =>
+          setFiles((current) =>
+            current.map((f) => (f.id === file.id ? { ...f, thumbnailVersion: version } : f)),
+          ),
+        )
+        .catch((e: unknown) => setThumbnailProblem(describeProblem(e)));
+    }
+  }, [files, limit, uploading]);
 
   function changeLayout(next: string) {
     localStorage.setItem('layout', next);
@@ -194,6 +215,7 @@ export default function LibraryPage() {
         </p>
       )}
       <p role="status">{total} Dateien</p>
+      {thumbnailProblem && <p>Vorschaubilder konnten nicht erzeugt werden: {thumbnailProblem}</p>}
 
       <ul className={layout === 'tiles' ? 'tiles' : 'list'}>
         {files.map((file) => (

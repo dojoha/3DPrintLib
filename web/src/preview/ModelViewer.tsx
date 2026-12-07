@@ -14,9 +14,12 @@ const views: [View, string][] = [
 export default function ModelViewer({
   file,
   warningMegabytes,
+  onReady,
 }: {
   file: Pick<LibraryFile, 'id' | 'name' | 'format' | 'sizeBytes'>;
   warningMegabytes: number;
+  /** Called once the model is shown, which proves that the browser can render it. */
+  onReady?: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
@@ -30,6 +33,10 @@ export default function ModelViewer({
   const state = outcome?.id === file.id ? outcome.state : 'loading';
   const tooLarge = file.sizeBytes > warningMegabytes * 1024 * 1024 && !confirmed;
   const { id, format } = file;
+  const ready = useRef(onReady);
+  useEffect(() => {
+    ready.current = onReady;
+  });
 
   useEffect(() => {
     if (tooLarge) return;
@@ -42,6 +49,7 @@ export default function ModelViewer({
       if (abort.signal.aborted) return;
       viewer.current = createViewer(container.current!, data, format);
       setOutcome({ id, state: 'ready' });
+      ready.current?.();
     })().catch((error: unknown) => {
       if (!abort.signal.aborted) {
         setOutcome({ id, state: 'error', reason: describeProblem(error) });
