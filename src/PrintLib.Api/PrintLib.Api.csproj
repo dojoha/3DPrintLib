@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <ProjectReference Include="..\PrintLib.Application\PrintLib.Application.csproj" />
+    <ProjectReference Include="..\PrintLib.Infrastructure\PrintLib.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

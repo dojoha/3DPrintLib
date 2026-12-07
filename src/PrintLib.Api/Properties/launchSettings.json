@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5080",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "LIBRARY_PATH": "C:\\PrintLibData\\library",
+        "THUMBNAIL_PATH": "C:\\PrintLibData\\thumbnails"
+      }
+    }
+  }
+}

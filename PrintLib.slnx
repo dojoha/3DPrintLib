@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrintLib.Api/PrintLib.Api.csproj" />
+    <Project Path="src/PrintLib.Application/PrintLib.Application.csproj" />
+    <Project Path="src/PrintLib.Domain/PrintLib.Domain.csproj" />
+    <Project Path="src/PrintLib.Infrastructure/PrintLib.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PrintLib.IntegrationTests/PrintLib.IntegrationTests.csproj" />
+    <Project Path="tests/PrintLib.UnitTests/PrintLib.UnitTests.csproj" />
+  </Folder>
+</Solution>

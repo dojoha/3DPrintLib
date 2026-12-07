@@ -1,3 +1,96 @@
 # 3DPrintLib
 
-3D-Druck Biblothek zur Verwaltung von 3D-Druck Dateien
+3D-Druck Bibliothek: selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten.
+
+**Stand:** Grundgerüst. Die Anwendung startet, verbindet sich mit der Datenbank und zeigt eine leere Startseite.
+Es gibt noch keine fachlichen Funktionen und keine Anmeldung.
+
+## Betrieb mit Docker
+
+Voraussetzung: Docker mit Compose-Plugin.
+
+```bash
+cp .env.example .env
+nano .env                        # DB_PASSWORD und DB_ROOT_PASSWORD setzen
+docker compose up -d --build
+docker compose ps                # beide Dienste sollen "healthy" sein
+curl http://localhost:8080/health/ready
+```
+
+Danach ist die Oberfläche unter `http://<IP-des-Hosts>:8080` erreichbar. Protokolle: `docker compose logs -f app`.
+
+Die Anwendung spricht nur HTTP. Außerhalb eines vertrauenswürdigen Netzes gehört ein Reverse-Proxy mit TLS davor.
+
+### Aktualisieren
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+## Konfiguration
+
+Werte in `.env` (Docker):
+
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `DB_PASSWORD` | – (Pflicht) | Passwort des Datenbankbenutzers |
+| `DB_ROOT_PASSWORD` | – (Pflicht) | Root-Passwort der MariaDB |
+| `APP_PORT` | `8080` | Port auf dem Docker-Host |
+| `MIGRATE_ON_STARTUP` | `true` | Migrationen beim Start anwenden |
+| `LIBRARY_HOST_PATH` | Docker-Volume | Bibliotheksverzeichnis auf dem Host |
+| `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
+| `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
+| `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe [ADR 0003](docs/adr/0003-datei-speicherkonzept.md) |
+
+Die Datenbankpasswörter gelten ab der ersten Initialisierung des Volumes. Eine spätere Änderung in `.env`
+ändert die Passwörter in der Datenbank nicht.
+
+Ohne Docker liest die Anwendung `ConnectionStrings__Default`, `Database__MigrateOnStartup`, `LIBRARY_PATH`,
+`THUMBNAIL_PATH` und `IMPORT_ROOTS` aus der Umgebung.
+
+## Entwicklung
+
+Voraussetzungen: .NET 10 SDK (Visual Studio 2026), Node.js ab 24; für Integrationstests Docker.
+
+```bash
+dotnet run --project src/PrintLib.Api     # http://localhost:5080, Swagger UI unter /swagger
+cd web && npm install && npm run dev      # Frontend mit Proxy auf das Backend
+```
+
+### Tests
+
+```bash
+dotnet test --project tests/PrintLib.UnitTests
+dotnet test --solution PrintLib.slnx      # inkl. Integrationstests (Docker nötig)
+cd web && npm test
+```
+
+Auf einem Linux-Host ohne .NET SDK laufen alle Backend-Tests in einem Container:
+
+```bash
+docker run --rm -v "$PWD":/source:ro \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --add-host host.docker.internal:host-gateway \
+  -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal \
+  mcr.microsoft.com/dotnet/sdk:10.0 \
+  sh -c "cp -r /source /tmp/src && cd /tmp/src && dotnet test --solution PrintLib.slnx"
+```
+
+## Architektur
+
+```
+src/PrintLib.Domain          Entities, Value Objects
+src/PrintLib.Application     Use Cases, Schnittstellen
+src/PrintLib.Infrastructure  EF Core, Dateisystem, Parser
+src/PrintLib.Api             Controller, DTOs, Start der Anwendung
+web/                         React-Frontend (Vite)
+tests/                       Unit- und Integrationstests
+```
+
+Entscheidungen: [Stack](docs/adr/0001-technologie-stack.md), [Schichtung](docs/adr/0002-schichtung.md),
+[Datei-Speicherkonzept](docs/adr/0003-datei-speicherkonzept.md).
+
+## Lizenz
+
+[MIT](LICENSE)

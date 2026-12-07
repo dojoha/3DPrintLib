@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    image: printlib:local
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ConnectionStrings__Default: "Server=db;Port=3306;Database=printlib;User=printlib;Password=${DB_PASSWORD:?set DB_PASSWORD in .env}"
+      Database__MigrateOnStartup: "${MIGRATE_ON_STARTUP:-true}"
+      IMPORT_ROOTS: "${IMPORT_ROOTS:-default=/import/default}"
+    volumes:
+      - "${LIBRARY_HOST_PATH:-library-data}:/data/library"
+      - thumbnail-data:/data/thumbnails
+      - "${IMPORT_HOST_PATH:-./import}:/import/default:${IMPORT_MOUNT_MODE:-ro}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:12.3
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: printlib
+      MARIADB_USER: printlib
+      MARIADB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}"
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  db-data:
+  library-data:
+  thumbnail-data:
