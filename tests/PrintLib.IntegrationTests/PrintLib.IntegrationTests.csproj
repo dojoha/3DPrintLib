@@ -11,6 +11,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.MariaDb" />
     <ProjectReference Include="..\..\src\PrintLib.Api\PrintLib.Api.csproj" />
+    <Compile Include="..\PrintLib.UnitTests\TestModels.cs" Link="TestModels.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

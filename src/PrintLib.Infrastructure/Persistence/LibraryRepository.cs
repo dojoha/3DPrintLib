@@ -1,0 +1,111 @@
+using Microsoft.EntityFrameworkCore;
+using PrintLib.Application.Library;
+using PrintLib.Domain.Library;
+
+namespace PrintLib.Infrastructure.Persistence;
+
+internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
+{
+    public async Task<Page<LibraryFile>> SearchAsync(
+        Guid ownerId, FileQuery query, string? folderPrefix, CancellationToken cancellationToken)
+    {
+        var files = db.Files.AsNoTracking().Where(f => f.OwnerId == ownerId);
+
+        // Every word has to occur somewhere. The columns use a case insensitive collation.
+        foreach (var word in (query.Search ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(8))
+        {
+            files = files.Where(f => f.Name.Contains(word)
+                || f.Description.Contains(word)
+                || f.Notes.Contains(word)
+                || f.Tags.Any(t => t.Name.Contains(word)));
+        }
+
+        foreach (var tag in query.Tags ?? [])
+        {
+            files = files.Where(f => f.Tags.Any(t => t.Name == tag));
+        }
+
+        if (query.CategoryId is { } category)
+        {
+            files = files.Where(f => f.CategoryId == category);
+        }
+
+        if (query.Format is { } format)
+        {
+            files = files.Where(f => f.Format == format);
+        }
+
+        if (query.Status is { } status)
+        {
+            files = files.Where(f => f.Status == status);
+        }
+
+        if (folderPrefix is not null)
+        {
+            files = files.Where(f => f.RelativePath.StartsWith(folderPrefix));
+        }
+
+        var total = await files.CountAsync(cancellationToken);
+        var items = await files
+            .OrderBy(f => f.Name).ThenBy(f => f.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Include(f => f.Tags)
+            .Include(f => f.Category)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+        return new Page<LibraryFile>(items, total);
+    }
+
+    public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        db.Files.Include(f => f.Tags).Include(f => f.Category)
+            .SingleOrDefaultAsync(f => f.Id == id && f.OwnerId == ownerId, cancellationToken);
+
+    public async Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken) =>
+        await db.Files.AsNoTracking().Where(f => f.OwnerId == ownerId && f.Sha256 == sha256).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(
+        Guid ownerId, CancellationToken cancellationToken)
+    {
+        var rows = await db.Files.Where(f => f.OwnerId == ownerId)
+            .Select(f => new { f.RootKey, f.RelativePath })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Select(r => (r.RootKey, r.RelativePath))];
+    }
+
+    public async Task<IReadOnlyList<Guid>> ListIdsAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Files.Where(f => f.OwnerId == ownerId).Select(f => f.Id).ToListAsync(cancellationToken);
+
+    public void Add(LibraryFile file) => db.Files.Add(file);
+
+    public void Remove(LibraryFile file) => db.Files.Remove(file);
+
+    public async Task<IReadOnlyList<Tag>> GetOrCreateTagsAsync(
+        Guid ownerId, IReadOnlyList<string> names, CancellationToken cancellationToken)
+    {
+        var existing = await db.Tags.Where(t => t.OwnerId == ownerId && names.Contains(t.Name)).ToListAsync(cancellationToken);
+        var created = names
+            .Where(name => !existing.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)))
+            .Select(name => new Tag { OwnerId = ownerId, Name = name })
+            .ToList();
+        db.Tags.AddRange(created);
+        return [.. existing, .. created];
+    }
+
+    public async Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Files.Where(f => f.OwnerId == ownerId)
+            .SelectMany(f => f.Tags)
+            .Select(t => t.Name)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        await db.Categories.Where(c => c.OwnerId == ownerId).OrderBy(c => c.Name).ToListAsync(cancellationToken);
+
+    public void Add(Category category) => db.Categories.Add(category);
+
+    public void Remove(Category category) => db.Categories.Remove(category);
+
+    public Task SaveAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+}

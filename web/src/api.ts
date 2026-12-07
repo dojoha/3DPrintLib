@@ -65,25 +65,39 @@ export function refreshSession() {
 }
 
 export async function api<T = void>(method: string, path: string, body?: unknown): Promise<T> {
-  let response = await send(method, path, body);
+  const response = await authorized(path, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw await failure(response);
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
 
+/** Sends a request and renews the session once if the token has expired. */
+export async function authorized(path: string, init: RequestInit = {}): Promise<Response> {
+  const run = () => {
+    const headers = new Headers(init.headers);
+    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+    return fetch(path, { ...init, headers });
+  };
+  let response = await run();
   if (response.status === 401 && accessToken) {
     if (await refreshSession()) {
-      response = await send(method, path, body);
+      response = await run();
     } else {
       onSessionLost();
     }
   }
+  return response;
+}
 
-  if (!response.ok) {
-    const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
-    const fallback =
-      response.status === 429
-        ? 'Zu viele Versuche. Bitte warte eine Minute.'
-        : `Die Anfrage ist fehlgeschlagen (${response.status}).`;
-    throw new ApiError(response.status, problem?.detail ?? fallback);
-  }
-
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+export async function failure(response: Response): Promise<ApiError> {
+  const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
+  const fallback =
+    response.status === 429
+      ? 'Zu viele Versuche. Bitte warte eine Minute.'
+      : `Die Anfrage ist fehlgeschlagen (${response.status}).`;
+  return new ApiError(response.status, problem?.detail ?? fallback);
 }

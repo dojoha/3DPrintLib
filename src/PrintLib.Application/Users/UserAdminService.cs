@@ -15,6 +15,7 @@ public sealed class UserAdminService(
     IRefreshTokenStore refreshTokens,
     ICurrentUser currentUser,
     TimeProvider time,
+    IEnumerable<IUserDataCleanup> cleanups,
     IValidator<CreateUserRequest> createValidator,
     IValidator<SetPasswordRequest> passwordValidator)
 {
@@ -58,7 +59,14 @@ public sealed class UserAdminService(
         }
 
         await EnsureAdminRemainsAsync(user, staysActiveAdmin: false, cancellationToken);
+        var afterwards = new List<Action>();
+        foreach (var cleanup in cleanups)
+        {
+            afterwards.Add(await cleanup.PrepareAsync(id, cancellationToken));
+        }
+
         await users.DeleteAsync(id, cancellationToken);
+        afterwards.ForEach(action => action());
     }
 
     private async Task<UserAccount> GetAsync(Guid id, CancellationToken cancellationToken) =>

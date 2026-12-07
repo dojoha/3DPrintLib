@@ -119,7 +119,7 @@ internal sealed class AuthFixture : IAccessTokenIssuer, IEmailSender, ICurrentUs
         Users, Tokens, this, this, Microsoft.Extensions.Options.Options.Create(Options), Time,
         new RegisterValidator(), new ResetPasswordValidator(), new ChangePasswordValidator());
 
-    public UserAdminService Admin => new(Users, Tokens, this, Time, new CreateUserValidator(), new SetPasswordValidator());
+    public UserAdminService Admin => new(Users, Tokens, this, Time, [], new CreateUserValidator(), new SetPasswordValidator());
 
     public AccessToken Issue(UserAccount user) => new("access", Time.Now.UtcDateTime.AddMinutes(15));
 

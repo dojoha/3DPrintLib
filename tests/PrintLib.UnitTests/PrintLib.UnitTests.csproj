@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="..\..\src\PrintLib.Application\PrintLib.Application.csproj" />
+    <ProjectReference Include="..\..\src\PrintLib.Infrastructure\PrintLib.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

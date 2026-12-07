@@ -1,0 +1,326 @@
+using System.Buffers.Binary;
+using FluentValidation;
+using Microsoft.Extensions.Options;
+using PrintLib.Application.Common;
+using PrintLib.Application.Storage;
+using PrintLib.Domain.Library;
+
+namespace PrintLib.Application.Library;
+
+/// <summary>Either the stored file, or the files that already have the same content.</summary>
+public sealed record UploadResult(LibraryFile? File, IReadOnlyList<LibraryFile> Duplicates);
+
+public sealed class LibraryService(
+    ILibraryRepository repository,
+    IFileStorage storage,
+    IThumbnailStore thumbnails,
+    IEnumerable<IModelFileParser> parsers,
+    ICurrentUser currentUser,
+    TimeProvider time,
+    IOptions<LibraryOptions> options,
+    IValidator<UpdateFileRequest> updateValidator,
+    IValidator<CategoryRequest> categoryValidator)
+{
+    public const int MaximumThumbnailBytes = 2 * 1024 * 1024;
+    private const int MaximumThumbnailEdge = 2048;
+
+    private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+    private Guid Owner => currentUser.Id;
+
+    private string UserFolder => Owner.ToString("D");
+
+    private DateTime UtcNow => time.GetUtcNow().UtcDateTime;
+
+    /// <summary>The path as the owner sees it: library paths without the user folder.</summary>
+    public static string DisplayPath(LibraryFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return DisplayPath(file.OwnerId, file.RootKey, file.RelativePath);
+    }
+
+    public async Task<UploadResult> UploadAsync(
+        Stream content, string fileName, string? folder, bool allowDuplicate, CancellationToken cancellationToken)
+    {
+        var name = LibraryPath.FileName(fileName);
+        var targetFolder = LibraryPath.Folder(folder);
+        var extension = Path.GetExtension(name).ToLowerInvariant();
+        var parser = parsers.FirstOrDefault(p => p.Extension == extension)
+            ?? throw new AppException(ErrorKind.Invalid, $"Das Format '{extension}' wird nicht unterstützt.");
+
+        await using var staged = await storage.StageAsync(
+            StorageRoot.LibraryKey, UserFolder, content, options.Value.MaximumUploadBytes, cancellationToken);
+
+        var duplicates = await repository.FindByHashAsync(Owner, staged.Sha256, cancellationToken);
+        if (duplicates.Count > 0 && !allowDuplicate)
+        {
+            return new UploadResult(null, duplicates);
+        }
+
+        ModelInfo info;
+        await using (var stream = staged.OpenRead())
+        {
+            try
+            {
+                info = await parser.ParseAsync(stream, cancellationToken);
+            }
+            catch (InvalidModelException exception)
+            {
+                throw new AppException(ErrorKind.Invalid, $"{name}: {exception.Message}");
+            }
+        }
+
+        var now = UtcNow;
+        var displayName = Path.GetFileNameWithoutExtension(name);
+        var file = new LibraryFile
+        {
+            OwnerId = Owner,
+            RootKey = StorageRoot.LibraryKey,
+            RelativePath = staged.Commit(LibraryPath.Combine(UserFolder, targetFolder).TrimEnd('/'), name),
+            Format = parser.Format,
+            SizeBytes = staged.Length,
+            Sha256 = staged.Sha256,
+            Name = displayName.Length > 200 ? displayName[..200] : displayName,
+            TriangleCount = info.TriangleCount,
+            Dimensions = info.Dimensions,
+            Metadata = info.Metadata,
+            PrintSettings = info.PrintSettings,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+        };
+
+        try
+        {
+            if (info.ThumbnailPng is { } png && IsAcceptableThumbnail(png))
+            {
+                await thumbnails.SaveAsync(file.Id, png, cancellationToken);
+                file.ThumbnailVersion = NewVersion();
+            }
+
+            repository.Add(file);
+            await repository.SaveAsync(cancellationToken);
+        }
+        catch
+        {
+            // Without a database entry the file would be unreachable.
+            storage.Delete(file.RootKey, file.RelativePath);
+            thumbnails.Delete(file.Id);
+            throw;
+        }
+
+        return new UploadResult(file, duplicates);
+    }
+
+    public Task<Page<LibraryFile>> SearchAsync(FileQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var checkedQuery = query with { Page = Math.Max(1, query.Page), PageSize = Math.Clamp(query.PageSize, 1, 200) };
+        var prefix = string.IsNullOrEmpty(query.Folder)
+            ? null
+            : $"{UserFolder}/{LibraryPath.Folder(query.Folder)}/";
+        return repository.SearchAsync(Owner, checkedQuery, prefix, cancellationToken);
+    }
+
+    public async Task<LibraryFile> GetAsync(Guid id, CancellationToken cancellationToken) =>
+        await repository.FindAsync(Owner, id, cancellationToken)
+        ?? throw new AppException(ErrorKind.NotFound, "Datei nicht gefunden.");
+
+    /// <summary>All folders of the own library that contain files, including their parents.</summary>
+    public async Task<IReadOnlyList<string>> ListFoldersAsync(CancellationToken cancellationToken)
+    {
+        var folders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (rootKey, path) in await repository.ListPathsAsync(Owner, cancellationToken))
+        {
+            if (rootKey != StorageRoot.LibraryKey)
+            {
+                continue;
+            }
+
+            var segments = DisplayPath(Owner, rootKey, path).Split('/');
+            for (var depth = 1; depth < segments.Length; depth++)
+            {
+                folders.Add(string.Join('/', segments[..depth]));
+            }
+        }
+
+        return [.. folders];
+    }
+
+    public async Task<LibraryFile> UpdateAsync(Guid id, UpdateFileRequest request, CancellationToken cancellationToken)
+    {
+        await updateValidator.ValidateAndThrowAsync(request, cancellationToken);
+        var file = await GetAsync(id, cancellationToken);
+
+        if (request.CategoryId is { } categoryId
+            && (await repository.ListCategoriesAsync(Owner, cancellationToken)).All(c => c.Id != categoryId))
+        {
+            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+        }
+
+        var tagNames = (request.Tags ?? [])
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var tags = await repository.GetOrCreateTagsAsync(Owner, tagNames, cancellationToken);
+
+        file.Name = request.Name.Trim();
+        file.Description = request.Description ?? string.Empty;
+        file.Notes = request.Notes ?? string.Empty;
+        file.CategoryId = request.CategoryId;
+        file.Links = [.. request.Links ?? []];
+        file.PrintSettings = request.PrintSettings ?? new PrintSettings();
+        file.Tags.Clear();
+        file.Tags.AddRange(tags);
+        file.UpdatedAtUtc = UtcNow;
+        await repository.SaveAsync(cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task<LibraryFile> MoveAsync(Guid id, MoveFileRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var file = await GetAsync(id, cancellationToken);
+        if (!storage.IsWritable(file.RootKey))
+        {
+            throw new AppException(ErrorKind.Forbidden, "Dieses Verzeichnis ist nur lesbar.");
+        }
+
+        var name = LibraryPath.FileName(request.FileName);
+        if (!string.Equals(Path.GetExtension(name), Path.GetExtension(file.RelativePath), StringComparison.OrdinalIgnoreCase))
+        {
+            throw new AppException(ErrorKind.Invalid, "Die Dateiendung darf sich nicht ändern.");
+        }
+
+        var folder = LibraryPath.Folder(request.Folder);
+        if (file.RootKey == StorageRoot.LibraryKey)
+        {
+            folder = LibraryPath.Combine(UserFolder, folder).TrimEnd('/');
+        }
+
+        var previous = file.RelativePath;
+        if (previous == LibraryPath.Combine(folder, name))
+        {
+            return file;
+        }
+
+        file.RelativePath = storage.Move(file.RootKey, previous, folder, name);
+        file.UpdatedAtUtc = UtcNow;
+        try
+        {
+            // Not cancellable: the file has already moved.
+            await repository.SaveAsync(CancellationToken.None);
+        }
+        catch
+        {
+            var split = previous.LastIndexOf('/');
+            storage.Move(file.RootKey, file.RelativePath, split < 0 ? string.Empty : previous[..split], previous[(split + 1)..]);
+            throw;
+        }
+
+        return file;
+    }
+
+    /// <summary>Removes the entry. The file is only deleted on request and only inside the own library.</summary>
+    public async Task DeleteAsync(Guid id, bool deleteFile, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        if (deleteFile && file.RootKey != StorageRoot.LibraryKey)
+        {
+            throw new AppException(ErrorKind.Forbidden, "Dateien außerhalb der Bibliothek werden nicht gelöscht.");
+        }
+
+        repository.Remove(file);
+        await repository.SaveAsync(cancellationToken);
+        thumbnails.Delete(file.Id);
+        if (deleteFile)
+        {
+            storage.Delete(file.RootKey, file.RelativePath);
+        }
+    }
+
+    public async Task<(Stream Content, string FileName)> OpenContentAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        var stream = storage.OpenRead(file.RootKey, file.RelativePath)
+            ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+        return (stream, file.RelativePath[(file.RelativePath.LastIndexOf('/') + 1)..]);
+    }
+
+    public async Task<(Stream Content, string Version)?> OpenThumbnailAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        return file.ThumbnailVersion is { } version && thumbnails.OpenRead(file.Id) is { } stream
+            ? (stream, version)
+            : null;
+    }
+
+    /// <summary>Stores a thumbnail rendered by the browser.</summary>
+    public async Task<string> SetThumbnailAsync(Guid id, byte[] png, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(png);
+        if (!IsAcceptableThumbnail(png))
+        {
+            throw new AppException(ErrorKind.Invalid, "Das Vorschaubild muss ein PNG bis 2 MB und 2048 Pixel sein.");
+        }
+
+        var file = await GetAsync(id, cancellationToken);
+        await thumbnails.SaveAsync(file.Id, png, cancellationToken);
+        file.ThumbnailVersion = NewVersion();
+        await repository.SaveAsync(cancellationToken);
+        return file.ThumbnailVersion;
+    }
+
+    public Task<IReadOnlyList<string>> ListTagsAsync(CancellationToken cancellationToken) =>
+        repository.ListTagsAsync(Owner, cancellationToken);
+
+    public Task<IReadOnlyList<Category>> ListCategoriesAsync(CancellationToken cancellationToken) =>
+        repository.ListCategoriesAsync(Owner, cancellationToken);
+
+    public async Task<Category> CreateCategoryAsync(CategoryRequest request, CancellationToken cancellationToken)
+    {
+        await categoryValidator.ValidateAndThrowAsync(request, cancellationToken);
+        var name = request.Name.Trim();
+        var existing = await repository.ListCategoriesAsync(Owner, cancellationToken);
+        if (existing.Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new AppException(ErrorKind.Conflict, "Diese Kategorie gibt es schon.");
+        }
+
+        var category = new Category { OwnerId = Owner, Name = name };
+        repository.Add(category);
+        await repository.SaveAsync(cancellationToken);
+        return category;
+    }
+
+    public async Task DeleteCategoryAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var category = (await repository.ListCategoriesAsync(Owner, cancellationToken)).FirstOrDefault(c => c.Id == id)
+            ?? throw new AppException(ErrorKind.NotFound, "Kategorie nicht gefunden.");
+        repository.Remove(category);
+        await repository.SaveAsync(cancellationToken);
+    }
+
+    private static string DisplayPath(Guid ownerId, string rootKey, string path)
+    {
+        var prefix = $"{ownerId:D}/";
+        return rootKey == StorageRoot.LibraryKey && path.StartsWith(prefix, StringComparison.Ordinal)
+            ? path[prefix.Length..]
+            : path;
+    }
+
+    private static string NewVersion() => Guid.NewGuid().ToString("N");
+
+    private static bool IsAcceptableThumbnail(byte[] png)
+    {
+        // Signature, then the IHDR chunk with width and height at offset 16.
+        if (png.Length is < 24 or > MaximumThumbnailBytes || !png.AsSpan(0, 8).SequenceEqual(PngSignature))
+        {
+            return false;
+        }
+
+        var width = BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(16));
+        var height = BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(20));
+        return width is > 0 and <= MaximumThumbnailEdge && height is > 0 and <= MaximumThumbnailEdge;
+    }
+}

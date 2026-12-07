@@ -1,0 +1,35 @@
+# Phase 1.2: Bibliothek
+
+## Verhalten
+- Upload von STL und 3MF, einzeln oder als ganzer Ordner. Ablage unter `LIBRARY_PATH/<Benutzer-ID>/<Ordner>`.
+- Vorhandene Dateien werden **nie überschrieben**; gleiche Namen erhalten einen Zusatz wie `teil (2).stl`.
+- Hat eine Datei denselben Inhalt (SHA-256) wie eine vorhandene, wird sie nur auf Wunsch gespeichert.
+- Beschädigte Dateien werden abgelehnt und nicht gespeichert.
+- "Eintrag entfernen" lässt die Datei liegen. "Eintrag und Datei löschen" gibt es nur in der Bibliothek.
+- Wird ein Benutzer gelöscht, verschwinden seine Einträge und Thumbnails. **Seine Dateien bleiben auf der Platte.**
+
+## Eingelesene Daten
+| Format | Daten |
+|---|---|
+| STL (binär, ASCII) | Dreiecke, Abmessungen (Einheit mm angenommen), Größe |
+| 3MF | Dreiecke, Abmessungen aller Objekte auf den Platten, Modell-Metadaten, Vorschaubild |
+| 3MF aus Bambu Studio / OrcaSlicer | zusätzlich Schichthöhe, Infill, Stützen, Düse, Wandlinien, Material, Drucker, Druckzeit und Gewicht (falls gesliced) |
+
+Eingelesene Druckeinstellungen füllen die Felder vor und lassen sich ändern.
+
+## Vorschau
+- Thumbnails stammen aus dem 3MF oder werden im Browser gerendert (beim Upload, sonst beim ersten Öffnen).
+- Die 3D-Ansicht lädt Dateien über `PREVIEW_WARN_MB` erst nach Bestätigung.
+
+## Suche
+Jedes Wort muss in Name, Beschreibung, Notizen oder Tags vorkommen (Teilwörter, ohne Groß-/Kleinschreibung).
+Dafür wird `LIKE` verwendet, kein Volltextindex: ausreichend für einige tausend Dateien.
+
+## Weitere Formate ergänzen
+`IModelFileParser` implementieren, in `LibraryRegistration` registrieren, das Format in `ModelFormat` und im
+Frontend (Dateiauswahl, 3D-Lader) ergänzen.
+
+## Grenzen
+- Abmessungen gedrehter 3MF-Teile werden aus deren Hüllquadern berechnet und können etwas zu groß sein.
+- Leere Ordner werden nicht angezeigt.
+- Der Filter nach Filament folgt mit der Druckhistorie.

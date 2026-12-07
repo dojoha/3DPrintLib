@@ -1,0 +1,191 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using PrintLib.Api.Controllers;
+using PrintLib.TestData;
+
+namespace PrintLib.IntegrationTests;
+
+public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    /// <summary>Every test works with its own user, so the tests do not see each other's files.</summary>
+    private async Task<HttpClient> NewUserAsync()
+    {
+        using var admin = await SignInAsync(ApiFixture.AdminEmail, ApiFixture.AdminPassword);
+        var email = $"{Guid.NewGuid():N}@example.org";
+        var created = await admin.PostAsJsonAsync("/api/users", new { email, password = "user-password-123", isAdmin = false }, Ct);
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        return await SignInAsync(email, "user-password-123");
+    }
+
+    private async Task<HttpClient> SignInAsync(string email, string password)
+    {
+        var client = api.Factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password }, Ct);
+        var session = await response.Content.ReadFromJsonAsync<SessionDto>(Ct);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session!.AccessToken);
+        return client;
+    }
+
+    private static async Task<(HttpStatusCode Status, UploadResultDto Result)> UploadAsync(
+        HttpClient client, byte[] content, string name, string folder = "", bool allowDuplicate = false)
+    {
+        using var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent(content), "file", name },
+            { new StringContent(folder), "folder" },
+            { new StringContent(allowDuplicate ? "true" : "false"), "allowDuplicate" },
+        };
+        var response = await client.PostAsync(new Uri("/api/files", UriKind.Relative), form, Ct);
+        return (response.StatusCode, (await response.Content.ReadFromJsonAsync<UploadResultDto>(Json, Ct))!);
+    }
+
+    private static async Task<FileListDto> SearchAsync(HttpClient client, string query = "") =>
+        (await client.GetFromJsonAsync<FileListDto>($"/api/files?{query}", Json, Ct))!;
+
+    [Fact]
+    public async Task UploadReadsMetadataAndKeepsTheThumbnail()
+    {
+        using var client = await NewUserAsync();
+
+        var (status, result) = await UploadAsync(client, TestModels.ThreeMf(), "projekt.3mf", "Teile/Neu");
+
+        status.Should().Be(HttpStatusCode.Created);
+        result.File!.Path.Should().Be("Teile/Neu/projekt.3mf");
+        var detail = await client.GetFromJsonAsync<FileDetailDto>($"/api/files/{result.File.Id}", Json, Ct);
+        detail!.TriangleCount.Should().Be(8);
+        detail.PrintSettings.Material.Should().Be("PETG");
+        (await client.GetByteArrayAsync($"/api/files/{result.File.Id}/thumbnail", Ct)).Should().Equal(TestModels.Png);
+        (await client.GetByteArrayAsync($"/api/files/{result.File.Id}/content", Ct)).Should().StartWith("PK"u8.ToArray());
+        (await client.GetFromJsonAsync<string[]>("/api/library/folders", Ct)).Should().Equal("Teile", "Teile/Neu");
+    }
+
+    [Fact]
+    public async Task DuplicatesAreReportedAndStoredOnlyOnRequest()
+    {
+        using var client = await NewUserAsync();
+        await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+
+        var (refused, duplicate) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        var (accepted, second) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl", allowDuplicate: true);
+
+        refused.Should().Be(HttpStatusCode.Conflict);
+        duplicate.Duplicates.Should().ContainSingle().Which.Path.Should().Be("teil.stl");
+        accepted.Should().Be(HttpStatusCode.Created);
+        second.File!.Path.Should().Be("teil (2).stl");
+    }
+
+    [Fact]
+    public async Task SearchCoversTextTagsAndFilters()
+    {
+        using var client = await NewUserAsync();
+        var (_, stl) = await UploadAsync(client, TestModels.BinaryStl(), "halter.stl", "Werkstatt");
+        await UploadAsync(client, TestModels.ThreeMf(), "vase.3mf");
+        var created = await client.PostAsJsonAsync("/api/library/categories", new { name = "Haushalt" }, Ct);
+        var category = (await created.Content.ReadFromJsonAsync<CategoryDto>(Ct))!;
+
+        var update = new
+        {
+            name = "Wandhalter",
+            description = "für den Akkuschrauber",
+            notes = "mit Stützen",
+            categoryId = category.Id,
+            tags = new[] { "Werkzeug", "Wand" },
+            links = new[] { new { title = "Quelle", url = "https://www.printables.com/model/1" } },
+            printSettings = new { layerHeightMm = 0.2, infillPercent = 20 },
+        };
+        (await client.PutAsJsonAsync($"/api/files/{stl.File!.Id}", update, Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // The second update replaces the tags and reuses an existing one.
+        (await client.PutAsJsonAsync($"/api/files/{stl.File.Id}", update with { tags = ["werkzeug"] }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        foreach (var query in new[]
+        {
+            "search=akkuschrauber", "search=STÜTZEN", "search=werkz", "tags=Werkzeug", $"categoryId={category.Id}",
+            "format=Stl", "folder=Werkstatt", "status=Available&search=wandhalter",
+        })
+        {
+            (await SearchAsync(client, query)).Items.Should().ContainSingle(query).Which.Name.Should().Be("Wandhalter");
+        }
+
+        (await SearchAsync(client)).Total.Should().Be(2);
+        (await client.GetFromJsonAsync<string[]>("/api/library/tags", Ct)).Should().Equal("Werkzeug");
+    }
+
+    [Fact]
+    public async Task ScriptLinksAreRejected()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/files/{upload.File!.Id}",
+            new { name = "x", links = new[] { new { title = "x", url = "javascript:alert(1)" } } },
+            Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task FilesCanBeMovedAndDeleted()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.AsciiStl(), "teil.stl");
+        var id = upload.File!.Id;
+
+        var moved = await client.PostAsJsonAsync($"/api/files/{id}/move", new { folder = "Archiv", fileName = "alt.stl" }, Ct);
+        var escape = await client.PostAsJsonAsync($"/api/files/{id}/move", new { folder = "../..", fileName = "alt.stl" }, Ct);
+
+        (await moved.Content.ReadFromJsonAsync<FileDetailDto>(Json, Ct))!.File.Path.Should().Be("Archiv/alt.stl");
+        escape.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.GetByteArrayAsync($"/api/files/{id}/content", Ct)).Should().Equal(TestModels.AsciiStl());
+        (await client.DeleteAsync(new Uri($"/api/files/{id}?deleteFile=true", UriKind.Relative), Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await SearchAsync(client)).Total.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task OtherUsersCannotSeeAFile()
+    {
+        using var owner = await NewUserAsync();
+        using var stranger = await NewUserAsync();
+        var (_, upload) = await UploadAsync(owner, TestModels.BinaryStl(), "geheim.stl");
+
+        foreach (var path in new[] { "", "/content", "/thumbnail" })
+        {
+            var response = await stranger.GetAsync(new Uri($"/api/files/{upload.File!.Id}{path}", UriKind.Relative), Ct);
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        }
+
+        (await SearchAsync(stranger)).Total.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task BrowserThumbnailsAreAcceptedAsPngOnly()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        var address = new Uri($"/api/files/{upload.File!.Id}/thumbnail", UriKind.Relative);
+
+        async Task<HttpStatusCode> PutAsync(byte[] bytes)
+        {
+            using var content = new ByteArrayContent(bytes);
+            content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            return (await client.PutAsync(address, content, Ct)).StatusCode;
+        }
+
+        (await PutAsync("<svg/>"u8.ToArray())).Should().Be(HttpStatusCode.BadRequest);
+        (await PutAsync(TestModels.Png)).Should().Be(HttpStatusCode.OK);
+        (await client.GetByteArrayAsync(address, Ct)).Should().Equal(TestModels.Png);
+    }
+}

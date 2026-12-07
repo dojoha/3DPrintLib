@@ -16,7 +16,7 @@ describe('api', () => {
       if (path === '/api/auth/refresh') {
         return Promise.resolve(json(200, { accessToken: 'new', expiresAtUtc: '', user }));
       }
-      const authorized = (init.headers as Record<string, string>).Authorization === 'Bearer new';
+      const authorized = new Headers(init.headers).get('Authorization') === 'Bearer new';
       return Promise.resolve(authorized ? json(200, { ok: true }) : json(401, {}));
     });
     vi.stubGlobal('fetch', fetchMock);

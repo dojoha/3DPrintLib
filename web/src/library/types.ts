@@ -1,0 +1,64 @@
+export type ModelFormat = 'Stl' | 'ThreeMf';
+export type FileStatus = 'Available' | 'Missing' | 'Changed';
+
+export interface LibraryFile {
+  id: string;
+  name: string;
+  path: string;
+  root: string;
+  format: ModelFormat;
+  status: FileStatus;
+  sizeBytes: number;
+  categoryId: string | null;
+  categoryName: string | null;
+  tags: string[];
+  thumbnailVersion: string | null;
+  createdAtUtc: string;
+}
+
+export interface PrintSettings {
+  layerHeightMm: number | null;
+  infillPercent: number | null;
+  supports: boolean | null;
+  nozzleDiameterMm: number | null;
+  wallLoops: number | null;
+  material: string | null;
+  printer: string | null;
+}
+
+export interface FileDetail {
+  file: LibraryFile;
+  description: string;
+  notes: string;
+  links: { title: string; url: string }[];
+  printSettings: PrintSettings;
+  triangleCount: number;
+  dimensions: { x: number; y: number; z: number } | null;
+  metadata: Record<string, string>;
+  sha256: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+}
+
+export interface LibraryConfig {
+  maximumUploadMegabytes: number;
+  previewWarningMegabytes: number;
+}
+
+export const formatNames: Record<ModelFormat, string> = { Stl: 'STL', ThreeMf: '3MF' };
+export const statusNames: Record<FileStatus, string> = {
+  Available: 'Verfügbar',
+  Missing: 'Nicht gefunden',
+  Changed: 'Geändert',
+};
+
+export function formatSize(bytes: number) {
+  const format = (value: number, unit: string) =>
+    `${value.toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${unit}`;
+  if (bytes < 1024) return format(bytes, 'B');
+  if (bytes < 1024 * 1024) return format(bytes / 1024, 'KB');
+  return format(bytes / 1024 / 1024, 'MB');
+}

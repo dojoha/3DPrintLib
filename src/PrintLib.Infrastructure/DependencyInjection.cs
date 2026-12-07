@@ -41,6 +41,7 @@ public static class DependencyInjection
         });
 
         services.AddAuth(configuration);
+        services.AddLibrary();
 
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database", tags: [ReadinessTag]);
 

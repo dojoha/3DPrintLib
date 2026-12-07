@@ -1,20 +1,13 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
 import { useAuth } from './auth/context';
+import FilePage from './library/FilePage';
+import LibraryPage from './library/LibraryPage';
 import AccountPage from './pages/AccountPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import UsersPage from './pages/UsersPage';
-
-function Home() {
-  return (
-    <>
-      <h1>3D-Druck Bibliothek</h1>
-      <p>Die Bibliothek folgt in der nächsten Phase.</p>
-    </>
-  );
-}
 
 function NotFound() {
   return (
@@ -58,8 +51,9 @@ export default function App() {
       </header>
       <main id="inhalt">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/registrieren" element={<Home />} />
+          <Route path="/" element={<LibraryPage />} />
+          <Route path="/registrieren" element={<LibraryPage />} />
+          <Route path="/dateien/:id" element={<FilePage />} />
           <Route path="/einstellungen" element={<AccountPage />} />
           <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
           {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

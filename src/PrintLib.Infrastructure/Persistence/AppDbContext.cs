@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PrintLib.Domain.Library;
 using PrintLib.Domain.Users;
 using PrintLib.Infrastructure.Identity;
 
@@ -11,9 +12,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<LibraryFile> Files => Set<LibraryFile>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<Tag> Tags => Set<Tag>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        LibraryModel.Configure(builder);
 
         builder.Entity<RefreshToken>(token =>
         {

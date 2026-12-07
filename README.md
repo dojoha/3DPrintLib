@@ -2,7 +2,7 @@
 
 3D-Druck Bibliothek: selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten.
 
-**Stand:** Benutzer und Anmeldung sind umgesetzt ([Details](docs/01-benutzer-und-auth.md)). Bibliothek,
+**Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md) und die [Bibliothek](docs/02-bibliothek.md). Verzeichnis-Import, Prüfzyklus,
 Druckhistorie und Filamente folgen.
 
 ## Betrieb mit Docker
@@ -47,6 +47,8 @@ Werte in `.env` (Docker):
 | `REGISTRATION_ENABLED` | `false` | Offene Registrierung |
 | `PUBLIC_URL` | `http://localhost:8080` | Basis für Links in E-Mails |
 | `TRUSTED_PROXIES` | leer | Adressen eines Reverse-Proxys |
+| `MAX_UPLOAD_MB` | `500` | Größte Datei beim Hochladen |
+| `PREVIEW_WARN_MB` | `50` | Ab dieser Größe fragt die 3D-Ansicht vor dem Laden |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | leer / `587` | E-Mail-Versand |
 
 Die Datenbankpasswörter gelten ab der ersten Initialisierung des Volumes. Eine spätere Änderung in `.env`

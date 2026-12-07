@@ -20,6 +20,8 @@ services:
       SMTP_USER: "${SMTP_USER:-}"
       SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
       SMTP_FROM: "${SMTP_FROM:-}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-500}"
+      PREVIEW_WARN_MB: "${PREVIEW_WARN_MB:-50}"
     volumes:
       - "${LIBRARY_HOST_PATH:-library-data}:/data/library"
       - thumbnail-data:/data/thumbnails

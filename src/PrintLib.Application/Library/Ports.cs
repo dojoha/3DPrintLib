@@ -1,0 +1,85 @@
+using PrintLib.Domain.Library;
+
+namespace PrintLib.Application.Library;
+
+public sealed record FileQuery(
+    string? Search = null,
+    Guid? CategoryId = null,
+    IReadOnlyList<string>? Tags = null,
+    ModelFormat? Format = null,
+    FileStatus? Status = null,
+    string? Folder = null,
+    int Page = 1,
+    int PageSize = 48);
+
+public sealed record Page<T>(IReadOnlyList<T> Items, int Total);
+
+/// <summary>All queries are restricted to one owner.</summary>
+public interface ILibraryRepository
+{
+    /// <param name="folderPrefix">Stored path prefix including the trailing '/', or null.</param>
+    Task<Page<LibraryFile>> SearchAsync(Guid ownerId, FileQuery query, string? folderPrefix, CancellationToken cancellationToken);
+
+    Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Guid>> ListIdsAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    void Add(LibraryFile file);
+
+    void Remove(LibraryFile file);
+
+    /// <summary>Returns existing tags of these names and creates the missing ones.</summary>
+    Task<IReadOnlyList<Tag>> GetOrCreateTagsAsync(Guid ownerId, IReadOnlyList<string> names, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    void Add(Category category);
+
+    void Remove(Category category);
+
+    Task SaveAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>A file that was received but not yet given its final name. Disposing removes it unless committed.</summary>
+public interface IStagedFile : IAsyncDisposable
+{
+    long Length { get; }
+
+    string Sha256 { get; }
+
+    Stream OpenRead();
+
+    /// <summary>Moves the file into the folder without overwriting and returns the relative path used.</summary>
+    string Commit(string folder, string fileName);
+}
+
+/// <summary>File system access below a storage root. Paths are relative and already validated.</summary>
+public interface IFileStorage
+{
+    Task<IStagedFile> StageAsync(string rootKey, string userFolder, Stream content, long maximumBytes, CancellationToken cancellationToken);
+
+    /// <summary>Returns null if the file does not exist.</summary>
+    Stream? OpenRead(string rootKey, string relativePath);
+
+    /// <summary>Moves without overwriting and returns the relative path used.</summary>
+    string Move(string rootKey, string relativePath, string targetFolder, string fileName);
+
+    void Delete(string rootKey, string relativePath);
+
+    bool IsWritable(string rootKey);
+}
+
+public interface IThumbnailStore
+{
+    Task SaveAsync(Guid fileId, byte[] png, CancellationToken cancellationToken);
+
+    Stream? OpenRead(Guid fileId);
+
+    void Delete(Guid fileId);
+}

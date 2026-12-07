@@ -1,0 +1,50 @@
+using PrintLib.Application.Library;
+using PrintLib.Domain.Library;
+
+namespace PrintLib.Api.Controllers;
+
+public sealed record FileDto(
+    Guid Id,
+    string Name,
+    string Path,
+    string Root,
+    ModelFormat Format,
+    FileStatus Status,
+    long SizeBytes,
+    Guid? CategoryId,
+    string? CategoryName,
+    IReadOnlyList<string> Tags,
+    string? ThumbnailVersion,
+    DateTime CreatedAtUtc)
+{
+    public static FileDto From(LibraryFile f) => new(
+        f.Id, f.Name, LibraryService.DisplayPath(f), f.RootKey, f.Format, f.Status, f.SizeBytes,
+        f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc);
+}
+
+public sealed record FileDetailDto(
+    FileDto File,
+    string Description,
+    string Notes,
+    IReadOnlyList<ExternalLink> Links,
+    PrintSettings PrintSettings,
+    long TriangleCount,
+    Dimensions? Dimensions,
+    IReadOnlyDictionary<string, string> Metadata,
+    string Sha256)
+{
+    public static FileDetailDto From(LibraryFile f) => new(
+        FileDto.From(f), f.Description, f.Notes, f.Links, f.PrintSettings, f.TriangleCount, f.Dimensions, f.Metadata, f.Sha256);
+}
+
+public sealed record FileListDto(IReadOnlyList<FileDto> Items, int Total);
+
+public sealed record DuplicateDto(Guid Id, string Name, string Path);
+
+public sealed record UploadResultDto(FileDto? File, IReadOnlyList<DuplicateDto> Duplicates);
+
+public sealed record CategoryDto(Guid Id, string Name);
+
+public sealed record LibraryConfigDto(int MaximumUploadMegabytes, int PreviewWarningMegabytes);
+
+public sealed record ThumbnailDto(string Version);
