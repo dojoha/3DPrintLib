@@ -27,7 +27,8 @@ COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
 RUN mkdir -p /data/library /data/thumbnails /data/keys && chown -R $APP_UID /data
 ENV LIBRARY_PATH=/data/library \
-    THUMBNAIL_PATH=/data/thumbnails \n    KEYS_PATH=/data/keys
+    THUMBNAIL_PATH=/data/thumbnails \
+    KEYS_PATH=/data/keys
 USER $APP_UID
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=10s --start-period=30s --retries=5 \
