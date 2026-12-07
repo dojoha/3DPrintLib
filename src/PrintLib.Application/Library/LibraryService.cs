@@ -186,11 +186,7 @@ public sealed class LibraryService(
             throw new AppException(ErrorKind.Forbidden, "Dieses Verzeichnis ist nur lesbar.");
         }
 
-        var name = LibraryPath.FileName(request.FileName);
-        if (!string.Equals(Path.GetExtension(name), Path.GetExtension(file.RelativePath), StringComparison.OrdinalIgnoreCase))
-        {
-            throw new AppException(ErrorKind.Invalid, "Die Dateiendung darf sich nicht ändern.");
-        }
+        var name = LibraryPath.FileName(WithExtension(request.FileName, Path.GetExtension(file.RelativePath)));
 
         var folder = LibraryPath.Folder(request.Folder);
         if (file.RootKey == StorageRoot.LibraryKey)
@@ -204,7 +200,15 @@ public sealed class LibraryService(
             return file;
         }
 
+        // A display name that was taken from the file name follows it; a chosen one stays.
+        var previousName = file.Name;
+        var followsFileName = previousName == Stem(previous);
         file.RelativePath = storage.Move(file.RootKey, previous, folder, name);
+        if (followsFileName)
+        {
+            file.Name = Stem(file.RelativePath);
+        }
+
         file.UpdatedAtUtc = UtcNow;
         try
         {
@@ -214,6 +218,7 @@ public sealed class LibraryService(
         catch
         {
             var split = previous.LastIndexOf('/');
+            file.Name = previousName;
             storage.Move(file.RootKey, file.RelativePath, split < 0 ? string.Empty : previous[..split], previous[(split + 1)..]);
             throw;
         }
@@ -307,6 +312,29 @@ public sealed class LibraryService(
         return rootKey == StorageRoot.LibraryKey && path.StartsWith(prefix, StringComparison.Ordinal)
             ? path[prefix.Length..]
             : path;
+    }
+
+    private static string Stem(string path)
+    {
+        var stem = Path.GetFileNameWithoutExtension(path[(path.LastIndexOf('/') + 1)..]);
+        return stem.Length > 200 ? stem[..200] : stem;
+    }
+
+    /// <summary>The extension may be left out; changing the format is not possible.</summary>
+    private string WithExtension(string? name, string extension)
+    {
+        var typed = Path.GetExtension(name ?? string.Empty);
+        if (string.Equals(typed, extension, StringComparison.OrdinalIgnoreCase))
+        {
+            return name!;
+        }
+
+        if (parsers.Any(p => string.Equals(p.Extension, typed, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new AppException(ErrorKind.Invalid, "Die Dateiendung darf sich nicht ändern.");
+        }
+
+        return name + extension;
     }
 
     private static string NewVersion() => Guid.NewGuid().ToString("N");

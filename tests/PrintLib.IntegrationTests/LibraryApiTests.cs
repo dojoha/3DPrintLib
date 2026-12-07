@@ -155,6 +155,32 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task RenamingUpdatesTheShownNameUnlessOneWasChosen()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        var address = $"/api/files/{upload.File!.Id}";
+
+        async Task<FileDto> RenameAsync(string fileName)
+        {
+            var response = await client.PostAsJsonAsync($"{address}/move", new { folder = "", fileName }, Ct);
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            return (await response.Content.ReadFromJsonAsync<FileDetailDto>(Json, Ct))!.File;
+        }
+
+        var renamed = await RenameAsync("Halter v1.2");
+        (await client.PutAsJsonAsync(address, new { name = "Mein Halter" }, Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        var again = await RenameAsync("neu.STL");
+        var otherFormat = await client.PostAsJsonAsync($"{address}/move", new { folder = "", fileName = "neu.3mf" }, Ct);
+
+        renamed.Path.Should().Be("Halter v1.2.stl");
+        renamed.Name.Should().Be("Halter v1.2");
+        again.Path.Should().Be("neu.STL");
+        again.Name.Should().Be("Mein Halter");
+        otherFormat.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task OtherUsersCannotSeeAFile()
     {
         using var owner = await NewUserAsync();

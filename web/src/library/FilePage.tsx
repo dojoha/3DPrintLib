@@ -207,7 +207,13 @@ export default function FilePage() {
           return 'Gespeichert.';
         }}
       >
-        <Field label="Name" name="name" defaultValue={file.name} maxLength={200} />
+        <Field
+          key={`name-${file.name}`}
+          label="Anzeigename"
+          name="name"
+          defaultValue={file.name}
+          maxLength={200}
+        />
         <label>
           Beschreibung
           <textarea name="description" rows={3} defaultValue={detail.description} />
@@ -301,15 +307,25 @@ export default function FilePage() {
 
       <h2>Verschieben oder umbenennen</h2>
       <Form
-        key={file.path}
-        submitLabel="Verschieben"
+        submitLabel="Verschieben oder umbenennen"
         onSubmit={async (data) => {
           show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
-          return 'Verschoben.';
+          return 'Gespeichert.';
         }}
       >
-        <Field label="Ordner" name="folder" required={false} defaultValue={folder} />
-        <Field label="Dateiname" name="fileName" defaultValue={fileName} />
+        <Field
+          key={`folder-${folder}`}
+          label="Ordner"
+          name="folder"
+          required={false}
+          defaultValue={folder}
+        />
+        <Field
+          key={`file-${file.path}`}
+          label="Dateiname"
+          name="fileName"
+          defaultValue={fileName}
+        />
       </Form>
     </>
   );
