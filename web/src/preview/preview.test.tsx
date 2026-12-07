@@ -51,7 +51,7 @@ describe('preview', () => {
     render(<ModelViewer file={file} warningMegabytes={50} />);
 
     // jsdom has no WebGL, which is exactly the reason that should be named.
-    expect(await screen.findByRole('alert')).toHaveTextContent('kein WebGL');
+    expect(await screen.findByRole('alert')).toHaveTextContent('kein WebGL 2');
   });
 
   it('loads large files only on request', async () => {
