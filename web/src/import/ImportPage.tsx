@@ -348,7 +348,9 @@ export default function ImportPage() {
           {job.entries?.length > 0 && (
             <details open={job.failed > 0}>
               <summary>Dateien ({job.entries.length})</summary>
-              <div className="table-scroll">
+              {/* Scrolls in its own frame, so that the page does not grow with every file. */}
+              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable by keyboard */}
+              <div className="file-frame" role="region" aria-label="Dateiliste" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>

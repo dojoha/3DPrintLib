@@ -579,3 +579,25 @@ dialog fieldset {
   margin: 0 0.5rem;
   vertical-align: middle;
 }
+
+/* A long list in a frame with fixed height and a header that stays. */
+.file-frame {
+  max-height: min(50vh, 30rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+}
+
+.file-frame table {
+  width: 100%;
+}
+
+.file-frame thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper-deep);
+}
+
+.file-frame td {
+  overflow-wrap: anywhere;
+}
