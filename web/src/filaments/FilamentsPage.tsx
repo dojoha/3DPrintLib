@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
+import CardMenu from '../components/CardMenu';
 import { Field, Form } from '../components/Form';
 import SplitPane from '../components/SplitPane';
 import FilamentCard from './FilamentCard';
@@ -80,6 +81,16 @@ export default function FilamentsPage() {
     }
   }
 
+  function removePhoto(spool: Spool) {
+    void change(() => api('DELETE', `/api/filaments/spools/${spool.id}/photo`));
+  }
+
+  function showHistory(spool: Spool) {
+    api<Booking[]>('GET', `/api/filaments/spools/${spool.id}/bookings`)
+      .then((bookings) => setOpen({ kind: 'history', spool, bookings }))
+      .catch((e: Error) => setError(e.message));
+  }
+
   async function correct(spool: Spool, data: Record<string, string>) {
     const remainingGrams = Number(data.remainingGrams.replace(',', '.'));
     await submit(
@@ -138,49 +149,34 @@ export default function FilamentsPage() {
       {prices(spool) && <p>{prices(spool)}</p>}
       {spool.comment && <p>{spool.comment}</p>}
       {spool.photoVersion && <SpoolPhoto id={spool.id} version={spool.photoVersion} />}
-      <div className="toolbar">
-        <button type="button" onClick={() => setOpen({ kind: 'correct', spool })}>
-          Rest ändern
-        </button>
-        <button type="button" onClick={() => setOpen({ kind: 'spool', spool })}>
-          Bearbeiten
-        </button>
-        <label className="file-button">
-          {spool.photoVersion ? 'Foto ersetzen' : 'Foto hinzufügen'}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (file) void change(() => uploadPhoto(spool.id, file));
-            }}
-          />
-        </label>
-        {spool.photoVersion && (
-          <button
-            type="button"
-            onClick={() =>
-              void change(() => api('DELETE', `/api/filaments/spools/${spool.id}/photo`))
-            }
-          >
-            Foto entfernen
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() =>
-            void api<Booking[]>('GET', `/api/filaments/spools/${spool.id}/bookings`)
-              .then((bookings) => setOpen({ kind: 'history', spool, bookings }))
-              .catch((e: Error) => setError(e.message))
-          }
-        >
-          Verlauf
-        </button>
-        <button type="button" onClick={() => removeSpool(spool, 'Diese Spule löschen?')}>
-          Löschen
-        </button>
-      </div>
+      <CardMenu
+        label={`Menü für Spule ${index + 1}`}
+        items={[
+          { label: 'Rest ändern', onSelect: () => setOpen({ kind: 'correct', spool }) },
+          { label: 'Bearbeiten', onSelect: () => setOpen({ kind: 'spool', spool }) },
+          {
+            label: spool.photoVersion ? 'Foto ersetzen' : 'Foto hinzufügen',
+            onSelect: () => document.getElementById(`photo-${spool.id}`)!.click(),
+          },
+          ...(spool.photoVersion
+            ? [{ label: 'Foto entfernen', onSelect: () => removePhoto(spool) }]
+            : []),
+          { label: 'Verlauf', onSelect: () => showHistory(spool) },
+          { label: 'Löschen', onSelect: () => removeSpool(spool, 'Diese Spule löschen?') },
+        ]}
+      />
+      {/* Opened by the menu; stays mounted while the menu is closed. */}
+      <input
+        id={`photo-${spool.id}`}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void change(() => uploadPhoto(spool.id, file));
+        }}
+      />
     </li>
   );
 
