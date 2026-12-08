@@ -23,6 +23,10 @@ public sealed partial class ImportRunner(
     ILogger<ImportRunner> logger)
 {
     private const int MaximumPathLength = 600;
+    private const long MaximumBufferedBytes = 64 * 1024 * 1024;
+
+    private sealed record Prepared(
+        string Path, ModelFormat Format, long Size, string Hash, ModelInfo? Info, Exception? Failure);
 
     public async Task RunAsync(ImportJob job, CancellationToken stoppingToken)
     {
@@ -56,25 +60,7 @@ public sealed partial class ImportRunner(
             // Duplicates among the files of this run, which a dry run does not find in the database.
             var seen = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            foreach (var item in items)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (item.Problem is not null)
-                {
-                    job.Add(item.RelativePath, ImportOutcome.Failed, item.Problem);
-                    LogFailed(item.RelativePath, item.Problem);
-                    continue;
-                }
-
-                job.SetCurrent(item.RelativePath);
-                if (known.Contains(item.RelativePath))
-                {
-                    job.Add(item.RelativePath, ImportOutcome.Skipped, "bereits in der Bibliothek");
-                    continue;
-                }
-
-                await ImportFileAsync(job, item.RelativePath, seen, cancellationToken);
-            }
+            await ImportAllAsync(job, items, known, seen, cancellationToken);
 
             if (!job.DryRun)
             {
@@ -100,8 +86,57 @@ public sealed partial class ImportRunner(
 #pragma warning restore CA1031
     }
 
-    private async Task ImportFileAsync(
-        ImportJob job, string path, Dictionary<string, string> seen, CancellationToken cancellationToken)
+    /// <summary>
+    /// Several files are read and analysed at the same time, because mostly the drive is waited for.
+    /// Their results are stored one after the other and in the order of the scan.
+    /// </summary>
+    private async Task ImportAllAsync(
+        ImportJob job, IReadOnlyList<ScanItem> items, HashSet<string> known, Dictionary<string, string> seen,
+        CancellationToken cancellationToken)
+    {
+        var parallelism = Math.Max(1, options.Value.ImportParallelism);
+        var reading = new Queue<Task<Prepared>>(parallelism);
+        try
+        {
+            foreach (var item in items)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (item.Problem is not null)
+                {
+                    job.Add(item.RelativePath, ImportOutcome.Failed, item.Problem);
+                    LogFailed(item.RelativePath, item.Problem);
+                    continue;
+                }
+
+                if (known.Contains(item.RelativePath))
+                {
+                    job.Add(item.RelativePath, ImportOutcome.Skipped, "bereits in der Bibliothek");
+                    continue;
+                }
+
+                if (reading.Count == parallelism)
+                {
+                    await StoreAsync(job, await reading.Dequeue(), seen, cancellationToken);
+                }
+
+                var path = item.RelativePath;
+                reading.Enqueue(Task.Run(() => PrepareAsync(job.RootKey, path, cancellationToken), cancellationToken));
+            }
+
+            while (reading.Count > 0)
+            {
+                await StoreAsync(job, await reading.Dequeue(), seen, cancellationToken);
+            }
+        }
+        finally
+        {
+            // After a cancellation nothing may go on reading in the background.
+            await Task.WhenAll((IEnumerable<Task>)reading).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    /// <summary>The part that only reads; it must not touch the database.</summary>
+    private async Task<Prepared> PrepareAsync(string rootKey, string path, CancellationToken cancellationToken)
     {
         try
         {
@@ -113,16 +148,54 @@ public sealed partial class ImportRunner(
             var extension = Path.GetExtension(path);
             var parser = parsers.First(p => string.Equals(p.Extension, extension, StringComparison.OrdinalIgnoreCase));
 
-            await using var content = storage.OpenRead(job.RootKey, path)
+            await using var file = storage.OpenRead(rootKey, path)
                 ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
-            if (content.Length > options.Value.MaximumUploadBytes)
+            if (file.Length > options.Value.MaximumUploadBytes)
             {
                 throw new AppException(ErrorKind.Invalid, "Die Datei ist größer als erlaubt (MAX_UPLOAD_MB).");
             }
 
+            // Small files are fetched once and then handled in memory; large ones are read twice.
+            using var memory = file.Length <= MaximumBufferedBytes ? new MemoryStream((int)file.Length) : null;
+            var content = file;
+            if (memory is not null)
+            {
+                await file.CopyToAsync(memory, cancellationToken);
+                memory.Position = 0;
+                content = memory;
+            }
+
             var size = content.Length;
             var hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(content, cancellationToken));
+            content.Position = 0;
+            var info = await parser.ParseAsync(content, cancellationToken);
+            return new Prepared(path, parser.Format, size, hash, info, null);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+#pragma warning disable CA1031 // One broken file must not stop the import.
+        catch (Exception exception)
+        {
+            return new Prepared(path, default, 0, string.Empty, null, exception);
+        }
+#pragma warning restore CA1031
+    }
 
+    private async Task StoreAsync(
+        ImportJob job, Prepared prepared, Dictionary<string, string> seen, CancellationToken cancellationToken)
+    {
+        var (path, format, size, hash, info, failure) = prepared;
+        job.SetCurrent(path);
+        if (failure is not null)
+        {
+            ReportFailure(job, path, failure);
+            return;
+        }
+
+        try
+        {
             var duplicateOf = seen.GetValueOrDefault(hash)
                 ?? (await repository.FindByHashAsync(job.OwnerId, hash, cancellationToken))
                     .Select(LibraryService.DisplayPath).FirstOrDefault();
@@ -132,11 +205,9 @@ public sealed partial class ImportRunner(
                 return;
             }
 
-            content.Position = 0;
-            var info = await parser.ParseAsync(content, cancellationToken);
             if (!job.DryRun)
             {
-                await AddAsync(job, path, parser.Format, size, hash, info, duplicateOf is not null, cancellationToken);
+                await AddAsync(job, path, format, size, hash, info!, duplicateOf is not null, cancellationToken);
             }
 
             seen.TryAdd(hash, path);
@@ -156,21 +227,26 @@ public sealed partial class ImportRunner(
 #pragma warning disable CA1031 // One broken file must not stop the import.
         catch (Exception exception)
         {
-            var reason = exception switch
-            {
-                AppException or InvalidModelException => exception.Message,
-                UnauthorizedAccessException => "Keine Leseberechtigung.",
-                IOException => "Die Datei konnte nicht gelesen werden.",
-                _ => "Unerwarteter Fehler, Details im Log.",
-            };
-            job.Add(path, ImportOutcome.Failed, reason);
-            LogFileError(exception, path);
+            ReportFailure(job, path, exception);
         }
 #pragma warning restore CA1031
         finally
         {
             repository.DiscardTracked();
         }
+    }
+
+    private void ReportFailure(ImportJob job, string path, Exception exception)
+    {
+        var reason = exception switch
+        {
+            AppException or InvalidModelException => exception.Message,
+            UnauthorizedAccessException => "Keine Leseberechtigung.",
+            IOException => "Die Datei konnte nicht gelesen werden.",
+            _ => "Unerwarteter Fehler, Details im Log.",
+        };
+        job.Add(path, ImportOutcome.Failed, reason);
+        LogFileError(exception, path);
     }
 
     private async Task AddAsync(

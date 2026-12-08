@@ -19,6 +19,8 @@ Mehrere Wurzeln: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_
 - Je Benutzer läuft höchstens ein Import; alle Läufe werden nacheinander abgearbeitet.
 - Symbolischen Links wird nur auf Wunsch gefolgt, und nur wenn das Ziel in derselben Wurzel liegt.
   Referenziert wird dann der Pfad des Ziels.
+- Es werden mehrere Dateien gleichzeitig gelesen und analysiert (`IMPORT_PARALLELISM`), gespeichert wird
+  nacheinander. Dateien bis 64 MB werden nur einmal vom Laufwerk geholt.
 - Rescan je Verzeichnis ist zuschaltbar (Standard: aus), Intervall `IMPORT_RESCAN_MINUTES` (Standard 60).
 - Thumbnails erzeugt der Browser, sobald die Dateien in der Bibliothek angezeigt werden.
 

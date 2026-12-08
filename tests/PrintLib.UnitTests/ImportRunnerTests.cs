@@ -100,6 +100,25 @@ public sealed class ImportRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task KeepsTheOrderOfTheScanWhenReadingInParallel()
+    {
+        // Far more files than are read at once, every second one with the content of "a.stl".
+        for (var i = 0; i < 40; i++)
+        {
+            var content = i % 2 == 0 ? TestModels.BinaryStl() : [.. TestModels.ThreeMf()];
+            var name = i % 2 == 0 ? $"b{i:00}.stl" : $"b{i:00}.3mf";
+            File.WriteAllBytes(Path.Combine(_base, "import", name), content);
+        }
+
+        var result = await Run();
+
+        (result.Found, result.Imported, result.Failed).Should().Be((44, 2, 1));
+        result.Duplicates.Should().Be(41);
+        result.Entries.Select(e => e.Path).Where(p => p != "kaputt.stl").Should().BeInAscendingOrder(StringComparer.OrdinalIgnoreCase);
+        _library.Files.Select(f => f.RelativePath).Should().Equal("a.stl", "b01.3mf");
+    }
+
+    [Fact]
     public async Task NeedsTheGrantOfAnAdministrator()
     {
         await _store.SetGrantsAsync(_user, [], TestContext.Current.CancellationToken);

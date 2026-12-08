@@ -42,6 +42,7 @@ Werte in `.env` (Docker):
 | `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
 | `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
 | `IMPORT_RESCAN_MINUTES` | `60` | Intervall für zugeschaltete Rescans |
+| `IMPORT_PARALLELISM` | `4` | Beim Import gleichzeitig gelesene Dateien (1–32) |
 | `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe [ADR 0003](docs/adr/0003-datei-speicherkonzept.md) |
 | `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |
