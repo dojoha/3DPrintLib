@@ -430,6 +430,8 @@ dialog::backdrop {
 
 .spools li {
   position: relative;
+  /* Same ground as the cards of the overview. */
+  background: rgb(8 42 77 / 85%);
   border: 1px dashed var(--line);
   padding: 0 0.75rem;
 }
