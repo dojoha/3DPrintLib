@@ -60,16 +60,16 @@ const euro = (value: number, digits = 2) =>
     maximumFractionDigits: digits,
   });
 
-/** The price converted into every unit. */
-export function prices(spool: Spool) {
+/** The price converted into every unit, as rows of label and value. */
+export function prices(spool: Spool): [string, string][] {
   const perKilogram = spool.pricePerKilogram;
-  if (perKilogram === null) return null;
+  if (perKilogram === null) return [];
   return [
-    `${euro((perKilogram * spool.weightGrams) / 1000)} je Spule`,
-    `${euro(perKilogram / 1000, 4)} je g`,
-    `${euro(perKilogram / 10)} je 100 g`,
-    `${euro(perKilogram)} je 1000 g`,
-  ].join(' · ');
+    ['Spule', euro((perKilogram * spool.weightGrams) / 1000)],
+    ['1 g', euro(perKilogram / 1000, 4)],
+    ['100 g', euro(perKilogram / 10)],
+    ['1000 g', euro(perKilogram)],
+  ];
 }
 
 /** Materials are grouped regardless of upper and lower case. */

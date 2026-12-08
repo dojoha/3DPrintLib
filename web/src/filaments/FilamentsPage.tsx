@@ -9,6 +9,7 @@ import FilamentTree from './FilamentTree';
 import { FilamentFields, filamentData, spoolCount, spoolData, SpoolFields } from './Fields';
 import Modal from './Modal';
 import SpoolPhoto, { uploadPhoto } from './SpoolPhoto';
+import ValueTable from './ValueTable';
 import {
   type Booking,
   type Filament,
@@ -136,17 +137,29 @@ export default function FilamentsPage() {
         <strong>{grams(spool.remainingGrams)}</strong> von {grams(spool.weightGrams)}
       </p>
       <p>
-        {[
-          `${spool.diameterMm.toLocaleString('de-DE')} mm`,
-          spool.nozzleTemperature !== null && `Druck ${spool.nozzleTemperature} °C`,
-          spool.bedTemperature !== null && `Bett ${spool.bedTemperature} °C`,
-          spool.location && `Lagerort: ${spool.location}`,
-          spool.purchasedOn && `gekauft ${date(spool.purchasedOn)}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+        <span role="img" aria-label="Durchmesser" title="Durchmesser">
+          ⌀
+        </span>{' '}
+        {spool.diameterMm.toLocaleString('de-DE')} mm
       </p>
-      {prices(spool) && <p>{prices(spool)}</p>}
+      <ValueTable
+        caption="Temperatur"
+        rows={[
+          ['Düse', spool.nozzleTemperature],
+          ['Bett', spool.bedTemperature],
+        ].flatMap(([name, value]) => (value === null ? [] : [[String(name), `${value} °C`]]))}
+      />
+      <ValueTable caption="Kosten" rows={prices(spool)} />
+      {(spool.location || spool.purchasedOn) && (
+        <p>
+          {[
+            spool.location && `Lagerort: ${spool.location}`,
+            spool.purchasedOn && `gekauft ${date(spool.purchasedOn)}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       {spool.comment && <p>{spool.comment}</p>}
       {spool.photoVersion && <SpoolPhoto id={spool.id} version={spool.photoVersion} />}
       <CardMenu

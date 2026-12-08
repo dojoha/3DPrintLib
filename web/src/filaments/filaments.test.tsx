@@ -61,6 +61,8 @@ it('warns about low stock and asks to delete an emptied spool', async () => {
   expect(card).toHaveTextContent('PLA / Matt');
   expect(card).toHaveTextContent('100 g');
   await userEvent.click(screen.getByRole('treeitem', { name: 'Schwarz' }));
+  expect(screen.getByRole('table', { name: 'Kosten' })).toHaveTextContent('100 g2,00');
+  expect(screen.queryByRole('table', { name: 'Temperatur' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Menü für Spule 1' }));
   await userEvent.click(screen.getByRole('menuitem', { name: 'Rest ändern' }));
   await userEvent.clear(screen.getByLabelText('Neues Restgewicht in g'));
