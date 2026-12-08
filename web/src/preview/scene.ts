@@ -15,7 +15,7 @@ const directions: Record<View, [number, number, number]> = {
 };
 
 function material() {
-  return new THREE.MeshStandardMaterial({ color: 0x4a90d9, roughness: 0.6, metalness: 0.1 });
+  return new THREE.MeshStandardMaterial({ color: 0xbfdcff, roughness: 0.6, metalness: 0.1 });
 }
 
 export function parseModel(data: ArrayBuffer, format: ModelFormat): THREE.Object3D {

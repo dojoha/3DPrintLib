@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import App from './App';
 import AuthProvider from './auth/AuthProvider';
 import './index.css';
+import './blueprint.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

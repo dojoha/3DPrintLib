@@ -1,0 +1,395 @@
+/*
+ * Blueprint look: white and cyan drafting lines on Prussian blue.
+ * Only fonts of the operating system are used; nothing is loaded from other servers.
+ */
+:root {
+  color-scheme: dark;
+  --paper: #0b3560;
+  --paper-deep: #082a4d;
+  --ink: #eaf5ff;
+  --ink-soft: #b5d3ee;
+  --line: rgb(190 224 255 / 45%);
+  --line-soft: rgb(190 224 255 / 18%);
+  --accent: #7fe0ff;
+  --mark: #ffd479;
+  --mono: 'Cascadia Mono', 'DejaVu Sans Mono', ui-monospace, Consolas, monospace;
+  font-family: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', system-ui, sans-serif;
+  accent-color: var(--accent);
+  scrollbar-color: var(--line) transparent;
+}
+
+/* Drawing paper with a fine grid and a coarser one on top. */
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
+    linear-gradient(rgb(190 224 255 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(190 224 255 / 7%) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper-deep);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px dashed var(--mark);
+  outline-offset: 2px;
+}
+
+/* Title bar */
+header {
+  border-bottom: 3px double var(--line);
+  background: var(--paper-deep);
+}
+
+header nav {
+  max-width: none;
+}
+
+.brand {
+  font-family: var(--mono);
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+  padding: 0.15rem 0.6rem;
+  margin-right: 0.75rem;
+}
+
+header nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.1rem;
+  border-bottom: 2px solid transparent;
+}
+
+header nav a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+header nav a[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* Headings like labels on a drawing; the first one gets a dimension line. */
+h1,
+h2,
+legend {
+  font-family: var(--mono);
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+}
+
+h1::after {
+  content: '';
+  flex: 1;
+  height: 0.7rem;
+  background:
+    linear-gradient(var(--line), var(--line)) left / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) right / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+
+h2 {
+  font-size: 1.05rem;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 0.25rem;
+}
+
+/* Controls */
+input,
+select,
+textarea {
+  color: var(--ink);
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--accent);
+}
+
+option {
+  background: var(--paper-deep);
+}
+
+button {
+  color: var(--ink);
+  background: var(--paper-deep);
+  border: 1px solid var(--ink-soft);
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper-deep);
+}
+
+button:disabled {
+  border-style: dashed;
+  opacity: 0.5;
+  cursor: default;
+}
+
+button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-deep);
+  outline: none;
+}
+
+button[aria-pressed='true']:focus-visible {
+  outline: 2px dashed var(--mark);
+}
+
+input[type='file'] {
+  border-style: dashed;
+  padding: 0.6rem;
+}
+
+fieldset {
+  border: 1px dashed var(--line);
+}
+
+details {
+  margin: 0.5rem 0;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+progress {
+  accent-color: var(--accent);
+}
+
+/* Login and the other pages without title bar: one sheet with a double frame. */
+#root > main:first-child {
+  max-width: 28rem;
+  margin: 12vh auto;
+  padding: 1.5rem 2rem 2rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--ink-soft);
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+}
+
+/* File cards with crop marks in the corners. */
+.tiles a,
+.list a {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: rgb(8 42 77 / 85%);
+}
+
+.tiles a::before,
+.list a::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --corner: linear-gradient(var(--ink), var(--ink));
+  background:
+    var(--corner) left top / 14px 1px,
+    var(--corner) left top / 1px 14px,
+    var(--corner) right top / 14px 1px,
+    var(--corner) right top / 1px 14px,
+    var(--corner) left bottom / 14px 1px,
+    var(--corner) left bottom / 1px 14px,
+    var(--corner) right bottom / 14px 1px,
+    var(--corner) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+.tiles a:hover,
+.list a:hover,
+.tiles a:focus-visible,
+.list a:focus-visible {
+  border-color: var(--accent);
+  background-color: rgb(20 80 135 / 90%);
+}
+
+.tiles strong,
+.list strong {
+  font-weight: normal;
+  letter-spacing: 0.04em;
+}
+
+.tiles small,
+.list small {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+/* Preview images are drawn in white; pointing at them shows the real colours. */
+img.thumbnail {
+  filter: grayscale(1) brightness(1.45) contrast(1.05);
+  transition: filter 0.2s;
+}
+
+a:hover img.thumbnail,
+a:focus-visible img.thumbnail,
+img.thumbnail:hover {
+  filter: none;
+}
+
+.placeholder {
+  font-family: var(--mono);
+  color: var(--ink-soft);
+  border: 1px dashed var(--line);
+  box-sizing: border-box;
+  background: repeating-linear-gradient(45deg, transparent 0 9px, var(--line-soft) 9px 10px);
+}
+
+.viewer {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle, transparent 40%, var(--paper-deep)),
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 100% 25px,
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0 / 25px 100%;
+}
+
+/* Directory tree and divider */
+.tree {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.tree ul {
+  border-left: 1px dotted var(--line);
+  margin-left: 0.55rem;
+}
+
+.tree ul [role='treeitem'] {
+  margin-left: -0.55rem;
+}
+
+.tree [role='treeitem'] {
+  border: 1px solid transparent;
+  border-radius: 0;
+  padding-block: 0.1rem;
+  padding-right: 0.4rem;
+}
+
+.tree [role='treeitem']:hover {
+  border-color: var(--line);
+}
+
+.tree [aria-selected='true'] {
+  background: var(--accent);
+  color: var(--paper-deep);
+}
+
+.divider {
+  opacity: 0.7;
+}
+
+/* Tables and value lists like a parts list. */
+table {
+  border-collapse: collapse;
+  background: var(--paper-deep);
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+}
+
+thead th {
+  font-family: var(--mono);
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+dl {
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+dt,
+dd {
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem 0.75rem;
+}
+
+dt {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-right: 1px solid var(--line);
+}
+
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--line);
+  outline-offset: 6px;
+}
+
+dialog::backdrop {
+  background: rgb(3 16 32 / 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img.thumbnail {
+    transition: none;
+  }
+}
+
+/* High contrast mode of the system: drop the decoration. */
+@media (forced-colors: active) {
+  body {
+    background-image: none;
+  }
+
+  img.thumbnail {
+    filter: none;
+  }
+}
+
+/* Keeps the outer margin of the sheet inside the page. */
+#root {
+  display: flow-root;
+}
