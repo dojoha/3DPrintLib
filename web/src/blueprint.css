@@ -651,3 +651,14 @@ form fieldset {
 form fieldset label:not(.field label) {
   width: min(24rem, 100%);
 }
+
+/* Long texts from the file keep their lines. */
+dd details {
+  margin: 0;
+}
+
+.description {
+  white-space: pre-line;
+  max-height: 20rem;
+  overflow: auto;
+}

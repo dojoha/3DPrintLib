@@ -4,6 +4,7 @@ import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
 import ModelViewer from '../preview/ModelViewer';
 import { lastView } from './useFiles';
+import { readableText } from './readableText';
 import OpenInOrca from '../printing/OpenInOrca';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
@@ -151,7 +152,16 @@ export default function FilePage() {
             {Object.entries(detail.metadata).map(([key, value]) => (
               <div key={key} className="contents">
                 <dt>{key}</dt>
-                <dd>{value}</dd>
+                <dd>
+                  {/description$/i.test(key) ? (
+                    <details>
+                      <summary>anzeigen</summary>
+                      <p className="description">{readableText(value)}</p>
+                    </details>
+                  ) : (
+                    value
+                  )}
+                </dd>
               </div>
             ))}
             <dt>SHA-256</dt>
