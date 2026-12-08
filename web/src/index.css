@@ -284,3 +284,40 @@ main:has(.explorer) {
     display: none;
   }
 }
+
+/* Wide screens: the window does not scroll, tree and file list scroll on their own. */
+@media (min-width: 40.01rem) {
+  body:has(.explorer) {
+    margin: 0;
+  }
+
+  #root:has(.explorer) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  main:has(.explorer),
+  .explorer {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main:has(.explorer) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .explorer .split {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .explorer .split > :not(.divider) {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
