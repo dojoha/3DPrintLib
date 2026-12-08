@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import FilamentsPage from './FilamentsPage';
 
@@ -48,10 +49,18 @@ it('warns about low stock and asks to delete an emptied spool', async () => {
   );
   const confirm = vi.fn().mockReturnValue(true);
   vi.stubGlobal('confirm', confirm);
-  render(<FilamentsPage />);
+  render(
+    <MemoryRouter>
+      <FilamentsPage />
+    </MemoryRouter>,
+  );
   expect(await screen.findByText('Wenig Bestand: PLA Schwarz')).toBeInTheDocument();
 
-  await userEvent.click(screen.getByText('PLA · Schwarz'));
+  // Cards show material and type, colour and rest.
+  const card = screen.getByRole('link', { name: /Schwarz/ });
+  expect(card).toHaveTextContent('PLA / Matt');
+  expect(card).toHaveTextContent('100 g');
+  await userEvent.click(screen.getByRole('treeitem', { name: 'Schwarz' }));
   await userEvent.click(screen.getByRole('button', { name: 'Rest ändern' }));
   await userEvent.clear(screen.getByLabelText('Neues Restgewicht in g'));
   await userEvent.type(screen.getByLabelText('Neues Restgewicht in g'), '0');

@@ -23,7 +23,8 @@ export async function uploadPhoto(spoolId: string, file: File) {
   if (!response.ok) throw await failure(response);
 }
 
-export default function SpoolPhoto({ id, version }: { id: string; version: string }) {
+/** The photo needs the access token, so it is loaded by hand. */
+function usePhoto(id: string, version: string) {
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -42,6 +43,21 @@ export default function SpoolPhoto({ id, version }: { id: string; version: strin
     };
   }, [id, version]);
 
+  return url;
+}
+
+/** The photo on a card, which is a link already. */
+export function CardPhoto({ id, version }: { id: string; version: string }) {
+  const url = usePhoto(id, version);
+  return url ? (
+    <img className="card-picture" src={url} alt="" />
+  ) : (
+    <span className="card-picture" />
+  );
+}
+
+export default function SpoolPhoto({ id, version }: { id: string; version: string }) {
+  const url = usePhoto(id, version);
   return url ? (
     <a href={url} target="_blank" rel="noreferrer">
       <img className="spool-photo" src={url} alt="Foto der Spule" />

@@ -395,26 +395,22 @@ dialog::backdrop {
 }
 
 /* Filaments */
-.filaments,
 .spools {
   list-style: none;
   padding: 0;
 }
 
-.filaments > li {
-  border: 1px solid var(--line);
-  background: var(--paper-deep);
-  margin-bottom: 0.75rem;
-  padding: 0 0.75rem;
+.card-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 
-.filaments summary {
+.filament-title {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem 0;
-  color: var(--ink);
 }
 
 .swatch {
@@ -484,4 +480,22 @@ dialog::backdrop {
 
 dialog fieldset {
   margin-bottom: 0.75rem;
+}
+
+.swatch.small {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-width: 1px;
+  outline: none;
+}
+
+.tree .swatch {
+  margin-right: 0.4rem;
+}
+
+.tiles a .color-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
 }

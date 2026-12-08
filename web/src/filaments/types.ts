@@ -71,3 +71,6 @@ export function prices(spool: Spool) {
     `${euro(perKilogram)} je 1000 g`,
   ].join(' · ');
 }
+
+/** Materials are grouped regardless of upper and lower case. */
+export const materialKey = (filament: Filament) => filament.material.toUpperCase();

@@ -8,12 +8,14 @@ const clamp = (value: number) => Math.min(maximum, Math.max(minimum, value));
 export default function SplitPane({
   storageKey,
   initial,
+  label = 'Breite der Verzeichnisse',
   side,
   children,
 }: {
   storageKey: string;
   /** Width of the side column in percent. */
   initial: number;
+  label?: string;
   side: ReactNode;
   children: ReactNode;
 }) {
@@ -55,7 +57,7 @@ export default function SplitPane({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Breite der Verzeichnisse"
+        aria-label={label}
         aria-valuenow={Math.round(width)}
         aria-valuemin={minimum}
         aria-valuemax={maximum}

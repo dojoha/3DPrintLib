@@ -17,3 +17,8 @@
 
 ## Noch offen
 Der automatische Abzug durch Drucke und der Filter nach Filament in der Bibliothek kommen mit der Druckhistorie.
+
+## Oberfläche
+- Links ein Baum nach Material, rechts je Sorte eine Karte: Foto oder gezeichnete Spule, Material / Typ, Farbe, Rest.
+- Ein Klick auf eine Sorte (Baum oder Karte) zeigt rechts ihre Details und Spulen.
+- Die Karte nimmt das erste vorhandene Spulenfoto und nennt alle Typen der Spulen.

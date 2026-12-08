@@ -1,10 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { Field, Form } from '../components/Form';
+import SplitPane from '../components/SplitPane';
+import FilamentCard from './FilamentCard';
+import FilamentTree from './FilamentTree';
 import { FilamentFields, filamentData, spoolCount, spoolData, SpoolFields } from './Fields';
 import Modal from './Modal';
 import SpoolPhoto, { uploadPhoto } from './SpoolPhoto';
-import { type Booking, type Filament, grams, prices, type Spool, type Stock } from './types';
+import {
+  type Booking,
+  type Filament,
+  grams,
+  materialKey,
+  prices,
+  type Spool,
+  type Stock,
+} from './types';
 
 type Open =
   | { kind: 'new' }
@@ -22,6 +34,16 @@ export default function FilamentsPage() {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Open | null>(null);
   const [error, setError] = useState('');
+  // The selection lives in the address, so that "back" works.
+  const [params, setParams] = useSearchParams();
+  const material = params.get('material') ?? '';
+  const id = params.get('sorte') ?? '';
+  const top = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pane = top.current?.parentElement;
+    if (pane) pane.scrollTop = 0;
+  }, [material, id]);
 
   const load = useCallback(
     () =>
@@ -84,6 +106,8 @@ export default function FilamentsPage() {
     return words.every((word) => text.includes(word));
   });
   const low = stock?.filaments.filter((f) => f.isLow) ?? [];
+  const selected = stock?.filaments.find((f) => f.id === id);
+  const cards = shown.filter((f) => !material || materialKey(f) === material);
 
   const spoolCard = (spool: Spool, index: number) => (
     <li key={spool.id}>
@@ -161,91 +185,111 @@ export default function FilamentsPage() {
   );
 
   return (
-    <>
+    <div className="explorer">
       <h1>Filamente</h1>
-      <div className="toolbar">
-        <button type="button" onClick={() => setOpen({ kind: 'new' })}>
-          Neue Sorte
-        </button>
-        <label>
-          Suche <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </label>
-        {stock && (
+      <SplitPane
+        storageKey="filamentTreeWidth"
+        initial={20}
+        label="Breite der Filamentliste"
+        side={
+          <FilamentTree
+            filaments={shown}
+            material={material}
+            id={selected?.id ?? ''}
+            onSelect={(next) => setParams(next)}
+          />
+        }
+      >
+        <div ref={top} />
+        <div className="toolbar">
+          <button type="button" onClick={() => setOpen({ kind: 'new' })}>
+            Neue Sorte
+          </button>
           <label>
-            Warnen unter (g){' '}
-            <input
-              key={stock.lowStockGrams}
-              type="number"
-              min={0}
-              className="threshold"
-              defaultValue={stock.lowStockGrams}
-              onBlur={(e) => {
-                const value = Number(e.target.value);
-                if (e.target.value !== '' && value !== stock.lowStockGrams) {
-                  void change(() =>
-                    api('PUT', '/api/filaments/settings', { lowStockGrams: value }),
-                  );
-                }
-              }}
-            />
+            Suche <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
+          {stock && (
+            <label>
+              Warnen unter (g){' '}
+              <input
+                key={stock.lowStockGrams}
+                type="number"
+                min={0}
+                className="threshold"
+                defaultValue={stock.lowStockGrams}
+                onBlur={(e) => {
+                  const value = Number(e.target.value);
+                  if (e.target.value !== '' && value !== stock.lowStockGrams) {
+                    void change(() =>
+                      api('PUT', '/api/filaments/settings', { lowStockGrams: value }),
+                    );
+                  }
+                }}
+              />
+            </label>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
         )}
-      </div>
+        {low.length > 0 && (
+          <p role="status" className="warning">
+            Wenig Bestand: {low.map((f) => `${f.material} ${f.colorName}`).join(', ')}
+          </p>
+        )}
+        {stock?.filaments.length === 0 && <p>Noch keine Filamente angelegt.</p>}
 
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {low.length > 0 && (
-        <p role="status" className="warning">
-          Wenig Bestand: {low.map((f) => `${f.material} ${f.colorName}`).join(', ')}
-        </p>
-      )}
-      {stock?.filaments.length === 0 && <p>Noch keine Filamente angelegt.</p>}
-
-      <ul className="filaments">
-        {shown.map((filament) => (
-          <li key={filament.id}>
-            <details>
-              <summary>
-                <span
-                  className="swatch"
-                  style={{ background: filament.colorHex }}
-                  aria-hidden="true"
-                />
-                <strong>
-                  {filament.material} · {filament.colorName}
-                </strong>
-                <span>
-                  {count(filament.spools.length)} · {grams(filament.remainingGrams)} Rest
-                </span>
-                {filament.isLow && <span className="warning">wenig Bestand</span>}
-              </summary>
-              {filament.notes && <p>{filament.notes}</p>}
-              <div className="toolbar">
-                <button type="button" onClick={() => setOpen({ kind: 'add', filament })}>
-                  Spulen hinzufügen
-                </button>
-                <button type="button" onClick={() => setOpen({ kind: 'edit', filament })}>
-                  Sorte bearbeiten
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('Die Sorte mit allen Spulen löschen?')) {
-                      void change(() => api('DELETE', `/api/filaments/${filament.id}`));
-                    }
-                  }}
-                >
-                  Sorte löschen
-                </button>
-              </div>
-              <ul className="spools">{filament.spools.map(spoolCard)}</ul>
-            </details>
-          </li>
-        ))}
-      </ul>
+        {selected ? (
+          <section aria-labelledby="sorte">
+            <p>
+              <Link to={{ search: `material=${encodeURIComponent(materialKey(selected))}` }}>
+                ← Alle {selected.material}
+              </Link>
+            </p>
+            <h2 id="sorte" className="filament-title">
+              <span
+                className="swatch"
+                style={{ background: selected.colorHex }}
+                aria-hidden="true"
+              />
+              {selected.material} · {selected.colorName}
+            </h2>
+            <p>
+              {count(selected.spools.length)} · {grams(selected.remainingGrams)} Rest
+              {selected.isLow && <span className="warning"> · wenig Bestand</span>}
+            </p>
+            {selected.notes && <p>{selected.notes}</p>}
+            <div className="toolbar">
+              <button type="button" onClick={() => setOpen({ kind: 'add', filament: selected })}>
+                Spulen hinzufügen
+              </button>
+              <button type="button" onClick={() => setOpen({ kind: 'edit', filament: selected })}>
+                Sorte bearbeiten
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Die Sorte mit allen Spulen löschen?')) {
+                    void change(() => api('DELETE', `/api/filaments/${selected.id}`));
+                  }
+                }}
+              >
+                Sorte löschen
+              </button>
+            </div>
+            <ul className="spools">{selected.spools.map(spoolCard)}</ul>
+          </section>
+        ) : (
+          <ul className="tiles">
+            {cards.map((filament) => (
+              <FilamentCard key={filament.id} filament={filament} />
+            ))}
+          </ul>
+        )}
+      </SplitPane>
 
       {open?.kind === 'new' && (
         <Modal title="Neue Sorte" onClose={() => setOpen(null)}>
@@ -348,6 +392,6 @@ export default function FilamentsPage() {
           </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
