@@ -209,3 +209,78 @@ label.check {
 progress {
   width: min(32rem, 100%);
 }
+
+/* The explorer uses the whole width of the window. */
+main:has(.explorer) {
+  max-width: none;
+}
+
+.split {
+  display: grid;
+  align-items: stretch;
+  min-height: 70vh;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.split-side {
+  overflow: auto;
+}
+
+.divider {
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  opacity: 0.4;
+  margin-right: 0;
+}
+
+.divider:hover,
+.divider:focus-visible {
+  opacity: 1;
+}
+
+.split > div:last-child {
+  padding-left: 0.5rem;
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree [role='treeitem'] {
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 0.25rem;
+}
+
+.tree [aria-selected='true'] {
+  background: Highlight;
+  color: HighlightText;
+}
+
+.twisty {
+  display: inline-block;
+  width: 1.2rem;
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .split {
+    display: block;
+    min-height: 0;
+  }
+
+  .split-side {
+    max-height: 12rem;
+  }
+
+  .divider {
+    display: none;
+  }
+}

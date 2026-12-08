@@ -10,8 +10,12 @@ public sealed record FileQuery(
     FileStatus? Status = null,
     string? Folder = null,
     string? Root = null,
+    bool Direct = false,
     int Page = 1,
     int PageSize = 48);
+
+/// <summary>A root with the folders that contain own files, including their parents.</summary>
+public sealed record FolderSource(string Root, IReadOnlyList<string> Folders);
 
 public sealed record Page<T>(IReadOnlyList<T> Items, int Total);
 

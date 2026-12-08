@@ -125,6 +125,11 @@ public sealed class LibraryService(
             prefix = inImportRoot ? $"{query.Folder.Trim('/')}/" : $"{UserFolder}/{LibraryPath.Folder(query.Folder)}/";
             checkedQuery = checkedQuery with { Root = query.Root ?? StorageRoot.LibraryKey };
         }
+        else if (query.Direct && query.Root is not null)
+        {
+            // The files directly in the root itself.
+            prefix = inImportRoot ? string.Empty : $"{UserFolder}/";
+        }
         return repository.SearchAsync(Owner, checkedQuery, prefix, cancellationToken);
     }
 
@@ -136,22 +141,19 @@ public sealed class LibraryService(
     public async Task<IReadOnlyList<string>> ListFoldersAsync(string? root, CancellationToken cancellationToken)
     {
         var wanted = root ?? StorageRoot.LibraryKey;
-        var folders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (rootKey, path) in await repository.ListPathsAsync(Owner, cancellationToken))
-        {
-            if (rootKey != wanted)
-            {
-                continue;
-            }
+        return Folders(wanted, await repository.ListPathsAsync(Owner, cancellationToken));
+    }
 
-            var segments = DisplayPath(Owner, rootKey, path).Split('/');
-            for (var depth = 1; depth < segments.Length; depth++)
-            {
-                folders.Add(string.Join('/', segments[..depth]));
-            }
-        }
-
-        return [.. folders];
+    /// <summary>The directory tree of the own files; the library itself is always part of it.</summary>
+    public async Task<IReadOnlyList<FolderSource>> ListTreeAsync(CancellationToken cancellationToken)
+    {
+        var paths = await repository.ListPathsAsync(Owner, cancellationToken);
+        return [.. paths.Select(p => p.RootKey)
+            .Append(StorageRoot.LibraryKey)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(root => root != StorageRoot.LibraryKey)
+            .ThenBy(root => root, StringComparer.OrdinalIgnoreCase)
+            .Select(root => new FolderSource(root, Folders(root, paths)))];
     }
 
     public async Task<LibraryFile> UpdateAsync(Guid id, UpdateFileRequest request, CancellationToken cancellationToken)
@@ -326,6 +328,27 @@ public sealed class LibraryService(
         return rootKey == StorageRoot.LibraryKey && path.StartsWith(prefix, StringComparison.Ordinal)
             ? path[prefix.Length..]
             : path;
+    }
+
+    private List<string> Folders(string root, IReadOnlyList<(string RootKey, string RelativePath)> paths)
+    {
+        // Ordinal: on Linux "Teile" and "teile" are two folders.
+        var folders = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var (rootKey, path) in paths)
+        {
+            if (rootKey != root)
+            {
+                continue;
+            }
+
+            var segments = DisplayPath(Owner, rootKey, path).Split('/');
+            for (var depth = 1; depth < segments.Length; depth++)
+            {
+                folders.Add(string.Join('/', segments[..depth]));
+            }
+        }
+
+        return [.. folders];
     }
 
     private static string Stem(string path)

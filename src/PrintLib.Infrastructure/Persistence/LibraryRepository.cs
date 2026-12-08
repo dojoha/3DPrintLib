@@ -48,6 +48,12 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
         if (folderPrefix is not null)
         {
             files = files.Where(f => f.RelativePath.StartsWith(folderPrefix));
+            if (query.Direct)
+            {
+                // Nothing below a subfolder: no further separator after the prefix.
+                var deeper = EscapeLike(folderPrefix) + "%/%";
+                files = files.Where(f => !EF.Functions.Like(f.RelativePath, deeper, "\\"));
+            }
         }
 
         var total = await files.CountAsync(cancellationToken);
@@ -61,6 +67,11 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             .ToListAsync(cancellationToken);
         return new Page<LibraryFile>(items, total);
     }
+
+    private static string EscapeLike(string value) => value
+        .Replace("\\", "\\\\", StringComparison.Ordinal)
+        .Replace("%", "\\%", StringComparison.Ordinal)
+        .Replace("_", "\\_", StringComparison.Ordinal);
 
     public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
         db.Files.Include(f => f.Tags).Include(f => f.Category)

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PrintLib.Api.Controllers;
 using PrintLib.Application.Import;
+using PrintLib.Application.Library;
 using PrintLib.TestData;
 
 namespace PrintLib.IntegrationTests;
@@ -101,6 +102,13 @@ public sealed class ImportApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         (await user.GetByteArrayAsync($"/api/files/{after.Items[0].Id}/content", Ct)).Should().NotBeEmpty();
         (await user.GetFromJsonAsync<string[]>($"/api/library/folders?root={ApiFixture.ImportRootKey}", Ct))
             .Should().Equal(folder, $"{folder}/unter");
+        var direct = (await user.GetFromJsonAsync<FileListDto>(
+            $"/api/files?root={ApiFixture.ImportRootKey}&folder={folder}&direct=true", Json, Ct))!;
+        direct.Items.Select(f => f.Path).Should().Equal($"{folder}/teil.stl");
+        (await user.GetFromJsonAsync<FileListDto>($"/api/files?root={ApiFixture.ImportRootKey}&direct=true", Json, Ct))!
+            .Total.Should().Be(0);
+        (await user.GetFromJsonAsync<FolderSource[]>("/api/library/tree", Ct))!.Select(s => s.Root)
+            .Should().Equal("library", ApiFixture.ImportRootKey);
         (await user.GetFromJsonAsync<ImportSourceDto[]>("/api/import/sources", Json, Ct))
             .Should().ContainSingle().Which.RescanEnabled.Should().BeFalse();
     }

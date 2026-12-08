@@ -8,6 +8,11 @@
 - "Eintrag entfernen" lässt die Datei liegen. "Eintrag und Datei löschen" gibt es nur in der Bibliothek.
 - Wird ein Benutzer gelöscht, verschwinden seine Einträge und Thumbnails. **Seine Dateien bleiben auf der Platte.**
 
+## Verzeichnisbaum
+- Links der Baum, rechts die Dateien. Die Breite lässt sich mit dem Trenner ziehen (Pfeiltasten, Doppelklick = 20 %) und wird im Browser gemerkt.
+- „Alle Dateien“ zeigt alles. Ein Ordner zeigt nur seine eigenen Dateien, mit „Unterordner einbeziehen“ auch alles darunter. Suche und Filter wirken auf diese Auswahl.
+- Der Baum enthält nur Ordner, in denen Dateien liegen. Auf schmalen Bildschirmen steht er über den Dateien.
+
 ## Eingelesene Daten
 | Format | Daten |
 |---|---|

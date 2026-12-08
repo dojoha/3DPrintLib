@@ -15,6 +15,10 @@ public sealed class LibraryController(LibraryService library, IOptions<LibraryOp
     public Task<IReadOnlyList<string>> Folders([FromQuery] string? root, CancellationToken cancellationToken) =>
         library.ListFoldersAsync(root, cancellationToken);
 
+    [HttpGet("tree")]
+    public Task<IReadOnlyList<FolderSource>> Tree(CancellationToken cancellationToken) =>
+        library.ListTreeAsync(cancellationToken);
+
     [HttpGet("tags")]
     public Task<IReadOnlyList<string>> Tags(CancellationToken cancellationToken) => library.ListTagsAsync(cancellationToken);
 
