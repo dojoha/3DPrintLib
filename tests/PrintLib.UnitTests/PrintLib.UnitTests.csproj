@@ -10,6 +10,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="..\..\src\PrintLib.Application\PrintLib.Application.csproj" />
     <ProjectReference Include="..\..\src\PrintLib.Infrastructure\PrintLib.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\tools\PrintLib.Orca\PrintLib.Orca.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

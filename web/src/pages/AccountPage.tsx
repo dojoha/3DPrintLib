@@ -1,6 +1,7 @@
 import { api, type Session } from '../api';
 import { useAuth } from '../auth/context';
 import { Field, Form } from '../components/Form';
+import SlicerToken from '../printing/SlicerToken';
 
 export default function AccountPage() {
   const { user, signIn } = useAuth();
@@ -33,6 +34,7 @@ export default function AccountPage() {
           hint="Mindestens 10 Zeichen."
         />
       </Form>
+      <SlicerToken />
     </>
   );
 }

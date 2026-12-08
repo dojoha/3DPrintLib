@@ -62,6 +62,17 @@ Die Datenbankpasswörter gelten ab der ersten Initialisierung des Volumes. Eine 
 Ohne Docker liest die Anwendung `ConnectionStrings__Default`, `Database__MigrateOnStartup`, `LIBRARY_PATH`,
 `THUMBNAIL_PATH`, `IMPORT_ROOTS`, `KEYS_PATH` und die obigen Variablen aus der Umgebung.
 
+## OrcaSlicer und Bambu Lab A1
+Projekte lassen sich aus der Lib in OrcaSlicer öffnen; der Verbrauch wird nach dem Druck vom Spulenbestand
+abgezogen. Dafür trägst du in Orca unter *Nachbearbeitungs-Skripte* den Helfer ein:
+
+```
+"C:\Tools\PrintLib\printlib-orca.exe" post
+```
+
+Den Statusdienst für den Drucker enthält die Lib selbst (`BAMBU_HOST`, `BAMBU_SERIAL`, `BAMBU_ACCESS_CODE` in
+der `.env`). Einrichtung, Betrieb auf Debian mit systemd und ein Testlauf ohne Druck: [docs/06-orcaslicer.md](docs/06-orcaslicer.md).
+
 ## Entwicklung
 
 Voraussetzungen: .NET 10 SDK (Visual Studio 2026), Node.js ab 24; für Integrationstests Docker.

@@ -11,6 +11,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import PrintsPage from './printing/PrintsPage';
 import UsersPage from './pages/UsersPage';
 
 function NotFound() {
@@ -49,6 +50,7 @@ export default function App() {
           <NavLink to="/">Bibliothek</NavLink>
           <NavLink to="/import">Import</NavLink>
           <NavLink to="/filamente">Filamente</NavLink>
+          <NavLink to="/drucke">Drucke</NavLink>
           <NavLink to="/einstellungen">Einstellungen</NavLink>
           {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
           <button type="button" onClick={() => void signOut()}>
@@ -66,6 +68,7 @@ export default function App() {
           <Route path="/dateien/:id" element={<FilePage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/filamente" element={<FilamentsPage />} />
+          <Route path="/drucke" element={<PrintsPage />} />
           <Route path="/einstellungen" element={<AccountPage />} />
           <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
           {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

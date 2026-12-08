@@ -34,6 +34,7 @@ internal static class LibraryRegistration
         services.AddScoped<IUserDataCleanup, ThumbnailCleanup>();
         services.AddImport();
         services.AddProcessing();
+        services.AddPrinting();
         services.AddFilaments();
     }
 }

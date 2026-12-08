@@ -4,6 +4,7 @@ import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
 import ModelViewer from '../preview/ModelViewer';
 import { lastView } from './useFiles';
+import OpenInOrca from '../printing/OpenInOrca';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
 import { createThumbnail } from '../preview/thumbnails';
@@ -122,6 +123,8 @@ export default function FilePage() {
           onReady={addThumbnail}
         />
       )}
+
+      {file.format === 'ThreeMf' && <OpenInOrca key={file.id} fileId={file.id} />}
 
       <h2>Eigenschaften</h2>
       <Thumbnail id={file.id} version={file.thumbnailVersion} />

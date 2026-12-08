@@ -5,6 +5,9 @@
     <Project Path="src/PrintLib.Domain/PrintLib.Domain.csproj" />
     <Project Path="src/PrintLib.Infrastructure/PrintLib.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PrintLib.Orca/PrintLib.Orca.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PrintLib.IntegrationTests/PrintLib.IntegrationTests.csproj" />
     <Project Path="tests/PrintLib.UnitTests/PrintLib.UnitTests.csproj" />

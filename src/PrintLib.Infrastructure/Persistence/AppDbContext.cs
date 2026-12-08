@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PrintLib.Domain.Filaments;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
+using PrintLib.Domain.Printing;
 using PrintLib.Domain.Users;
 using PrintLib.Infrastructure.Identity;
 
@@ -34,6 +35,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<FilamentSettings> FilamentSettings => Set<FilamentSettings>();
 
+    public DbSet<PrintJob> PrintJobs => Set<PrintJob>();
+
+    public DbSet<PrintJobSlot> PrintJobSlots => Set<PrintJobSlot>();
+
+    public DbSet<SlicerToken> SlicerTokens => Set<SlicerToken>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -41,6 +48,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         LibraryModel.Configure(builder);
         ImportModel.Configure(builder);
         FilamentModel.Configure(builder);
+        PrintingModel.Configure(builder);
 
         builder.Entity<RefreshToken>(token =>
         {

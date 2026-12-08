@@ -81,12 +81,13 @@ public sealed class Spool
             _ => WeightGrams > 0 ? amount * 1000 / WeightGrams : null,
         };
 
-    public SpoolBooking SetRemaining(decimal grams, string reason, DateTime nowUtc)
+    public SpoolBooking SetRemaining(decimal grams, string reason, DateTime nowUtc, Guid? jobId = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(grams);
         var booking = new SpoolBooking
         {
             SpoolId = Id,
+            JobId = jobId,
             ChangeGrams = grams - RemainingGrams,
             RemainingGrams = grams,
             Reason = reason,
@@ -103,6 +104,9 @@ public sealed class SpoolBooking
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required Guid SpoolId { get; init; }
+
+    /// <summary>The print job that caused the change, if any.</summary>
+    public Guid? JobId { get; init; }
 
     public required decimal ChangeGrams { get; init; }
 
