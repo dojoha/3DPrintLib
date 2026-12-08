@@ -12,8 +12,8 @@ public sealed class LibraryController(LibraryService library, IOptions<LibraryOp
     public LibraryConfigDto Config() => new(options.Value.MaximumUploadMegabytes, options.Value.PreviewWarningMegabytes);
 
     [HttpGet("folders")]
-    public Task<IReadOnlyList<string>> Folders(CancellationToken cancellationToken) =>
-        library.ListFoldersAsync(cancellationToken);
+    public Task<IReadOnlyList<string>> Folders([FromQuery] string? root, CancellationToken cancellationToken) =>
+        library.ListFoldersAsync(root, cancellationToken);
 
     [HttpGet("tags")]
     public Task<IReadOnlyList<string>> Tags(CancellationToken cancellationToken) => library.ListTagsAsync(cancellationToken);

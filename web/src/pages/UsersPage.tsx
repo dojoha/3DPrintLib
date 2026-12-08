@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from '../api';
 import { useAuth } from '../auth/context';
 import { Field, Form } from '../components/Form';
+import UserRoots from './UserRoots';
 
 export default function UsersPage() {
   const { user: me } = useAuth();
@@ -59,6 +60,7 @@ export default function UsersPage() {
               <th scope="col">E-Mail</th>
               <th scope="col">Admin</th>
               <th scope="col">Gesperrt</th>
+              <th scope="col">Import-Wurzeln</th>
               <th scope="col">Aktionen</th>
             </tr>
           </thead>
@@ -83,6 +85,9 @@ export default function UsersPage() {
                     disabled={user.id === me?.id}
                     onChange={(e) => void update(user, { isDisabled: e.target.checked })}
                   />
+                </td>
+                <td>
+                  <UserRoots userId={user.id} email={user.email} onError={setError} />
                 </td>
                 <td>
                   {user.id !== me?.id && (

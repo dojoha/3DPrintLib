@@ -195,3 +195,17 @@ dd {
 dialog {
   width: min(40rem, 90vw);
 }
+
+form label.check,
+label.check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  margin-right: 0.8rem;
+}
+
+progress {
+  width: min(32rem, 100%);
+}

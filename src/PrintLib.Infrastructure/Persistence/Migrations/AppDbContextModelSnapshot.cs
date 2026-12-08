@@ -167,6 +167,57 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Import.ImportGrant", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RootKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("UserId", "RootKey");
+
+                    b.ToTable("ImportGrants");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Import.ImportSource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .UseCollation("utf8mb4_bin");
+
+                    b.Property<DateTime>("LastRunUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<bool>("RescanEnabled")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("RootKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "RootKey", "Folder")
+                        .IsUnique();
+
+                    b.ToTable("ImportSources");
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Library.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -471,6 +522,24 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Import.ImportGrant", b =>
+                {
+                    b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Import.ImportSource", b =>
+                {
+                    b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

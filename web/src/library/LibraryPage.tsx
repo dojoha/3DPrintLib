@@ -23,6 +23,8 @@ export default function LibraryPage() {
   const [files, setFiles] = useState<LibraryFile[]>([]);
   const [total, setTotal] = useState(0);
   const [folders, setFolders] = useState<string[]>([]);
+  const [roots, setRoots] = useState<string[]>([]);
+  const root = params.get('root') ?? '';
   const [tags, setTags] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [config, setConfig] = useState<LibraryConfig | null>(null);
@@ -45,6 +47,8 @@ export default function LibraryPage() {
           if (value) next.set(name, value);
           else next.delete(name);
           if (name !== 'page') next.delete('page');
+          // Folders belong to one source.
+          if (name === 'root') next.delete('folder');
           return next;
         },
         { replace: true },
@@ -73,7 +77,10 @@ export default function LibraryPage() {
 
   useEffect(() => {
     Promise.all([
-      api<string[]>('GET', '/api/library/folders'),
+      api<string[]>(
+        'GET',
+        `/api/library/folders${root ? `?root=${encodeURIComponent(root)}` : ''}`,
+      ),
       api<string[]>('GET', '/api/library/tags'),
       api<Category[]>('GET', '/api/library/categories'),
       api<LibraryConfig>('GET', '/api/library/config'),
@@ -85,7 +92,13 @@ export default function LibraryPage() {
         setConfig(config);
       })
       .catch((e: Error) => setError(e.message));
-  }, [revision]);
+  }, [revision, root]);
+
+  useEffect(() => {
+    api<{ key: string }[]>('GET', '/api/import/roots')
+      .then((result) => setRoots(result.map((r) => r.key)))
+      .catch((e: Error) => setError(e.message));
+  }, []);
 
   // Renders missing preview images of the shown files, one after the other. Large files are
   // left to the detail page, where loading them is confirmed first.
@@ -166,6 +179,11 @@ export default function LibraryPage() {
             onChange={(e) => set('search', e.target.value)}
           />
         </label>
+        {roots.length > 0 &&
+          select('root', 'Quelle', [
+            ['library', 'Hochgeladen'],
+            ...roots.map((r): [string, string] => [r, r]),
+          ])}
         {select(
           'folder',
           'Ordner',
@@ -262,7 +280,7 @@ export default function LibraryPage() {
       {uploading && (
         <UploadDialog
           config={config}
-          initialFolder={params.get('folder') ?? ''}
+          initialFolder={!root || root === 'library' ? (params.get('folder') ?? '') : ''}
           onClose={() => {
             setUploading(false);
             setRevision((r) => r + 1);

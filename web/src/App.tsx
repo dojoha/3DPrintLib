@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
 import { useAuth } from './auth/context';
+import ImportPage from './import/ImportPage';
 import FilePage from './library/FilePage';
 import LibraryPage from './library/LibraryPage';
 import AccountPage from './pages/AccountPage';
@@ -42,6 +43,7 @@ export default function App() {
       <header>
         <nav aria-label="Hauptnavigation">
           <NavLink to="/">Bibliothek</NavLink>
+          <NavLink to="/import">Import</NavLink>
           <NavLink to="/einstellungen">Einstellungen</NavLink>
           {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
           <button type="button" onClick={() => void signOut()}>
@@ -54,6 +56,7 @@ export default function App() {
           <Route path="/" element={<LibraryPage />} />
           <Route path="/registrieren" element={<LibraryPage />} />
           <Route path="/dateien/:id" element={<FilePage />} />
+          <Route path="/import" element={<ImportPage />} />
           <Route path="/einstellungen" element={<AccountPage />} />
           <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
           {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

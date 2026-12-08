@@ -40,6 +40,11 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             files = files.Where(f => f.Status == status);
         }
 
+        if (query.Root is { } root)
+        {
+            files = files.Where(f => f.RootKey == root);
+        }
+
         if (folderPrefix is not null)
         {
             files = files.Where(f => f.RelativePath.StartsWith(folderPrefix));
@@ -108,4 +113,6 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
     public void Remove(Category category) => db.Categories.Remove(category);
 
     public Task SaveAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
+    public void DiscardTracked() => db.ChangeTracker.Clear();
 }

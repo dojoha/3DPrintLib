@@ -57,7 +57,7 @@ internal static class LibraryModel
         builder.Entity<Category>().Property(c => c.Id).ValueGeneratedNever();
     }
 
-    private static void AsJson<T>(PropertyBuilder<T> property) => property
+    internal static void AsJson<T>(PropertyBuilder<T> property) => property
         .HasConversion(
             value => Serialize(value),
             json => Deserialize<T>(json),

@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using FluentValidation;
 using Microsoft.Extensions.Options;
 using PrintLib.Application.Common;
+using PrintLib.Application.Import;
 using PrintLib.Application.Storage;
 using PrintLib.Domain.Library;
 
@@ -13,6 +14,7 @@ public sealed record UploadResult(LibraryFile? File, IReadOnlyList<LibraryFile> 
 public sealed class LibraryService(
     ILibraryRepository repository,
     IFileStorage storage,
+    IImportStore imports,
     IThumbnailStore thumbnails,
     IEnumerable<IModelFileParser> parsers,
     ICurrentUser currentUser,
@@ -115,9 +117,14 @@ public sealed class LibraryService(
     {
         ArgumentNullException.ThrowIfNull(query);
         var checkedQuery = query with { Page = Math.Max(1, query.Page), PageSize = Math.Clamp(query.PageSize, 1, 200) };
-        var prefix = string.IsNullOrEmpty(query.Folder)
-            ? null
-            : $"{UserFolder}/{LibraryPath.Folder(query.Folder)}/";
+        // Library folders lie below the user folder, folders of import roots directly below the root.
+        var inImportRoot = query.Root is not null && query.Root != StorageRoot.LibraryKey;
+        string? prefix = null;
+        if (!string.IsNullOrEmpty(query.Folder))
+        {
+            prefix = inImportRoot ? $"{query.Folder.Trim('/')}/" : $"{UserFolder}/{LibraryPath.Folder(query.Folder)}/";
+            checkedQuery = checkedQuery with { Root = query.Root ?? StorageRoot.LibraryKey };
+        }
         return repository.SearchAsync(Owner, checkedQuery, prefix, cancellationToken);
     }
 
@@ -125,13 +132,14 @@ public sealed class LibraryService(
         await repository.FindAsync(Owner, id, cancellationToken)
         ?? throw new AppException(ErrorKind.NotFound, "Datei nicht gefunden.");
 
-    /// <summary>All folders of the own library that contain files, including their parents.</summary>
-    public async Task<IReadOnlyList<string>> ListFoldersAsync(CancellationToken cancellationToken)
+    /// <summary>All folders of one root that contain own files, including their parents.</summary>
+    public async Task<IReadOnlyList<string>> ListFoldersAsync(string? root, CancellationToken cancellationToken)
     {
+        var wanted = root ?? StorageRoot.LibraryKey;
         var folders = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (rootKey, path) in await repository.ListPathsAsync(Owner, cancellationToken))
         {
-            if (rootKey != StorageRoot.LibraryKey)
+            if (rootKey != wanted)
             {
                 continue;
             }
@@ -184,6 +192,12 @@ public sealed class LibraryService(
         if (!storage.IsWritable(file.RootKey))
         {
             throw new AppException(ErrorKind.Forbidden, "Dieses Verzeichnis ist nur lesbar.");
+        }
+
+        if (file.RootKey != StorageRoot.LibraryKey
+            && !(await imports.ListGrantsAsync(Owner, cancellationToken)).Contains(file.RootKey))
+        {
+            throw new AppException(ErrorKind.Forbidden, "Für diese Import-Wurzel besteht keine Freigabe mehr.");
         }
 
         var name = LibraryPath.FileName(WithExtension(request.FileName, Path.GetExtension(file.RelativePath)));
@@ -339,7 +353,7 @@ public sealed class LibraryService(
 
     private static string NewVersion() => Guid.NewGuid().ToString("N");
 
-    private static bool IsAcceptableThumbnail(byte[] png)
+    internal static bool IsAcceptableThumbnail(byte[] png)
     {
         // Signature, then the IHDR chunk with width and height at offset 16.
         if (png.Length is < 24 or > MaximumThumbnailBytes || !png.AsSpan(0, 8).SequenceEqual(PngSignature))

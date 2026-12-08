@@ -1,0 +1,153 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using PrintLib.Application.Import;
+using PrintLib.Application.Library;
+using PrintLib.Application.Storage;
+using PrintLib.Domain.Import;
+using PrintLib.Domain.Library;
+using PrintLib.Infrastructure.Files;
+using PrintLib.Infrastructure.Parsers;
+using PrintLib.TestData;
+
+namespace PrintLib.UnitTests;
+
+public sealed class ImportRunnerTests : IDisposable
+{
+    private readonly string _base = Directory.CreateTempSubdirectory("printlib-import-").FullName;
+    private readonly StorageLayout _layout;
+    private readonly FakeImportStore _store = new();
+    private readonly FakeLibrary _library = new();
+    private readonly Guid _user = Guid.NewGuid();
+
+    public ImportRunnerTests()
+    {
+        var import = Path.Combine(_base, "import");
+        _layout = StorageLayout.Parse(new StorageOptions
+        {
+            LibraryPath = Path.Combine(_base, "library"),
+            ThumbnailPath = Path.Combine(_base, "thumbnails"),
+            ImportRoots = $"daten={import}",
+        });
+        Directory.CreateDirectory(import);
+        File.WriteAllBytes(Path.Combine(import, "a.stl"), TestModels.BinaryStl());
+        File.WriteAllBytes(Path.Combine(import, "kopie.stl"), TestModels.BinaryStl());
+        File.WriteAllText(Path.Combine(import, "kaputt.stl"), "kein Modell");
+        File.WriteAllBytes(Path.Combine(import, "z.3mf"), TestModels.ThreeMf());
+        _store.SetGrantsAsync(_user, ["daten"], CancellationToken.None);
+    }
+
+    public void Dispose() => Directory.Delete(_base, recursive: true);
+
+    private async Task<ImportJobSnapshot> Run(bool dryRun = false, ImportSettings? settings = null)
+    {
+        var runner = new ImportRunner(
+            _library, _store, new DirectoryScanner(), new FileStorage(_layout), new ThumbnailStore(_layout),
+            [new StlParser(), new ThreeMfParser()], _layout, TimeProvider.System,
+            Options.Create(new LibraryOptions()), NullLogger<ImportRunner>.Instance);
+        using var job = new ImportJob
+        {
+            OwnerId = _user,
+            RootKey = "daten",
+            Folder = string.Empty,
+            Settings = settings ?? new ImportSettings(),
+            DryRun = dryRun,
+            CreatedAtUtc = DateTime.UtcNow,
+        };
+        await runner.RunAsync(job, TestContext.Current.CancellationToken);
+        return job.Snapshot(withEntries: true);
+    }
+
+    [Fact]
+    public async Task ReferencesFilesInPlaceAndGoesOnAfterABrokenFile()
+    {
+        var result = await Run();
+
+        result.State.Should().Be(ImportJobState.Completed);
+        (result.Found, result.Imported, result.Duplicates, result.Failed).Should().Be((4, 2, 1, 1));
+        _library.Files.Select(f => (f.RootKey, f.RelativePath)).Should().Equal(("daten", "a.stl"), ("daten", "z.3mf"));
+        result.Entries.Single(e => e.Outcome == ImportOutcome.Failed).Reason.Should().NotBeNullOrEmpty();
+        Directory.Exists(Path.Combine(_base, "library")).Should().BeFalse("nothing is copied");
+    }
+
+    [Fact]
+    public async Task ADryRunReportsTheSameAndStoresNothing()
+    {
+        var result = await Run(dryRun: true);
+
+        (result.Imported, result.Duplicates, result.Failed).Should().Be((2, 1, 1));
+        _library.Files.Should().BeEmpty();
+        _store.Sources.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SkipsKnownPathsOnTheSecondRun()
+    {
+        await Run();
+
+        var second = await Run();
+
+        (second.Imported, second.Skipped, second.Duplicates).Should().Be((0, 2, 1));
+        _library.Files.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task CanImportDuplicatesWithAMark()
+    {
+        await Run(settings: new ImportSettings { Duplicates = DuplicateHandling.Mark, Tags = ["Import"] });
+
+        _library.Files.Single(f => f.RelativePath == "kopie.stl").Tags.Select(t => t.Name)
+            .Should().BeEquivalentTo("Import", ImportSettings.DuplicateTag);
+    }
+
+    [Fact]
+    public async Task NeedsTheGrantOfAnAdministrator()
+    {
+        await _store.SetGrantsAsync(_user, [], TestContext.Current.CancellationToken);
+
+        var result = await Run();
+
+        result.State.Should().Be(ImportJobState.Failed);
+        _library.Files.Should().BeEmpty();
+    }
+
+    /// <summary>Only what the import uses.</summary>
+    private sealed class FakeLibrary : ILibraryRepository
+    {
+        public List<LibraryFile> Files { get; } = [];
+
+        public Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<LibraryFile>>([.. Files.Where(f => f.Sha256 == sha256)]);
+
+        public Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(Guid ownerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<(string, string)>>([.. Files.Select(f => (f.RootKey, f.RelativePath))]);
+
+        public Task<IReadOnlyList<Tag>> GetOrCreateTagsAsync(Guid ownerId, IReadOnlyList<string> names, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Tag>>([.. names.Select(n => new Tag { OwnerId = ownerId, Name = n })]);
+
+        public void Add(LibraryFile file) => Files.Add(file);
+
+        public Task SaveAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public void DiscardTracked()
+        {
+        }
+
+        public Task<Page<LibraryFile>> SearchAsync(Guid ownerId, FileQuery query, string? folderPrefix, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Guid>> ListIdsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public void Remove(LibraryFile file) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public void Add(Category category) => throw new NotSupportedException();
+
+        public void Remove(Category category) => throw new NotSupportedException();
+    }
+}

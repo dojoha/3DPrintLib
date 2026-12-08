@@ -1,0 +1,65 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import ImportPage from './ImportPage';
+
+const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+
+afterEach(() => vi.unstubAllGlobals());
+
+function stubServer(roots: { key: string }[]) {
+  const posted: unknown[] = [];
+  const job = {
+    id: '1',
+    rootKey: 'daten',
+    folder: '',
+    dryRun: true,
+    state: 'Completed',
+    found: 2,
+    imported: 1,
+    duplicates: 1,
+    skipped: 0,
+    failed: 0,
+    entries: [{ path: 'a.stl', outcome: 'Imported', reason: null }],
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        posted.push(JSON.parse(init.body as string));
+        return Promise.resolve(json(job));
+      }
+      if (path === '/api/import/roots') return Promise.resolve(json(roots));
+      return Promise.resolve(json([]));
+    }),
+  );
+  return posted;
+}
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <ImportPage />
+    </MemoryRouter>,
+  );
+
+describe('ImportPage', () => {
+  it('explains that an administrator has to grant a root', async () => {
+    stubServer([]);
+
+    renderPage();
+
+    expect(await screen.findByText(/noch keine Import-Wurzel freigegeben/)).toBeInTheDocument();
+  });
+
+  it('starts a preview as a dry run and shows the result', async () => {
+    const posted = stubServer([{ key: 'daten' }]);
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Vorschau' }));
+
+    expect(await screen.findByText(/2 gefunden, 1 würden importiert/)).toBeInTheDocument();
+    expect(posted).toMatchObject([{ rootKey: 'daten', dryRun: true }]);
+  });
+});

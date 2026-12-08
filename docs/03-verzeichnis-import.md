@@ -1,0 +1,33 @@
+# Phase 1.3: Verzeichnis-Import
+
+Vorhandene Sammlungen werden **an ihrem Platz referenziert**. Es wird nichts kopiert, verschoben oder verändert.
+
+## Einrichten
+1. In `.env` bei `IMPORT_HOST_PATH` das Verzeichnis auf dem Docker-Host angeben, dann `docker compose up -d`.
+   Es muss für UID 1654 lesbar sein.
+2. Als Admin unter **Benutzer** bei jedem Konto (auch dem eigenen) die Import-Wurzel ankreuzen.
+3. Unter **Import** Verzeichnis wählen, **Vorschau** prüfen, dann **Importieren**.
+
+Mehrere Wurzeln: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B.
+`default=/import/default;nas=/import/nas`. Die Verzeichnisse dürfen sich nicht überlappen.
+
+## Verhalten
+- Die Vorschau ist derselbe Lauf ohne Speichern.
+- Bekannte Pfade werden übersprungen. Gleicher Inhalt unter anderem Pfad ist ein Duplikat: nicht importiert
+  (Standard) oder importiert mit dem Tag `Duplikat`.
+- Ein Fehler bei einer Datei bricht den Lauf nicht ab; der Grund steht in der Liste und im Log.
+- Je Benutzer läuft höchstens ein Import; alle Läufe werden nacheinander abgearbeitet.
+- Symbolischen Links wird nur auf Wunsch gefolgt, und nur wenn das Ziel in derselben Wurzel liegt.
+  Referenziert wird dann der Pfad des Ziels.
+- Rescan je Verzeichnis ist zuschaltbar (Standard: aus), Intervall `IMPORT_RESCAN_MINUTES` (Standard 60).
+- Thumbnails erzeugt der Browser, sobald die Dateien in der Bibliothek angezeigt werden.
+
+## Annahmen und Grenzen
+- Der Fortschritt wird per Polling abgefragt. Läufe liegen nur im Speicher und gehen beim Neustart verloren;
+  ein erneuter Import überspringt das bereits Importierte.
+- Je Lauf werden höchstens 2000 Dateien einzeln aufgelistet, gezählt werden alle.
+- Auch für den Import gilt die Größengrenze `MAX_UPLOAD_MB`.
+- Entfernt man nur den Eintrag einer importierten Datei, holt ein späterer Rescan sie wieder.
+- Entzieht der Admin die Freigabe, bleiben bereits importierte Einträge samt Download erhalten. Neue Importe,
+  Rescans und Verschieben sind dann gesperrt.
+- Geänderte oder verschwundene Dateien erkennt erst der Prüfzyklus (nächste Phase).

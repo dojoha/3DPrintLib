@@ -2,7 +2,7 @@
 
 3D-Druck Bibliothek: selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten.
 
-**Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md) und die [Bibliothek](docs/02-bibliothek.md). Verzeichnis-Import, Prüfzyklus,
+**Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md), die [Bibliothek](docs/02-bibliothek.md) und der [Verzeichnis-Import](docs/03-verzeichnis-import.md). Prüfzyklus,
 Druckhistorie und Filamente folgen.
 
 ## Betrieb mit Docker
@@ -41,6 +41,7 @@ Werte in `.env` (Docker):
 | `LIBRARY_HOST_PATH` | Docker-Volume | Bibliotheksverzeichnis auf dem Host |
 | `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
 | `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
+| `IMPORT_RESCAN_MINUTES` | `60` | Intervall für zugeschaltete Rescans |
 | `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe [ADR 0003](docs/adr/0003-datei-speicherkonzept.md) |
 | `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |

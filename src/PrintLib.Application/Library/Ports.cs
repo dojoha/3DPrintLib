@@ -9,6 +9,7 @@ public sealed record FileQuery(
     ModelFormat? Format = null,
     FileStatus? Status = null,
     string? Folder = null,
+    string? Root = null,
     int Page = 1,
     int PageSize = 48);
 
@@ -44,6 +45,9 @@ public interface ILibraryRepository
     void Remove(Category category);
 
     Task SaveAsync(CancellationToken cancellationToken);
+
+    /// <summary>Forgets loaded and unsaved entities; used between the files of a long running job.</summary>
+    void DiscardTracked();
 }
 
 /// <summary>A file that was received but not yet given its final name. Disposing removes it unless committed.</summary>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
 using PrintLib.Domain.Users;
 using PrintLib.Infrastructure.Identity;
@@ -18,11 +19,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Tag> Tags => Set<Tag>();
 
+    public DbSet<ImportGrant> ImportGrants => Set<ImportGrant>();
+
+    public DbSet<ImportSource> ImportSources => Set<ImportSource>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         LibraryModel.Configure(builder);
+        ImportModel.Configure(builder);
 
         builder.Entity<RefreshToken>(token =>
         {

@@ -32,5 +32,6 @@ internal static class LibraryRegistration
         services.AddSingleton<IValidator<CategoryRequest>, CategoryValidator>();
         services.AddScoped<LibraryService>();
         services.AddScoped<IUserDataCleanup, ThumbnailCleanup>();
+        services.AddImport();
     }
 }
