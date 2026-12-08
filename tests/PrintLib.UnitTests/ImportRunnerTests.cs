@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using PrintLib.Application.Import;
 using PrintLib.Application.Library;
+using PrintLib.Application.Processing;
 using PrintLib.Application.Storage;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
@@ -43,7 +44,8 @@ public sealed class ImportRunnerTests : IDisposable
         var runner = new ImportRunner(
             _library, _store, new DirectoryScanner(), new FileStorage(_layout), new ThumbnailStore(_layout),
             [new StlParser(), new ThreeMfParser()], _layout, TimeProvider.System,
-            Options.Create(new LibraryOptions()), NullLogger<ImportRunner>.Instance);
+            Options.Create(new LibraryOptions()), Options.Create(new ProcessingOptions { ImportParallelism = 4 }),
+            new MemoryBudget(1024 * 1024), NullLogger<ImportRunner>.Instance);
         using var job = new ImportJob
         {
             OwnerId = _user,

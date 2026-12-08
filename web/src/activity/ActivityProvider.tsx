@@ -1,0 +1,80 @@
+import { type ReactNode, useEffect, useState } from 'react';
+import { api } from '../api';
+import { type Activity, ActivityContext, type ActivityState } from './context';
+
+const interval = 4000;
+
+const done = (job: NonNullable<Activity['import']>) =>
+  job.imported + job.duplicates + job.skipped + job.failed;
+
+/** Whether something happened that changes what the library shows. */
+function changed(before: Activity | null, now: Activity) {
+  if (!before) return false;
+  return (
+    before.pendingThumbnails !== now.pendingThumbnails ||
+    (before.import?.imported ?? -1) !== (now.import?.imported ?? -1)
+  );
+}
+
+/** Asks the server regularly what runs in the background. */
+export default function ActivityProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<ActivityState>({ activity: null, changes: 0 });
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const activity = await api<Activity>('GET', '/api/activity');
+        if (active) {
+          setState((current) => ({
+            activity,
+            changes: current.changes + (changed(current.activity, activity) ? 1 : 0),
+          }));
+        }
+      } catch {
+        // Only the status display; the next round tries again.
+      }
+      if (active) timer = setTimeout(() => void poll(), interval);
+    };
+    void poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return <ActivityContext.Provider value={state}>{children}</ActivityContext.Provider>;
+}
+
+const number = (value: number) => value.toLocaleString('de-DE');
+
+/** The progress below the navigation; nothing while there is no work. */
+export function ActivityBar({ activity }: { activity: Activity | null }) {
+  const job = activity?.import;
+  const pending = activity?.pendingThumbnails ?? 0;
+  if (!job && pending === 0) return null;
+
+  return (
+    <div className="activity" role="status">
+      {job && (
+        <span>
+          {job.dryRun ? 'Vorschau' : 'Import'}:{' '}
+          {job.state === 'Queued' ? (
+            'wartet'
+          ) : job.found === 0 ? (
+            'durchsucht das Verzeichnis'
+          ) : (
+            <>
+              {number(done(job))} von {number(job.found)} (
+              {Math.floor((done(job) / job.found) * 100)} %)
+              <progress aria-label="Fortschritt des Imports" max={job.found} value={done(job)} />
+              {job.failed > 0 && ` ${number(job.failed)} Fehler`}
+            </>
+          )}
+        </span>
+      )}
+      {pending > 0 && <span>Vorschaubilder: noch {number(pending)}</span>}
+    </div>
+  );
+}

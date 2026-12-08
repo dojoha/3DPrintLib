@@ -1,0 +1,24 @@
+import { createContext, useContext } from 'react';
+
+export interface Activity {
+  import: {
+    dryRun: boolean;
+    state: 'Queued' | 'Running';
+    found: number;
+    imported: number;
+    duplicates: number;
+    skipped: number;
+    failed: number;
+  } | null;
+  pendingThumbnails: number;
+}
+
+export interface ActivityState {
+  activity: Activity | null;
+  /** Counts up whenever the background work changed something in the library. */
+  changes: number;
+}
+
+export const ActivityContext = createContext<ActivityState>({ activity: null, changes: 0 });
+
+export const useActivity = () => useContext(ActivityContext);

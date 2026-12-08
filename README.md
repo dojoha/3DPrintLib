@@ -42,7 +42,10 @@ Werte in `.env` (Docker):
 | `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
 | `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
 | `IMPORT_RESCAN_MINUTES` | `60` | Intervall für zugeschaltete Rescans |
-| `IMPORT_PARALLELISM` | `4` | Beim Import gleichzeitig gelesene Dateien (1–32) |
+| `IMPORT_PARALLELISM` | automatisch | Beim Import gleichzeitig gelesene Dateien (Kerne × 4, 8–32) |
+| `THUMBNAIL_PARALLELISM` | automatisch | Gleichzeitig erzeugte Vorschaubilder (Kerne + 2) |
+| `THUMBNAIL_MAX_MB` | `256` | Größere Dateien bekommen kein Vorschaubild |
+| `WORKER_MEMORY_PERCENT` | `70` | Anteil des Arbeitsspeichers für die Hintergrunddienste |
 | `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe [ADR 0003](docs/adr/0003-datei-speicherkonzept.md) |
 | `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |

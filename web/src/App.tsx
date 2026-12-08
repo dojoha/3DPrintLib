@@ -1,4 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
+import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
+import { ActivityContext } from './activity/context';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
 import ImportPage from './import/ImportPage';
@@ -37,7 +39,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <ActivityProvider>
       <a className="skip-link" href="#inhalt">
         Zum Inhalt springen
       </a>
@@ -53,6 +55,9 @@ export default function App() {
             Abmelden
           </button>
         </nav>
+        <ActivityContext.Consumer>
+          {({ activity }) => <ActivityBar activity={activity} />}
+        </ActivityContext.Consumer>
       </header>
       <main id="inhalt">
         <Routes>
@@ -67,6 +72,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </ActivityProvider>
   );
 }

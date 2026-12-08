@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using PrintLib.Application.Common;
 using PrintLib.Application.Library;
+using PrintLib.Application.Processing;
 using PrintLib.Application.Storage;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
@@ -20,10 +21,12 @@ public sealed partial class ImportRunner(
     StorageLayout layout,
     TimeProvider time,
     IOptions<LibraryOptions> options,
+    IOptions<ProcessingOptions> processing,
+    MemoryBudget memory,
     ILogger<ImportRunner> logger)
 {
     private const int MaximumPathLength = 600;
-    private const long MaximumBufferedBytes = 64 * 1024 * 1024;
+    private const long MaximumBufferedBytes = 1024L * 1024 * 1024;
 
     private sealed record Prepared(
         string Path, ModelFormat Format, long Size, string Hash, ModelInfo? Info, Exception? Failure);
@@ -94,7 +97,7 @@ public sealed partial class ImportRunner(
         ImportJob job, IReadOnlyList<ScanItem> items, HashSet<string> known, Dictionary<string, string> seen,
         CancellationToken cancellationToken)
     {
-        var parallelism = Math.Max(1, options.Value.ImportParallelism);
+        var parallelism = processing.Value.ImportWorkers;
         var reading = new Queue<Task<Prepared>>(parallelism);
         try
         {
@@ -155,14 +158,17 @@ public sealed partial class ImportRunner(
                 throw new AppException(ErrorKind.Invalid, "Die Datei ist größer als erlaubt (MAX_UPLOAD_MB).");
             }
 
-            // Small files are fetched once and then handled in memory; large ones are read twice.
-            using var memory = file.Length <= MaximumBufferedBytes ? new MemoryStream((int)file.Length) : null;
+            // Files are fetched once and then handled in memory, as far as the budget allows; only
+            // huge ones are read twice.
+            var fits = file.Length <= Math.Min(MaximumBufferedBytes, memory.Capacity);
+            using var reserved = await memory.ReserveAsync(fits ? file.Length : 0, cancellationToken);
+            using var buffered = fits ? new MemoryStream((int)file.Length) : null;
             var content = file;
-            if (memory is not null)
+            if (buffered is not null)
             {
-                await file.CopyToAsync(memory, cancellationToken);
-                memory.Position = 0;
-                content = memory;
+                await file.CopyToAsync(buffered, cancellationToken);
+                buffered.Position = 0;
+                content = buffered;
             }
 
             var size = content.Length;

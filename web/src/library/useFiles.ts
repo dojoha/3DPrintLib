@@ -8,7 +8,7 @@ export const batchSize = 50;
 export const lastView = { search: '', pages: 1, scroll: 0, windowScroll: 0 };
 
 /** The files of a query, loaded batch by batch. */
-export function useFiles(query: string, revision: number, initialPages: number) {
+export function useFiles(query: string, revision: number, initialPages: number, changes = 0) {
   const key = `${query}#${revision}`;
   const [wanted, setWanted] = useState({ query, pages: initialPages });
   const [loaded, setLoaded] = useState({
@@ -56,6 +56,34 @@ export function useFiles(query: string, revision: number, initialPages: number) 
       clearTimeout(timer);
     };
   }, [query, key, pages, have, attempt]);
+
+  // Background work changed the library: fetch what is shown again, without moving the list.
+  const [seen, setSeen] = useState(changes);
+  useEffect(() => {
+    if (changes === seen || have === 0) return;
+    let active = true;
+    const size = 200;
+    const requests = Array.from({ length: Math.ceil((have * batchSize) / size) }, (_, i) =>
+      api<{ items: LibraryFile[]; total: number }>(
+        'GET',
+        `/api/files?${query}${query && '&'}pageSize=${size}&page=${i + 1}`,
+      ),
+    );
+    Promise.all(requests)
+      .then((results) => {
+        if (!active) return;
+        const items = results.flatMap((r) => r.items).slice(0, have * batchSize);
+        setLoaded((current) =>
+          current.key === key ? { ...current, items, total: results[0].total } : current,
+        );
+        setSeen(changes);
+      })
+      // The next change tries again.
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [changes, seen, query, key, have]);
 
   const loadMore = useCallback(() => {
     // Also retries a batch that failed.

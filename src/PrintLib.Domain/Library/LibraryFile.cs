@@ -99,6 +99,9 @@ public sealed class LibraryFile
     /// <summary>Changes with every new thumbnail; null as long as there is none.</summary>
     public string? ThumbnailVersion { get; set; }
 
+    /// <summary>The content could not be drawn, so the background worker does not try again.</summary>
+    public bool ThumbnailFailed { get; set; }
+
     public required DateTime CreatedAtUtc { get; init; }
 
     public required DateTime UpdatedAtUtc { get; set; }

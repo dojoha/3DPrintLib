@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useActivity } from '../activity/context';
 import { api } from '../api';
 import { Form, Field } from '../components/Form';
 import SplitPane from '../components/SplitPane';
-import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
-import { createThumbnail } from '../preview/thumbnails';
 import { type Category, formatNames, formatSize, type LibraryConfig, statusNames } from './types';
 import FolderTree, { type Selection, type Source } from './FolderTree';
 import LoadMore from './LoadMore';
@@ -21,7 +20,6 @@ export default function LibraryPage() {
   const [config, setConfig] = useState<LibraryConfig | null>(null);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
-  const [thumbnailProblem, setThumbnailProblem] = useState('');
   const [revision, setRevision] = useState(0);
   const [layout, setLayout] = useState(() => localStorage.getItem('layout') ?? 'tiles');
 
@@ -37,15 +35,16 @@ export default function LibraryPage() {
 
   // Set when coming back from a file: load as much as before and scroll there.
   const [restore] = useState(() => (lastView.search === search ? { ...lastView } : null));
+  // Imports and preview images happen in the background; the list follows them.
+  const { changes } = useActivity();
   const {
     files,
     total,
     loadedPages,
     hasMore,
     loadMore,
-    setFiles,
     error: loadError,
-  } = useFiles(queryString, revision, restore?.pages ?? 1);
+  } = useFiles(queryString, revision, restore?.pages ?? 1, changes);
 
   const list = useRef<HTMLUListElement>(null);
   const scroller = () => list.current?.closest('.split > div');
@@ -103,25 +102,7 @@ export default function LibraryPage() {
         setConfig(config);
       })
       .catch((e: Error) => setError(e.message));
-  }, [revision]);
-
-  // Renders missing preview images of the shown files, one after the other. Large files are
-  // left to the detail page, where loading them is confirmed first.
-  const limit = (config?.previewWarningMegabytes ?? 0) * 1024 * 1024;
-  useEffect(() => {
-    // The upload dialog creates the thumbnails of its own files.
-    if (uploading) return;
-    for (const file of files) {
-      if (file.thumbnailVersion || file.status === 'Missing' || file.sizeBytes > limit) continue;
-      createThumbnail(file)
-        .then((version) =>
-          setFiles((current) =>
-            current.map((f) => (f.id === file.id ? { ...f, thumbnailVersion: version } : f)),
-          ),
-        )
-        .catch((e: unknown) => setThumbnailProblem(describeProblem(e)));
-    }
-  }, [files, limit, uploading, setFiles]);
+  }, [revision, changes]);
 
   function openFolder(selection: Selection) {
     toTop();
@@ -257,7 +238,6 @@ export default function LibraryPage() {
           </p>
         )}
         <p role="status">{total} Dateien</p>
-        {thumbnailProblem && <p>Vorschaubilder konnten nicht erzeugt werden: {thumbnailProblem}</p>}
 
         <ul ref={list} className={layout === 'tiles' ? 'tiles' : 'list'}>
           {files.map((file) => (

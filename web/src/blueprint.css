@@ -561,3 +561,21 @@ dialog fieldset {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Progress of the background work */
+.activity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  padding: 0.25rem 1rem;
+  border-top: 1px dashed var(--line);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.activity progress {
+  width: 12rem;
+  margin: 0 0.5rem;
+  vertical-align: middle;
+}

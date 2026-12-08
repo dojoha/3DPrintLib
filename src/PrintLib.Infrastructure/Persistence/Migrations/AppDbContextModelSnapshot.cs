@@ -477,6 +477,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)");
 
+                    b.Property<bool>("ThumbnailFailed")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("ThumbnailVersion")
                         .HasMaxLength(32)
                         .HasColumnType("varchar(32)");
