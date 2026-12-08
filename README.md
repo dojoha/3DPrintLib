@@ -2,8 +2,8 @@
 
 3D-Druck Bibliothek: selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten.
 
-**Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md), die [Bibliothek](docs/02-bibliothek.md) und der [Verzeichnis-Import](docs/03-verzeichnis-import.md). Prüfzyklus,
-Druckhistorie und Filamente folgen.
+**Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md), die [Bibliothek](docs/02-bibliothek.md), der [Verzeichnis-Import](docs/03-verzeichnis-import.md) und die [Filamente](docs/04-filamente.md). Prüfzyklus
+und Druckhistorie folgen.
 
 ## Betrieb mit Docker
 

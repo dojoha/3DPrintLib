@@ -167,6 +167,173 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Filaments.Filament", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ColorHex")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("varchar(7)");
+
+                    b.Property<string>("ColorName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("LowStockGrams")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Material")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "Material", "ColorName")
+                        .IsUnique();
+
+                    b.ToTable("Filaments");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.FilamentSettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("LowStockGrams")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("FilamentSettings");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.Spool", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int?>("BedTemperature")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("DiameterMm")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
+
+                    b.Property<Guid>("FilamentId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int?>("NozzleTemperature")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhotoVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<decimal?>("PriceAmount")
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
+
+                    b.Property<string>("PriceUnit")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("ProductType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateOnly?>("PurchasedOn")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("RemainingGrams")
+                        .HasPrecision(9, 1)
+                        .HasColumnType("decimal(9,1)");
+
+                    b.Property<decimal>("WeightGrams")
+                        .HasPrecision(9, 1)
+                        .HasColumnType("decimal(9,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FilamentId");
+
+                    b.ToTable("Spools");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.SpoolBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("ChangeGrams")
+                        .HasPrecision(9, 1)
+                        .HasColumnType("decimal(9,1)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<decimal>("RemainingGrams")
+                        .HasPrecision(9, 1)
+                        .HasColumnType("decimal(9,1)");
+
+                    b.Property<Guid>("SpoolId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpoolId");
+
+                    b.ToTable("SpoolBookings");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.SpoolPhoto", b =>
+                {
+                    b.Property<Guid>("SpoolId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<byte[]>("Jpeg")
+                        .IsRequired()
+                        .HasColumnType("mediumblob");
+
+                    b.HasKey("SpoolId");
+
+                    b.ToTable("SpoolPhotos");
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Import.ImportGrant", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -526,6 +693,51 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Filaments.Filament", b =>
+                {
+                    b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.FilamentSettings", b =>
+                {
+                    b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
+                        .WithOne()
+                        .HasForeignKey("PrintLib.Domain.Filaments.FilamentSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.Spool", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Filaments.Filament", null)
+                        .WithMany("Spools")
+                        .HasForeignKey("FilamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.SpoolBooking", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Filaments.Spool", null)
+                        .WithMany()
+                        .HasForeignKey("SpoolId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.SpoolPhoto", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Filaments.Spool", null)
+                        .WithOne()
+                        .HasForeignKey("PrintLib.Domain.Filaments.SpoolPhoto", "SpoolId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Import.ImportGrant", b =>
                 {
                     b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
@@ -585,6 +797,11 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Filaments.Filament", b =>
+                {
+                    b.Navigation("Spools");
                 });
 #pragma warning restore 612, 618
         }

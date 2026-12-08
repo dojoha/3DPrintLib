@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
 import { useAuth } from './auth/context';
+import FilamentsPage from './filaments/FilamentsPage';
 import ImportPage from './import/ImportPage';
 import FilePage from './library/FilePage';
 import LibraryPage from './library/LibraryPage';
@@ -45,6 +46,7 @@ export default function App() {
           <span className="brand">3DPrintLib</span>
           <NavLink to="/">Bibliothek</NavLink>
           <NavLink to="/import">Import</NavLink>
+          <NavLink to="/filamente">Filamente</NavLink>
           <NavLink to="/einstellungen">Einstellungen</NavLink>
           {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
           <button type="button" onClick={() => void signOut()}>
@@ -58,6 +60,7 @@ export default function App() {
           <Route path="/registrieren" element={<LibraryPage />} />
           <Route path="/dateien/:id" element={<FilePage />} />
           <Route path="/import" element={<ImportPage />} />
+          <Route path="/filamente" element={<FilamentsPage />} />
           <Route path="/einstellungen" element={<AccountPage />} />
           <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
           {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

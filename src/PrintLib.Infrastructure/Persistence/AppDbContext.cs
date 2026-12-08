@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PrintLib.Domain.Filaments;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
 using PrintLib.Domain.Users;
@@ -23,12 +24,23 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<ImportSource> ImportSources => Set<ImportSource>();
 
+    public DbSet<Filament> Filaments => Set<Filament>();
+
+    public DbSet<Spool> Spools => Set<Spool>();
+
+    public DbSet<SpoolBooking> SpoolBookings => Set<SpoolBooking>();
+
+    public DbSet<SpoolPhoto> SpoolPhotos => Set<SpoolPhoto>();
+
+    public DbSet<FilamentSettings> FilamentSettings => Set<FilamentSettings>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         LibraryModel.Configure(builder);
         ImportModel.Configure(builder);
+        FilamentModel.Configure(builder);
 
         builder.Entity<RefreshToken>(token =>
         {
