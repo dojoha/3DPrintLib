@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
 import ModelViewer from '../preview/ModelViewer';
+import { lastView } from './useFiles';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
 import { createThumbnail } from '../preview/thumbnails';
@@ -106,7 +107,7 @@ export default function FilePage() {
   return (
     <>
       <p>
-        <Link to="/">← Zur Bibliothek</Link>
+        <Link to={{ pathname: '/', search: lastView.search }}>← Zur Bibliothek</Link>
       </p>
       <h1>{file.name}</h1>
       {error && (

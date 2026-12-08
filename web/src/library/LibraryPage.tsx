@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { Form, Field } from '../components/Form';
@@ -6,24 +6,15 @@ import SplitPane from '../components/SplitPane';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
 import { createThumbnail } from '../preview/thumbnails';
-import {
-  type Category,
-  formatNames,
-  formatSize,
-  type LibraryConfig,
-  type LibraryFile,
-  statusNames,
-} from './types';
+import { type Category, formatNames, formatSize, type LibraryConfig, statusNames } from './types';
 import FolderTree, { type Selection, type Source } from './FolderTree';
+import LoadMore from './LoadMore';
 import UploadDialog from './UploadDialog';
-
-const pageSize = 48;
+import { lastView, useFiles } from './useFiles';
 
 export default function LibraryPage() {
   // Filters live in the address, so that "back" from a file keeps them.
   const [params, setParams] = useSearchParams();
-  const [files, setFiles] = useState<LibraryFile[]>([]);
-  const [total, setTotal] = useState(0);
   const [sources, setSources] = useState<Source[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -34,7 +25,6 @@ export default function LibraryPage() {
   const [revision, setRevision] = useState(0);
   const [layout, setLayout] = useState(() => localStorage.getItem('layout') ?? 'tiles');
 
-  const page = Number(params.get('page') ?? '1');
   const root = params.get('root') ?? '';
   const folder = params.get('folder') ?? '';
   const subfolders = params.get('subfolders') === '1';
@@ -42,42 +32,62 @@ export default function LibraryPage() {
   query.delete('subfolders');
   // Like a file manager: a folder shows its own files, the top of the tree shows everything.
   if (root && !subfolders) query.set('direct', 'true');
-  query.set('pageSize', String(pageSize));
   const queryString = query.toString();
+  const search = params.toString();
+
+  // Set when coming back from a file: load as much as before and scroll there.
+  const [restore] = useState(() => (lastView.search === search ? { ...lastView } : null));
+  const {
+    files,
+    total,
+    loadedPages,
+    hasMore,
+    loadMore,
+    setFiles,
+    error: loadError,
+  } = useFiles(queryString, revision, restore?.pages ?? 1);
+
+  const list = useRef<HTMLUListElement>(null);
+  const scroller = () => list.current?.closest('.split > div');
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (restored.current || !restore || loadedPages < restore.pages) return;
+    restored.current = true;
+    const pane = scroller();
+    if (pane) pane.scrollTop = restore.scroll;
+    if (restore.windowScroll) window.scrollTo(0, restore.windowScroll);
+  }, [restore, loadedPages]);
+
+  function remember() {
+    Object.assign(lastView, {
+      search,
+      pages: Math.max(loadedPages, 1),
+      scroll: scroller()?.scrollTop ?? 0,
+      windowScroll: window.scrollY,
+    });
+  }
+
+  /** Another folder or filter starts at the top of the list. */
+  const toTop = useCallback(() => {
+    const pane = scroller();
+    if (pane) pane.scrollTop = 0;
+  }, []);
 
   const set = useCallback(
-    (name: string, value: string) =>
+    (name: string, value: string) => {
+      toTop();
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
           if (value) next.set(name, value);
           else next.delete(name);
-          if (name !== 'page') next.delete('page');
           return next;
         },
         { replace: true },
-      ),
-    [setParams],
+      );
+    },
+    [setParams, toTop],
   );
-
-  useEffect(() => {
-    let active = true;
-    // A short delay, so that typing does not send one request per key.
-    const timer = setTimeout(() => {
-      api<{ items: LibraryFile[]; total: number }>('GET', `/api/files?${queryString}`)
-        .then((result) => {
-          if (!active) return;
-          setFiles(result.items);
-          setTotal(result.total);
-          setError('');
-        })
-        .catch((e: Error) => active && setError(e.message));
-    }, 250);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [queryString, revision]);
 
   useEffect(() => {
     Promise.all([
@@ -111,13 +121,14 @@ export default function LibraryPage() {
         )
         .catch((e: unknown) => setThumbnailProblem(describeProblem(e)));
     }
-  }, [files, limit, uploading]);
+  }, [files, limit, uploading, setFiles]);
 
   function openFolder(selection: Selection) {
+    toTop();
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        for (const name of ['root', 'folder', 'page']) next.delete(name);
+        for (const name of ['root', 'folder']) next.delete(name);
         if (selection.root) next.set('root', selection.root);
         if (selection.folder) next.set('folder', selection.folder);
         return next;
@@ -240,18 +251,18 @@ export default function LibraryPage() {
           </Form>
         </details>
 
-        {error && (
+        {(error || loadError) && (
           <p role="alert" className="error">
-            {error}
+            {error || loadError}
           </p>
         )}
         <p role="status">{total} Dateien</p>
         {thumbnailProblem && <p>Vorschaubilder konnten nicht erzeugt werden: {thumbnailProblem}</p>}
 
-        <ul className={layout === 'tiles' ? 'tiles' : 'list'}>
+        <ul ref={list} className={layout === 'tiles' ? 'tiles' : 'list'}>
           {files.map((file) => (
             <li key={file.id}>
-              <Link to={`/dateien/${file.id}`}>
+              <Link to={`/dateien/${file.id}`} onClick={remember}>
                 <Thumbnail id={file.id} version={file.thumbnailVersion} />
                 <span>
                   <strong>{file.name}</strong>
@@ -272,27 +283,7 @@ export default function LibraryPage() {
           ))}
         </ul>
 
-        {total > pageSize && (
-          <nav aria-label="Seiten" className="toolbar">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => set('page', String(page - 1))}
-            >
-              Zurück
-            </button>
-            <span>
-              Seite {page} von {Math.ceil(total / pageSize)}
-            </span>
-            <button
-              type="button"
-              disabled={page * pageSize >= total}
-              onClick={() => set('page', String(page + 1))}
-            >
-              Weiter
-            </button>
-          </nav>
-        )}
+        {hasMore && <LoadMore key={files.length} onLoad={loadMore} />}
       </SplitPane>
 
       {uploading && (
