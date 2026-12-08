@@ -116,59 +116,64 @@ export default function FilePage() {
           {error}
         </p>
       )}
-      {config && (
-        <ModelViewer
-          file={file}
-          warningMegabytes={config.previewWarningMegabytes}
-          onReady={addThumbnail}
-        />
-      )}
+      <div className="model-layout">
+        <div>
+          {config && (
+            <ModelViewer
+              file={file}
+              warningMegabytes={config.previewWarningMegabytes}
+              onReady={addThumbnail}
+            />
+          )}
+        </div>
+        <section aria-labelledby="properties">
+          <h2 id="properties">Eigenschaften</h2>
+          <Thumbnail id={file.id} version={file.thumbnailVersion} />
+          <dl>
+            <dt>Pfad</dt>
+            <dd>{file.path}</dd>
+            <dt>Typ und Größe</dt>
+            <dd>
+              {formatNames[file.format]}, {formatSize(file.sizeBytes)}
+            </dd>
+            <dt>Status</dt>
+            <dd>{statusNames[file.status]}</dd>
+            <dt>Dreiecke</dt>
+            <dd>{detail.triangleCount.toLocaleString('de-DE')}</dd>
+            {detail.dimensions && (
+              <>
+                <dt>Abmessungen (mm)</dt>
+                <dd>
+                  {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
+                </dd>
+              </>
+            )}
+            {Object.entries(detail.metadata).map(([key, value]) => (
+              <div key={key} className="contents">
+                <dt>{key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            <dt>SHA-256</dt>
+            <dd className="hash">{detail.sha256}</dd>
+          </dl>
+          <div className="toolbar">
+            <button type="button" onClick={() => void download()}>
+              Herunterladen
+            </button>
+            <button type="button" onClick={() => void remove(false)}>
+              Eintrag entfernen
+            </button>
+            {file.root === 'library' && (
+              <button type="button" onClick={() => void remove(true)}>
+                Eintrag und Datei löschen
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
 
       {file.format === 'ThreeMf' && <OpenInOrca key={file.id} fileId={file.id} />}
-
-      <h2>Eigenschaften</h2>
-      <Thumbnail id={file.id} version={file.thumbnailVersion} />
-      <dl>
-        <dt>Pfad</dt>
-        <dd>{file.path}</dd>
-        <dt>Typ und Größe</dt>
-        <dd>
-          {formatNames[file.format]}, {formatSize(file.sizeBytes)}
-        </dd>
-        <dt>Status</dt>
-        <dd>{statusNames[file.status]}</dd>
-        <dt>Dreiecke</dt>
-        <dd>{detail.triangleCount.toLocaleString('de-DE')}</dd>
-        {detail.dimensions && (
-          <>
-            <dt>Abmessungen (mm)</dt>
-            <dd>
-              {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
-            </dd>
-          </>
-        )}
-        {Object.entries(detail.metadata).map(([key, value]) => (
-          <div key={key} className="contents">
-            <dt>{key}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-        <dt>SHA-256</dt>
-        <dd className="hash">{detail.sha256}</dd>
-      </dl>
-      <div className="toolbar">
-        <button type="button" onClick={() => void download()}>
-          Herunterladen
-        </button>
-        <button type="button" onClick={() => void remove(false)}>
-          Eintrag entfernen
-        </button>
-        {file.root === 'library' && (
-          <button type="button" onClick={() => void remove(true)}>
-            Eintrag und Datei löschen
-          </button>
-        )}
-      </div>
 
       {detail.links.length > 0 && (
         <>

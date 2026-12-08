@@ -616,3 +616,38 @@ dialog fieldset {
   overflow: auto;
   user-select: all;
 }
+
+/* Model page: preview on the left, properties beside it. */
+main:has(.model-layout) {
+  max-width: 90rem;
+}
+
+.model-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .model-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Padding and border count towards the width, so controls stay inside their frame. */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+}
+
+form fieldset {
+  width: min(32rem, 100%);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+form fieldset label:not(.field label) {
+  width: min(24rem, 100%);
+}
