@@ -5,6 +5,7 @@ import { ActivityContext } from './activity/context';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
 import ImportPage from './import/ImportPage';
+import ProjectsPage from './projects/ProjectsPage';
 import FilePage from './library/FilePage';
 import LibraryPage from './library/LibraryPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -50,6 +51,7 @@ export default function App() {
           <nav aria-label="Hauptnavigation">
             <span className="brand">3DPrintLib</span>
             <NavLink to="/">Bibliothek</NavLink>
+            <NavLink to="/projekte">Projekte</NavLink>
             <NavLink to="/filamente">Filamente</NavLink>
             <NavLink to="/import">Import</NavLink>
             <NavLink to="/drucke">Drucke</NavLink>
@@ -69,6 +71,7 @@ export default function App() {
             <Route path="/" element={<LibraryPage />} />
             <Route path="/registrieren" element={<LibraryPage />} />
             <Route path="/dateien/:id" element={<FilePage />} />
+            <Route path="/projekte" element={<ProjectsPage />} />
             <Route path="/import" element={<ImportPage />} />
             <Route path="/filamente" element={<FilamentsPage />} />
             <Route path="/drucke" element={<PrintsPage />} />

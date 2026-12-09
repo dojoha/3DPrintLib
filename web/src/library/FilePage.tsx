@@ -4,6 +4,7 @@ import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
 import ModelViewer from '../preview/ModelViewer';
 import { lastView } from './useFiles';
+import { parseLinks } from './links';
 import { readableText } from './readableText';
 import OpenInOrca from '../printing/OpenInOrca';
 import { describeProblem } from '../preview/problem';
@@ -20,20 +21,6 @@ import {
 
 const text = (value: string | number | null) => (value === null ? '' : String(value));
 const number = (value: string) => (value.trim() === '' ? null : Number(value.replace(',', '.')));
-
-/** One link per line: "Title | https://…" or just the address. */
-function parseLinks(value: string) {
-  return value
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const at = line.lastIndexOf('|');
-      return at < 0
-        ? { title: '', url: line }
-        : { title: line.slice(0, at).trim(), url: line.slice(at + 1).trim() };
-    });
-}
 
 export default function FilePage() {
   const { id } = useParams();
@@ -131,8 +118,20 @@ export default function FilePage() {
           <h2 id="properties">Eigenschaften</h2>
           <Thumbnail id={file.id} version={file.thumbnailVersion} />
           <dl>
-            <dt>Pfad</dt>
-            <dd>{file.path}</dd>
+            {detail.project ? (
+              <>
+                <dt>Projekt</dt>
+                <dd>
+                  <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
+                  {[detail.project.folder, detail.project.fileName].filter(Boolean).join('/')}
+                </dd>
+              </>
+            ) : (
+              <>
+                <dt>Pfad</dt>
+                <dd>{file.path}</dd>
+              </>
+            )}
             <dt>Typ und Größe</dt>
             <dd>
               {formatNames[file.format]}, {formatSize(file.sizeBytes)}
@@ -171,10 +170,12 @@ export default function FilePage() {
             <button type="button" onClick={() => void download()}>
               Herunterladen
             </button>
-            <button type="button" onClick={() => void remove(false)}>
-              Eintrag entfernen
-            </button>
-            {file.root === 'library' && (
+            {!detail.project && (
+              <button type="button" onClick={() => void remove(false)}>
+                Eintrag entfernen
+              </button>
+            )}
+            {!detail.project && file.root === 'library' && (
               <button type="button" onClick={() => void remove(true)}>
                 Eintrag und Datei löschen
               </button>
@@ -328,28 +329,30 @@ export default function FilePage() {
         </fieldset>
       </Form>
 
-      <h2>Verschieben oder umbenennen</h2>
-      <Form
-        submitLabel="Verschieben oder umbenennen"
-        onSubmit={async (data) => {
-          show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
-          return 'Gespeichert.';
-        }}
-      >
-        <Field
-          key={`folder-${folder}`}
-          label="Ordner"
-          name="folder"
-          required={false}
-          defaultValue={folder}
-        />
-        <Field
-          key={`file-${file.path}`}
-          label="Dateiname"
-          name="fileName"
-          defaultValue={fileName}
-        />
-      </Form>
+      {!detail.project && <h2>Verschieben oder umbenennen</h2>}
+      {!detail.project && (
+        <Form
+          submitLabel="Verschieben oder umbenennen"
+          onSubmit={async (data) => {
+            show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
+            return 'Gespeichert.';
+          }}
+        >
+          <Field
+            key={`folder-${folder}`}
+            label="Ordner"
+            name="folder"
+            required={false}
+            defaultValue={folder}
+          />
+          <Field
+            key={`file-${file.path}`}
+            label="Dateiname"
+            name="fileName"
+            defaultValue={fileName}
+          />
+        </Form>
+      )}
     </>
   );
 }

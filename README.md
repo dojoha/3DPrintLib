@@ -73,6 +73,8 @@ abgezogen. Dafür trägst du in Orca unter *Nachbearbeitungs-Skripte* den Helfer
 Den Statusdienst für den Drucker enthält die Lib selbst (`BAMBU_HOST`, `BAMBU_SERIAL`, `BAMBU_ACCESS_CODE` in
 der `.env`). Einrichtung, Betrieb auf Debian mit systemd und ein Testlauf ohne Druck: [docs/06-orcaslicer.md](docs/06-orcaslicer.md).
 
+Projekte (mehrere Dateien zu einem Modell, Ordnerstruktur, Papierkorb, ZIP): [docs/07-projekte.md](docs/07-projekte.md).
+
 ## Entwicklung
 
 Voraussetzungen: .NET 10 SDK (Visual Studio 2026), Node.js ab 24; für Integrationstests Docker.

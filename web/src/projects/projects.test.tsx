@@ -1,0 +1,73 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { afterEach, expect, it, vi } from 'vitest';
+import ProjectsPage from './ProjectsPage';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+it('shows projects like in a file explorer and lists the chosen folder', async () => {
+  const requests: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string) => {
+      requests.push(path);
+      const body = path.endsWith('/tree')
+        ? [{ id: 'p1', name: 'Drache', folders: ['Teile', 'Teile/Flügel'], trashed: 1 }]
+        : path === '/api/projects'
+          ? [
+              {
+                id: 'p1',
+                name: 'Drache',
+                description: '',
+                notes: '',
+                categoryId: null,
+                categoryName: null,
+                tags: [],
+                links: [],
+                coverFileId: null,
+                files: 2,
+                trashed: 1,
+              },
+            ]
+          : path.includes('/folder')
+            ? {
+                folder: 'Teile',
+                folders: [{ name: 'Flügel', path: 'Teile/Flügel', files: 1, folders: 0 }],
+                files: [
+                  {
+                    id: 'f1',
+                    name: 'anleitung.pdf',
+                    folder: 'Teile',
+                    sizeBytes: 2048,
+                    updatedAtUtc: '2026-01-01T00:00:00Z',
+                    deletedAtUtc: null,
+                    isImage: false,
+                    modelId: null,
+                    thumbnailVersion: null,
+                  },
+                ],
+              }
+            : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <ProjectsPage />
+    </MemoryRouter>,
+  );
+
+  await userEvent.click(await screen.findByRole('treeitem', { name: /Drache/ }));
+  expect(await screen.findByRole('treeitem', { name: /Teile/ })).toBeInTheDocument();
+  expect(screen.getByRole('treeitem', { name: /Papierkorb \(1\)/ })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('treeitem', { name: 'Teile' }));
+
+  expect(await screen.findByText('anleitung.pdf')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Flügel/ })).toBeInTheDocument();
+  await vi.waitFor(() => expect(requests.some((r) => r.includes('path=Teile'))).toBe(true));
+  expect(screen.getByRole('button', { name: 'Ordner als ZIP' })).toBeInTheDocument();
+});

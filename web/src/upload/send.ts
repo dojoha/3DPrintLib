@@ -7,6 +7,31 @@ import type { Entry } from './context';
 export type Outcome =
   { kind: 'saved'; message: string } | { kind: 'duplicate' | 'failed'; message: string };
 
+/** Sends a file into a project. Models get their preview image like in the library. */
+async function sendToProject(entry: Entry, projectId: string): Promise<Outcome> {
+  const form = new FormData();
+  form.set('file', entry.file);
+  form.set('folder', entry.folder);
+  const response = await authorized(`/api/projects/${projectId}/files`, {
+    method: 'POST',
+    body: form,
+  });
+  if (!response.ok) throw await failure(response);
+  const { model, warning } = (await response.json()) as {
+    model: LibraryFile | null;
+    warning: string | null;
+  };
+  if (warning) return { kind: 'saved', message: warning };
+  if (model && !model.thumbnailVersion) {
+    try {
+      await createThumbnail(model);
+    } catch (error) {
+      return { kind: 'saved', message: `ohne Vorschaubild: ${describeProblem(error)}` };
+    }
+  }
+  return { kind: 'saved', message: 'gespeichert' };
+}
+
 /** Sends one file. Never throws; the outcome says what happened. */
 export async function send(
   entry: Entry,
@@ -14,6 +39,7 @@ export async function send(
   maximumMegabytes: number | undefined,
 ): Promise<Outcome> {
   try {
+    if (entry.projectId) return await sendToProject(entry, entry.projectId);
     if (maximumMegabytes && entry.file.size > maximumMegabytes * 1024 * 1024) {
       return { kind: 'failed', message: `größer als ${maximumMegabytes} MB` };
     }

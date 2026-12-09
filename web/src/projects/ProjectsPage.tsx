@@ -1,0 +1,603 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { api, authorized, failure } from '../api';
+import SplitPane from '../components/SplitPane';
+import Tree, { type TreeNode } from '../components/Tree';
+import type { ArchiveLink, Category } from '../library/types';
+import { formatSize } from '../library/types';
+import Thumbnail from '../preview/Thumbnail';
+import { type Entry, useUpload } from '../upload/context';
+import ProjectInfo from './ProjectInfo';
+import type { FolderListing, Project, ProjectFile, ProjectTreeEntry } from './types';
+
+interface Node extends TreeNode<Node> {
+  project?: string;
+  folder?: string;
+  trash?: boolean;
+}
+
+const rootId = 'root';
+const parentsOf = (file: File) => (file.webkitRelativePath || '').split('/').slice(0, -1);
+const last = (path: string) => path.split('/').at(-1) ?? path;
+
+/** Nested nodes for the folder paths of one project. */
+function folderNodes(project: ProjectTreeEntry): Node[] {
+  const roots: Node[] = [];
+  const byPath = new Map<string, Node>();
+  for (const path of [...project.folders].sort((a, b) => a.localeCompare(b, 'de'))) {
+    const node: Node = {
+      id: `f:${project.id}:${path}`,
+      label: last(path),
+      icon: <span aria-hidden="true">📁 </span>,
+      project: project.id,
+      folder: path,
+      children: [],
+    };
+    byPath.set(path, node);
+    const parent = byPath.get(path.split('/').slice(0, -1).join('/'));
+    (parent?.children ?? roots).push(node);
+  }
+  return roots;
+}
+
+export default function ProjectsPage() {
+  const [tree, setTree] = useState<ProjectTreeEntry[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selected, setSelected] = useState<Node | null>(null);
+  const [listing, setListing] = useState<FolderListing | null>(null);
+  const [trash, setTrash] = useState<ProjectFile[]>([]);
+  const [marked, setMarked] = useState<Set<string>>(new Set());
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const files = useRef<HTMLInputElement>(null);
+  const directory = useRef<HTMLInputElement>(null);
+  const { start, state } = useUpload();
+  const uploading = state?.running ?? false;
+
+  const project = projects.find((p) => p.id === selected?.project) ?? null;
+
+  const loadTree = useCallback(async () => {
+    const [t, p] = await Promise.all([
+      api<ProjectTreeEntry[]>('GET', '/api/projects/tree'),
+      api<Project[]>('GET', '/api/projects'),
+    ]);
+    setTree(t);
+    setProjects(p);
+  }, []);
+
+  const loadContent = useCallback(async (node: Node | null) => {
+    if (!node?.project) return;
+    if (node.trash) {
+      setTrash(await api<ProjectFile[]>('GET', `/api/projects/${node.project}/trash`));
+    } else {
+      setListing(
+        await api<FolderListing>(
+          'GET',
+          `/api/projects/${node.project}/folder?path=${encodeURIComponent(node.folder ?? '')}`,
+        ),
+      );
+    }
+  }, []);
+
+  const reload = useCallback(async () => {
+    try {
+      await loadTree();
+      await loadContent(selected);
+      setError('');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [loadTree, loadContent, selected]);
+
+  useEffect(() => {
+    Promise.all([
+      api<ProjectTreeEntry[]>('GET', '/api/projects/tree'),
+      api<Project[]>('GET', '/api/projects'),
+      api<Category[]>('GET', '/api/library/categories'),
+    ])
+      .then(([t, p, c]) => {
+        setTree(t);
+        setProjects(p);
+        setCategories(c);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  /** Chooses a node and starts with an empty listing until the content has arrived. */
+  const select = useCallback(
+    (node: Node | null) => {
+      setSelected(node);
+      setMarked(new Set());
+      setListing(null);
+      setTrash([]);
+      loadContent(node).catch((e: Error) => setError(e.message));
+    },
+    [loadContent],
+  );
+
+  // Uploads run in the background; the listing follows when they are done.
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (wasRunning.current && !uploading) void reload();
+    wasRunning.current = uploading;
+  }, [uploading, reload]);
+
+  const top: Node = useMemo(
+    () => ({
+      id: rootId,
+      label: 'Projekte',
+      children: tree.map((p) => ({
+        id: `p:${p.id}`,
+        label: p.name,
+        icon: <span aria-hidden="true">🗂 </span>,
+        project: p.id,
+        folder: '',
+        children: [
+          ...folderNodes(p),
+          ...(p.trashed > 0
+            ? [
+                {
+                  id: `t:${p.id}`,
+                  label: `Papierkorb (${p.trashed})`,
+                  icon: <span aria-hidden="true">🗑 </span>,
+                  project: p.id,
+                  trash: true,
+                  children: [],
+                },
+              ]
+            : []),
+        ],
+      })),
+    }),
+    [tree],
+  );
+
+  async function run(action: () => Promise<unknown>, done = '') {
+    try {
+      await action();
+      setError('');
+      setNotice(done);
+      await reload();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const folder = selected?.folder ?? '';
+  const inside = (name: string) => [folder, name].filter(Boolean).join('/');
+
+  function createProject() {
+    const name = window.prompt('Name des Projekts');
+    if (!name?.trim()) return;
+    void run(async () => {
+      const created = await api<Project>('POST', '/api/projects', { name: name.trim() });
+      await loadTree();
+      select({
+        id: `p:${created.id}`,
+        label: created.name,
+        project: created.id,
+        folder: '',
+        children: [],
+      });
+    });
+  }
+
+  function createFolder() {
+    const name = window.prompt('Name des neuen Ordners');
+    if (!name?.trim() || !project) return;
+    void run(() =>
+      api('POST', `/api/projects/${project.id}/folders`, { path: inside(name.trim()) }),
+    );
+  }
+
+  function chosen(list: FileList | null) {
+    if (!project || !list?.length) return;
+    const entries: Entry[] = [...list].map((file) => ({
+      file,
+      folder: [folder, ...parentsOf(file)].filter(Boolean).join('/'),
+      projectId: project.id,
+    }));
+    start(entries, undefined);
+  }
+
+  async function download(file: ProjectFile) {
+    const response = await authorized(`/api/projects/${project!.id}/files/${file.id}/content`);
+    if (!response.ok) throw await failure(response);
+    const anchor = document.createElement('a');
+    anchor.href = URL.createObjectURL(await response.blob());
+    anchor.download = file.name;
+    anchor.click();
+    URL.revokeObjectURL(anchor.href);
+  }
+
+  async function zip(body: { folder?: string; ids?: string[] }) {
+    const archive = await api<ArchiveLink>('POST', `/api/projects/${project!.id}/archive`, body);
+    const anchor = document.createElement('a');
+    anchor.href = archive.path;
+    anchor.click();
+  }
+
+  function renameFile(file: ProjectFile) {
+    const name = window.prompt('Neuer Name (die Endung bleibt)', file.name);
+    if (name?.trim())
+      void run(() =>
+        api('PUT', `/api/projects/${project!.id}/files/${file.id}`, { name: name.trim() }),
+      );
+  }
+
+  function moveFile(file: ProjectFile) {
+    const target = window.prompt('Zielordner (leer = oberste Ebene)', file.folder);
+    if (target !== null)
+      void run(() =>
+        api('PUT', `/api/projects/${project!.id}/files/${file.id}`, { folder: target.trim() }),
+      );
+  }
+
+  function renameFolder(path: string) {
+    const target = window.prompt('Neuer Pfad des Ordners', path);
+    if (target?.trim() && target !== path)
+      void run(async () => {
+        await api('PUT', `/api/projects/${project!.id}/folders`, { path, newPath: target.trim() });
+        if (selected?.folder === path) select({ ...selected, folder: target.trim() });
+      });
+  }
+
+  function removeFolder(path: string) {
+    if (!window.confirm(`Ordner „${path}“ samt Inhalt in den Papierkorb legen?`)) return;
+    void run(() =>
+      api('DELETE', `/api/projects/${project!.id}/folders?path=${encodeURIComponent(path)}`),
+    );
+  }
+
+  function setCover(file: ProjectFile) {
+    void run(
+      () =>
+        api('PUT', `/api/projects/${project!.id}`, {
+          ...project,
+          tags: project!.tags,
+          coverFileId: file.id,
+        }),
+      'Titelbild gesetzt.',
+    );
+  }
+
+  function toggle(id: string) {
+    setMarked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  const checkbox = (file: ProjectFile) => (
+    <input
+      type="checkbox"
+      aria-label={`${file.name} auswählen`}
+      checked={marked.has(file.id)}
+      onChange={() => toggle(file.id)}
+    />
+  );
+
+  return (
+    <div className="explorer">
+      <h1>Projekte</h1>
+      <SplitPane
+        storageKey="projectTreeWidth"
+        initial={25}
+        side={
+          <>
+            <div className="toolbar">
+              <button type="button" onClick={createProject}>
+                Neues Projekt
+              </button>
+            </div>
+            <Tree
+              label="Projekte"
+              top={top}
+              selectedId={selected?.id ?? rootId}
+              openByDefault={(node) =>
+                node.id === rootId ||
+                (!!selected &&
+                  selected.id.includes(node.project ?? '\0') &&
+                  node.project !== undefined &&
+                  !node.folder)
+              }
+              onSelect={(node) => select(node.id === rootId ? null : node)}
+            />
+          </>
+        }
+      >
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {notice && <p role="status">{notice}</p>}
+
+        {!project && (
+          <>
+            <p>
+              {projects.length === 0
+                ? 'Noch keine Projekte. Lege eines an, um mehrere Dateien zu einem Modell zu sammeln.'
+                : 'Wähle links ein Projekt.'}
+            </p>
+            {projects.length > 0 && (
+              <ul>
+                {projects.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() =>
+                        select({
+                          id: `p:${p.id}`,
+                          label: p.name,
+                          project: p.id,
+                          folder: '',
+                          children: [],
+                        })
+                      }
+                    >
+                      {p.name}
+                    </button>{' '}
+                    ({p.files} Dateien)
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        {project && selected?.trash && (
+          <>
+            <h2>Papierkorb: {project.name}</h2>
+            <div className="toolbar">
+              <button
+                type="button"
+                disabled={trash.length === 0}
+                onClick={() => {
+                  if (window.confirm('Papierkorb endgültig leeren?'))
+                    void run(
+                      () => api('DELETE', `/api/projects/${project.id}/trash`),
+                      'Papierkorb geleert.',
+                    );
+                }}
+              >
+                Papierkorb leeren
+              </button>
+            </div>
+            <div className="file-frame">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Ordner</th>
+                    <th>Größe</th>
+                    <th>Aktionen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trash.map((file) => (
+                    <tr key={file.id}>
+                      <td>{file.name}</td>
+                      <td>{file.folder || '–'}</td>
+                      <td>{formatSize(file.sizeBytes)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void run(() =>
+                              api('POST', `/api/projects/${project.id}/trash/${file.id}/restore`),
+                            )
+                          }
+                        >
+                          Wiederherstellen
+                        </button>{' '}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void run(() =>
+                              api('DELETE', `/api/projects/${project.id}/trash/${file.id}`),
+                            )
+                          }
+                        >
+                          Endgültig löschen
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {project && !selected?.trash && (
+          <>
+            <h2>{folder ? `${project.name} / ${folder}` : project.name}</h2>
+            {!folder && (
+              <ProjectInfo
+                project={project}
+                categories={categories}
+                onSaved={reload}
+                onDeleted={() => {
+                  select(null);
+                  void loadTree();
+                }}
+              />
+            )}
+            <div className="toolbar" role="group" aria-label="Aktionen">
+              <button type="button" onClick={createFolder}>
+                Neuer Ordner
+              </button>
+              <button type="button" onClick={() => files.current?.click()}>
+                Dateien hochladen
+              </button>
+              <button type="button" onClick={() => directory.current?.click()}>
+                Ordner hochladen
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  void zip(folder ? { folder } : {}).catch((e: Error) => setError(e.message))
+                }
+              >
+                {folder ? 'Ordner als ZIP' : 'Projekt als ZIP'}
+              </button>
+              <button
+                type="button"
+                disabled={!marked.size}
+                onClick={() =>
+                  void zip({ ids: [...marked] }).catch((e: Error) => setError(e.message))
+                }
+              >
+                Auswahl als ZIP
+              </button>
+              <button
+                type="button"
+                disabled={!marked.size}
+                onClick={() =>
+                  void run(async () => {
+                    for (const id of marked)
+                      await api('DELETE', `/api/projects/${project.id}/files/${id}`);
+                  })
+                }
+              >
+                Auswahl löschen
+              </button>
+              {folder && (
+                <>
+                  <button type="button" onClick={() => renameFolder(folder)}>
+                    Ordner umbenennen/verschieben
+                  </button>
+                  <button type="button" onClick={() => removeFolder(folder)}>
+                    Ordner löschen
+                  </button>
+                </>
+              )}
+              <input
+                ref={files}
+                type="file"
+                multiple
+                hidden
+                aria-label="Dateien wählen"
+                onChange={(e) => {
+                  chosen(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+              <input
+                ref={directory}
+                type="file"
+                hidden
+                aria-label="Ordner wählen"
+                {...{ webkitdirectory: '' }}
+                onChange={(e) => {
+                  chosen(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+            </div>
+
+            <div className="file-frame">
+              <table>
+                <thead>
+                  <tr>
+                    <th />
+                    <th>Name</th>
+                    <th>Größe</th>
+                    <th>Aktionen</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listing?.folders.map((f) => (
+                    <tr key={f.path}>
+                      <td />
+                      <td>
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() =>
+                            select({
+                              id: `f:${project.id}:${f.path}`,
+                              label: f.name,
+                              project: project.id,
+                              folder: f.path,
+                              children: [],
+                            })
+                          }
+                        >
+                          📁 {f.name}
+                        </button>
+                      </td>
+                      <td>{f.files} Dateien</td>
+                      <td>
+                        <button type="button" onClick={() => renameFolder(f.path)}>
+                          Umbenennen/Verschieben
+                        </button>{' '}
+                        <button type="button" onClick={() => removeFolder(f.path)}>
+                          Löschen
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {listing?.files.map((file) => (
+                    <tr key={file.id}>
+                      <td>{checkbox(file)}</td>
+                      <td>
+                        {file.modelId ? (
+                          <Link to={`/dateien/${file.modelId}`}>
+                            <Thumbnail id={file.modelId} version={file.thumbnailVersion} />{' '}
+                            {file.name}
+                          </Link>
+                        ) : (
+                          file.name
+                        )}
+                      </td>
+                      <td>{formatSize(file.sizeBytes)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void download(file).catch((e: Error) => setError(e.message))
+                          }
+                        >
+                          Herunterladen
+                        </button>{' '}
+                        <button type="button" onClick={() => renameFile(file)}>
+                          Umbenennen
+                        </button>{' '}
+                        <button type="button" onClick={() => moveFile(file)}>
+                          Verschieben
+                        </button>{' '}
+                        {(file.modelId || file.isImage) && (
+                          <button type="button" onClick={() => setCover(file)}>
+                            Als Titelbild
+                          </button>
+                        )}{' '}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void run(() =>
+                              api('DELETE', `/api/projects/${project.id}/files/${file.id}`),
+                            )
+                          }
+                        >
+                          Löschen
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {listing && listing.files.length + listing.folders.length === 0 && (
+                <p>Dieser Ordner ist leer.</p>
+              )}
+            </div>
+          </>
+        )}
+      </SplitPane>
+    </div>
+  );
+}

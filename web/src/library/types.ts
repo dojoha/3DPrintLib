@@ -36,6 +36,8 @@ export interface FileDetail {
   dimensions: { x: number; y: number; z: number } | null;
   metadata: Record<string, string>;
   sha256: string;
+  /** Set if the model belongs to a project; it is managed there. */
+  project: { projectId: string; projectName: string; folder: string; fileName: string } | null;
 }
 
 /** A short-lived address of a ZIP with several files. */

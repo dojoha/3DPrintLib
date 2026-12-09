@@ -2,8 +2,10 @@ import { createContext, useContext } from 'react';
 
 export interface Entry {
   file: File;
-  /** Target folder inside the library. */
+  /** Target folder inside the library, or inside the project. */
   folder: string;
+  /** Set for uploads into a project; any file type is accepted there. */
+  projectId?: string;
 }
 
 export interface Problem {
