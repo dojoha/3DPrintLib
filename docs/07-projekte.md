@@ -13,6 +13,7 @@ Menüpunkt **Projekte**. Links ein Baum wie im Datei-Explorer (Projekte als Wurz
 - Dateien umbenennen (Endung bleibt), verschieben, herunterladen.
 - ZIP: ganzes Projekt, ein Ordner oder die Auswahl, mit Ordnerstruktur.
 - Löschen legt in den Papierkorb (wiederherstellen, einzeln endgültig löschen, leeren). Der Papierkorb wird nicht automatisch geleert. Ein Projekt zu löschen ist endgültig und fragt vorher nach.
+- Vorschau in den Karten: Bilder (png, jpg, gif, webp) und die erste Seite von PDFs, bis 30 MB; alles andere zeigt die Endung.
 - Titelbild: Vorschaubild eines Modells oder eine Bilddatei (png, jpg, gif, webp) des Projekts.
 
 ## Verbindung zur Bibliothek

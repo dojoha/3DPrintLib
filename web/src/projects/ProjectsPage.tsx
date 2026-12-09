@@ -8,6 +8,7 @@ import type { ArchiveLink, Category } from '../library/types';
 import { formatSize } from '../library/types';
 import Thumbnail from '../preview/Thumbnail';
 import { type Entry, useUpload } from '../upload/context';
+import FilePreview from './FilePreview';
 import ProjectInfo from './ProjectInfo';
 import type { FolderListing, Project, ProjectFile, ProjectTreeEntry } from './types';
 
@@ -19,8 +20,6 @@ interface Node extends TreeNode<Node> {
 
 const rootId = 'root';
 const parentsOf = (file: File) => (file.webkitRelativePath || '').split('/').slice(0, -1);
-const extensionOf = (name: string) =>
-  name.includes('.') ? name.split('.').at(-1)!.slice(0, 4).toUpperCase() : 'DATEI';
 const last = (path: string) => path.split('/').at(-1) ?? path;
 
 /** Nested nodes for the folder paths of one project. */
@@ -543,9 +542,12 @@ export default function ProjectsPage() {
                     {file.modelId ? (
                       <Thumbnail id={file.modelId} version={file.thumbnailVersion} />
                     ) : (
-                      <span className="thumbnail placeholder" aria-hidden="true">
-                        {extensionOf(file.name)}
-                      </span>
+                      <FilePreview
+                        projectId={project.id}
+                        id={file.id}
+                        name={file.name}
+                        sizeBytes={file.sizeBytes}
+                      />
                     )}
                     <span>
                       <strong>{file.name}</strong>
