@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes } from 'react-router';
 import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
+import UploadProvider, { UploadBar } from './upload/UploadProvider';
 import { ActivityContext } from './activity/context';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
@@ -41,40 +42,43 @@ export default function App() {
 
   return (
     <ActivityProvider>
-      <a className="skip-link" href="#inhalt">
-        Zum Inhalt springen
-      </a>
-      <header>
-        <nav aria-label="Hauptnavigation">
-          <span className="brand">3DPrintLib</span>
-          <NavLink to="/">Bibliothek</NavLink>
-          <NavLink to="/filamente">Filamente</NavLink>
-          <NavLink to="/import">Import</NavLink>
-          <NavLink to="/drucke">Drucke</NavLink>
-          <NavLink to="/einstellungen">Einstellungen</NavLink>
-          {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
-          <button type="button" onClick={() => void signOut()}>
-            Abmelden
-          </button>
-        </nav>
-        <ActivityContext.Consumer>
-          {({ activity }) => <ActivityBar activity={activity} />}
-        </ActivityContext.Consumer>
-      </header>
-      <main id="inhalt">
-        <Routes>
-          <Route path="/" element={<LibraryPage />} />
-          <Route path="/registrieren" element={<LibraryPage />} />
-          <Route path="/dateien/:id" element={<FilePage />} />
-          <Route path="/import" element={<ImportPage />} />
-          <Route path="/filamente" element={<FilamentsPage />} />
-          <Route path="/drucke" element={<PrintsPage />} />
-          <Route path="/einstellungen" element={<SettingsPage />} />
-          <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
-          {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
+      <UploadProvider>
+        <a className="skip-link" href="#inhalt">
+          Zum Inhalt springen
+        </a>
+        <header>
+          <nav aria-label="Hauptnavigation">
+            <span className="brand">3DPrintLib</span>
+            <NavLink to="/">Bibliothek</NavLink>
+            <NavLink to="/filamente">Filamente</NavLink>
+            <NavLink to="/import">Import</NavLink>
+            <NavLink to="/drucke">Drucke</NavLink>
+            <NavLink to="/einstellungen">Einstellungen</NavLink>
+            {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
+            <button type="button" onClick={() => void signOut()}>
+              Abmelden
+            </button>
+          </nav>
+          <ActivityContext.Consumer>
+            {({ activity }) => <ActivityBar activity={activity} />}
+          </ActivityContext.Consumer>
+          <UploadBar />
+        </header>
+        <main id="inhalt">
+          <Routes>
+            <Route path="/" element={<LibraryPage />} />
+            <Route path="/registrieren" element={<LibraryPage />} />
+            <Route path="/dateien/:id" element={<FilePage />} />
+            <Route path="/import" element={<ImportPage />} />
+            <Route path="/filamente" element={<FilamentsPage />} />
+            <Route path="/drucke" element={<PrintsPage />} />
+            <Route path="/einstellungen" element={<SettingsPage />} />
+            <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
+            {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+      </UploadProvider>
     </ActivityProvider>
   );
 }

@@ -15,6 +15,7 @@ import {
 import FolderTree, { type Selection, type Source } from './FolderTree';
 import GroupTree, { type Groups, none } from './GroupTree';
 import LoadMore from './LoadMore';
+import { useUpload } from '../upload/context';
 import UploadDialog from './UploadDialog';
 import { lastView, useFiles } from './useFiles';
 
@@ -58,7 +59,12 @@ export default function LibraryPage() {
   // Set when coming back from a file: load as much as before and scroll there.
   const [restore] = useState(() => (lastView.search === search ? { ...lastView } : null));
   // Imports and preview images happen in the background; the list follows them.
-  const { changes } = useActivity();
+  const { changes: backgroundChanges } = useActivity();
+  // Files that were uploaded in the meantime show up as well.
+  const upload = useUpload().state;
+  // Not after every file, but every tenth and at the end.
+  const uploaded = upload ? (upload.running ? Math.floor(upload.saved / 10) : upload.saved + 1) : 0;
+  const changes = backgroundChanges + uploaded;
   const {
     files,
     total,

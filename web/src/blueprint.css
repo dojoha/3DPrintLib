@@ -738,3 +738,23 @@ dd details {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+/* Upload status below the menu */
+.upload-status {
+  align-items: center;
+}
+
+.upload-problems {
+  flex-basis: 100%;
+  max-height: 10rem;
+}
+
+.upload-problems ul,
+dialog .file-frame ul {
+  margin: 0;
+  padding: 0.25rem 1rem 0.25rem 1.5rem;
+}
+
+dialog .file-frame {
+  max-height: 14rem;
+}
