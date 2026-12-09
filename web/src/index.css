@@ -122,9 +122,9 @@ button[aria-pressed='true'] {
 .tiles {
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
 }
-
 .tiles a,
-.list a {
+.list a,
+.tiles .card {
   display: flex;
   gap: 0.75rem;
   color: inherit;
@@ -135,14 +135,14 @@ button[aria-pressed='true'] {
   height: 100%;
   box-sizing: border-box;
 }
-
-.tiles a {
+.tiles a,
+.tiles .card {
   flex-direction: column;
 }
-
 .tiles span span,
 .tiles a > span:last-child,
-.list a > span:last-child {
+.list a > span:last-child,
+.tiles .card > span:last-child {
   display: flex;
   flex-direction: column;
   overflow-wrap: anywhere;
@@ -320,4 +320,11 @@ main:has(.explorer) {
     overflow: auto;
     overscroll-behavior: contain;
   }
+}
+
+.tiles button.card {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }

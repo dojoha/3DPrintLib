@@ -220,9 +220,9 @@ progress {
   border-radius: 0;
   background: rgb(8 42 77 / 85%);
 }
-
 .tiles a::before,
-.list a::before {
+.list a::before,
+.tiles .card::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -239,11 +239,12 @@ progress {
     var(--corner) right bottom / 1px 14px;
   background-repeat: no-repeat;
 }
-
 .tiles a:hover,
 .list a:hover,
 .tiles a:focus-visible,
-.list a:focus-visible {
+.list a:focus-visible,
+.tiles .card:hover,
+.tiles .card:focus-visible {
   border-color: var(--accent);
   background-color: rgb(20 80 135 / 90%);
 }
@@ -476,8 +477,8 @@ dialog fieldset {
 .tree .swatch {
   margin-right: 0.4rem;
 }
-
-.tiles a .color-line {
+.tiles a .color-line,
+.tiles .card .color-line {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;

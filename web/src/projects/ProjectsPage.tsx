@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api, authorized, failure } from '../api';
+import CardMenu from '../components/CardMenu';
 import SplitPane from '../components/SplitPane';
 import Tree, { type TreeNode } from '../components/Tree';
 import type { ArchiveLink, Category } from '../library/types';
@@ -18,6 +19,8 @@ interface Node extends TreeNode<Node> {
 
 const rootId = 'root';
 const parentsOf = (file: File) => (file.webkitRelativePath || '').split('/').slice(0, -1);
+const extensionOf = (name: string) =>
+  name.includes('.') ? name.split('.').at(-1)!.slice(0, 4).toUpperCase() : 'DATEI';
 const last = (path: string) => path.split('/').at(-1) ?? path;
 
 /** Nested nodes for the folder paths of one project. */
@@ -274,15 +277,6 @@ export default function ProjectsPage() {
     });
   }
 
-  const checkbox = (file: ProjectFile) => (
-    <input
-      type="checkbox"
-      aria-label={`${file.name} auswählen`}
-      checked={marked.has(file.id)}
-      onChange={() => toggle(file.id)}
-    />
-  );
-
   return (
     <div className="explorer">
       <h1>Projekte</h1>
@@ -504,101 +498,101 @@ export default function ProjectsPage() {
               />
             </div>
 
-            <div className="file-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th />
-                    <th>Name</th>
-                    <th>Größe</th>
-                    <th>Aktionen</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {listing?.folders.map((f) => (
-                    <tr key={f.path}>
-                      <td />
-                      <td>
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() =>
-                            select({
-                              id: `f:${project.id}:${f.path}`,
-                              label: f.name,
-                              project: project.id,
-                              folder: f.path,
-                              children: [],
-                            })
-                          }
-                        >
-                          📁 {f.name}
-                        </button>
-                      </td>
-                      <td>{f.files} Dateien</td>
-                      <td>
-                        <button type="button" onClick={() => renameFolder(f.path)}>
-                          Umbenennen/Verschieben
-                        </button>{' '}
-                        <button type="button" onClick={() => removeFolder(f.path)}>
-                          Löschen
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {listing?.files.map((file) => (
-                    <tr key={file.id}>
-                      <td>{checkbox(file)}</td>
-                      <td>
-                        {file.modelId ? (
-                          <Link to={`/dateien/${file.modelId}`}>
-                            <Thumbnail id={file.modelId} version={file.thumbnailVersion} />{' '}
-                            {file.name}
-                          </Link>
-                        ) : (
-                          file.name
-                        )}
-                      </td>
-                      <td>{formatSize(file.sizeBytes)}</td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void download(file).catch((e: Error) => setError(e.message))
-                          }
-                        >
-                          Herunterladen
-                        </button>{' '}
-                        <button type="button" onClick={() => renameFile(file)}>
-                          Umbenennen
-                        </button>{' '}
-                        <button type="button" onClick={() => moveFile(file)}>
-                          Verschieben
-                        </button>{' '}
-                        {(file.modelId || file.isImage) && (
-                          <button type="button" onClick={() => setCover(file)}>
-                            Als Titelbild
-                          </button>
-                        )}{' '}
-                        <button
-                          type="button"
-                          onClick={() =>
+            {listing && listing.files.length + listing.folders.length === 0 && (
+              <p>Dieser Ordner ist leer.</p>
+            )}
+            <ul className="tiles">
+              {listing?.folders.map((f) => (
+                <li key={f.path} className="pickable">
+                  <button
+                    type="button"
+                    className="card"
+                    onClick={() =>
+                      select({
+                        id: `f:${project.id}:${f.path}`,
+                        label: f.name,
+                        project: project.id,
+                        folder: f.path,
+                        children: [],
+                      })
+                    }
+                  >
+                    <span className="thumbnail placeholder" aria-hidden="true">
+                      📁
+                    </span>
+                    <span>
+                      <strong>{f.name}</strong>
+                      <small>
+                        {f.files} Dateien
+                        {f.folders > 0 && ` · ${f.folders} Ordner`}
+                      </small>
+                    </span>
+                  </button>
+                  <CardMenu
+                    label={`Aktionen für ${f.name}`}
+                    items={[
+                      { label: 'Umbenennen/Verschieben', onSelect: () => renameFolder(f.path) },
+                      { label: 'Löschen', onSelect: () => removeFolder(f.path) },
+                    ]}
+                  />
+                </li>
+              ))}
+              {listing?.files.map((file) => {
+                const content = (
+                  <>
+                    {file.modelId ? (
+                      <Thumbnail id={file.modelId} version={file.thumbnailVersion} />
+                    ) : (
+                      <span className="thumbnail placeholder" aria-hidden="true">
+                        {extensionOf(file.name)}
+                      </span>
+                    )}
+                    <span>
+                      <strong>{file.name}</strong>
+                      <small>{formatSize(file.sizeBytes)}</small>
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={file.id} className="pickable">
+                    <input
+                      type="checkbox"
+                      className="pick"
+                      aria-label={`${file.name} auswählen`}
+                      checked={marked.has(file.id)}
+                      onChange={() => toggle(file.id)}
+                    />
+                    {file.modelId ? (
+                      <Link to={`/dateien/${file.modelId}`}>{content}</Link>
+                    ) : (
+                      <div className="card">{content}</div>
+                    )}
+                    <CardMenu
+                      label={`Aktionen für ${file.name}`}
+                      items={[
+                        {
+                          label: 'Herunterladen',
+                          onSelect: () =>
+                            void download(file).catch((e: Error) => setError(e.message)),
+                        },
+                        { label: 'Umbenennen', onSelect: () => renameFile(file) },
+                        { label: 'Verschieben', onSelect: () => moveFile(file) },
+                        ...(file.modelId || file.isImage
+                          ? [{ label: 'Als Titelbild', onSelect: () => setCover(file) }]
+                          : []),
+                        {
+                          label: 'Löschen',
+                          onSelect: () =>
                             void run(() =>
                               api('DELETE', `/api/projects/${project.id}/files/${file.id}`),
-                            )
-                          }
-                        >
-                          Löschen
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {listing && listing.files.length + listing.folders.length === 0 && (
-                <p>Dieser Ordner ist leer.</p>
-              )}
-            </div>
+                            ),
+                        },
+                      ]}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           </>
         )}
       </SplitPane>

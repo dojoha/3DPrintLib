@@ -67,7 +67,7 @@ it('shows projects like in a file explorer and lists the chosen folder', async (
   await userEvent.click(screen.getByRole('treeitem', { name: 'Teile' }));
 
   expect(await screen.findByText('anleitung.pdf')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Flügel/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Flügel/ })).toBeInTheDocument();
   await vi.waitFor(() => expect(requests.some((r) => r.includes('path=Teile'))).toBe(true));
   expect(screen.getByRole('button', { name: 'Ordner als ZIP' })).toBeInTheDocument();
 });
