@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { api, authorized } from '../api';
 import { Field, Form } from '../components/Form';
@@ -7,6 +8,7 @@ import type { Project } from './types';
 
 /** The title image; nothing is shown without one. */
 function Cover({ project }: { project: Project }) {
+  const { t } = useTranslation();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!project.coverFileId) return;
@@ -25,7 +27,7 @@ function Cover({ project }: { project: Project }) {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [project.id, project.coverFileId]);
-  return url ? <img className="thumbnail" src={url} alt="Titelbild" /> : null;
+  return url ? <img className="thumbnail" src={url} alt={t('projects.info.coverAlt')} /> : null;
 }
 
 export default function ProjectInfo({
@@ -40,6 +42,7 @@ export default function ProjectInfo({
   onDeleted: () => void;
 }) {
   const [error, setError] = useState('');
+  const { t } = useTranslation();
 
   async function save(data: Record<string, string>) {
     await api('PUT', `/api/projects/${project.id}`, {
@@ -55,11 +58,11 @@ export default function ProjectInfo({
       coverFileId: project.coverFileId,
     });
     onSaved();
-    return 'Gespeichert.';
+    return t('common.saved');
   }
 
   async function remove() {
-    if (!window.confirm(`Projekt „${project.name}“ mit allen Dateien endgültig löschen?`)) return;
+    if (!window.confirm(t('projects.info.confirmDelete', { name: project.name }))) return;
     try {
       await api('DELETE', `/api/projects/${project.id}`);
       onDeleted();
@@ -70,17 +73,17 @@ export default function ProjectInfo({
 
   return (
     <details className="project-info">
-      <summary>Projektdaten</summary>
+      <summary>{t('projects.info.title')}</summary>
       <Cover project={project} />
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      <Form key={project.id + project.name} onSubmit={save} submitLabel="Speichern">
-        <Field label="Name" name="name" defaultValue={project.name} />
+      <Form key={project.id + project.name} onSubmit={save} submitLabel={t('common.save')}>
+        <Field label={t('projects.info.name')} name="name" defaultValue={project.name} />
         <div className="field">
-          <label htmlFor="project-description">Beschreibung</label>
+          <label htmlFor="project-description">{t('projects.info.description')}</label>
           <textarea
             id="project-description"
             name="description"
@@ -88,13 +91,13 @@ export default function ProjectInfo({
           />
         </div>
         <div className="field">
-          <label htmlFor="project-notes">Notizen</label>
+          <label htmlFor="project-notes">{t('projects.info.notes')}</label>
           <textarea id="project-notes" name="notes" defaultValue={project.notes} />
         </div>
         <div className="field">
-          <label htmlFor="project-category">Kategorie</label>
+          <label htmlFor="project-category">{t('projects.info.category')}</label>
           <select id="project-category" name="categoryId" defaultValue={project.categoryId ?? ''}>
-            <option value="">Keine</option>
+            <option value="">{t('projects.info.none')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -103,13 +106,13 @@ export default function ProjectInfo({
           </select>
         </div>
         <Field
-          label="Tags (durch Komma getrennt)"
+          label={t('projects.info.tags')}
           name="tags"
           required={false}
           defaultValue={project.tags.join(', ')}
         />
         <div className="field">
-          <label htmlFor="project-links">Links (je Zeile: Titel | Adresse)</label>
+          <label htmlFor="project-links">{t('projects.info.links')}</label>
           <textarea
             id="project-links"
             name="links"
@@ -121,7 +124,7 @@ export default function ProjectInfo({
       </Form>
       <div className="toolbar">
         <button type="button" onClick={() => void remove()}>
-          Projekt löschen
+          {t('projects.info.delete')}
         </button>
       </div>
     </details>

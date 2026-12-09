@@ -75,6 +75,8 @@ der `.env`). Einrichtung, Betrieb auf Debian mit systemd und ein Testlauf ohne D
 
 Projekte (mehrere Dateien zu einem Modell, Ordnerstruktur, Papierkorb, ZIP): [docs/07-projekte.md](docs/07-projekte.md).
 
+Sprachen (Deutsch und Englisch, Texte in JSON, Fehlercodes vom Server): [docs/08-sprachen.md](docs/08-sprachen.md).
+
 ## Entwicklung
 
 Voraussetzungen: .NET 10 SDK (Visual Studio 2026), Node.js ab 24; für Integrationstests Docker.

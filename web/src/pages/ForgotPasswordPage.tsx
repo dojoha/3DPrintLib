@@ -1,22 +1,24 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { Field, Form } from '../components/Form';
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <h1>Passwort vergessen</h1>
+      <h1>{t('auth.forgotTitle')}</h1>
       <Form
-        submitLabel="Link anfordern"
+        submitLabel={t('auth.requestLink')}
         onSubmit={async (data) => {
           await api('POST', '/api/auth/forgot-password', data);
-          return 'Falls es ein Konto zu dieser Adresse gibt, ist eine E-Mail unterwegs.';
+          return t('auth.mailSent');
         }}
       >
-        <Field label="E-Mail" name="email" type="email" autoComplete="username" />
+        <Field label={t('common.email')} name="email" type="email" autoComplete="username" />
       </Form>
       <p>
-        <Link to="/">Zur Anmeldung</Link>
+        <Link to="/">{t('auth.toSignIn')}</Link>
       </p>
     </>
   );

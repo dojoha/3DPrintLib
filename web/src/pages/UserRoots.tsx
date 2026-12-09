@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 
@@ -16,6 +17,7 @@ export default function UserRoots({
   email: string;
   onError: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const [roots, setRoots] = useState<Roots | null>(null);
 
   useEffect(() => {
@@ -32,12 +34,12 @@ export default function UserRoots({
   }
 
   if (!roots) return null;
-  if (roots.available.length === 0) return 'keine konfiguriert';
+  if (roots.available.length === 0) return t('users.noRoots');
   return roots.available.map((root) => (
     <label key={root} className="check">
       <input
         type="checkbox"
-        aria-label={`${email} darf aus ${root} importieren`}
+        aria-label={t('users.mayImport', { email, root })}
         checked={roots.granted.includes(root)}
         onChange={(e) => toggle(roots, root, e.target.checked)}
       />{' '}

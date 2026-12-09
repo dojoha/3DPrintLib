@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Stock } from '../filaments/types';
@@ -5,6 +6,7 @@ import JobCard from './JobCard';
 import type { JobList } from './types';
 
 export default function PrintsPage() {
+  const { t } = useTranslation();
   const [list, setList] = useState<JobList | null>(null);
   const [stock, setStock] = useState<Stock | null>(null);
   const [error, setError] = useState('');
@@ -30,7 +32,7 @@ export default function PrintsPage() {
 
   return (
     <>
-      <h1>Drucke</h1>
+      <h1>{t('printing.title')}</h1>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -38,17 +40,15 @@ export default function PrintsPage() {
       )}
       {list && (
         <p role="status">
-          Drucker:{' '}
+          {t('printing.printer')}{' '}
           {!list.printerConfigured
-            ? 'nicht eingerichtet'
+            ? t('printing.printerNone')
             : list.printerConnected
-              ? 'verbunden'
-              : 'nicht erreichbar'}
+              ? t('printing.printerConnected')
+              : t('printing.printerUnreachable')}
         </p>
       )}
-      {list?.jobs.length === 0 && (
-        <p>Noch keine Drucke. Öffne in der Bibliothek ein 3MF-Projekt in OrcaSlicer.</p>
-      )}
+      {list?.jobs.length === 0 && <p>{t('printing.noPrints')}</p>}
       {list?.jobs.map((job) => (
         <JobCard key={job.id} job={job} stock={stock?.filaments ?? []} onChanged={load} />
       ))}

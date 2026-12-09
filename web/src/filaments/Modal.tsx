@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 
 export default function Modal({
@@ -11,6 +12,7 @@ export default function Modal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const element = dialog.current!;
@@ -25,7 +27,7 @@ export default function Modal({
       {children}
       <p>
         <button type="button" onClick={onClose}>
-          Schließen
+          {t('common.close')}
         </button>
       </p>
     </dialog>

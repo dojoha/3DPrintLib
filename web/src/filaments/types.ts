@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 export type PriceUnit = 'Spool' | 'Gram' | 'HundredGrams' | 'Kilogram';
 
 export interface Spool {
@@ -43,18 +44,13 @@ export interface Booking {
   createdAtUtc: string;
 }
 
-export const priceUnits: Record<PriceUnit, string> = {
-  Spool: 'je Spule',
-  Gram: 'je g',
-  HundredGrams: 'je 100 g',
-  Kilogram: 'je 1000 g',
-};
+export const priceUnits: PriceUnit[] = ['Spool', 'Gram', 'HundredGrams', 'Kilogram'];
 
 export const grams = (value: number) =>
-  `${value.toLocaleString('de-DE', { maximumFractionDigits: 1 })} g`;
+  `${value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} g`;
 
 const euro = (value: number, digits = 2) =>
-  value.toLocaleString('de-DE', {
+  value.toLocaleString(i18n.language, {
     style: 'currency',
     currency: 'EUR',
     maximumFractionDigits: digits,
@@ -65,10 +61,10 @@ export function prices(spool: Spool): [string, string][] {
   const perKilogram = spool.pricePerKilogram;
   if (perKilogram === null) return [];
   return [
-    ['Spule', euro((perKilogram * spool.weightGrams) / 1000)],
-    ['1 g', euro(perKilogram / 1000, 4)],
-    ['100 g', euro(perKilogram / 10)],
-    ['1000 g', euro(perKilogram)],
+    [i18n.t('filaments.priceRow.spool'), euro((perKilogram * spool.weightGrams) / 1000)],
+    [i18n.t('filaments.priceRow.gram'), euro(perKilogram / 1000, 4)],
+    [i18n.t('filaments.priceRow.hundred'), euro(perKilogram / 10)],
+    [i18n.t('filaments.priceRow.kilo'), euro(perKilogram)],
   ];
 }
 

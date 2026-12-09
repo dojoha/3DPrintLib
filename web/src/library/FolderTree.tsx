@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import Tree from '../components/Tree';
 
 export interface Source {
@@ -19,10 +20,16 @@ interface Node extends Selection {
 
 const idOf = (root: string, folder: string) => (root ? `${root}/${folder}` : '');
 
-const sourceName = (root: string) => (root === 'library' ? 'Hochgeladen' : root);
+const sourceName = (root: string) => (root === 'library' ? i18n.t('library.uploaded') : root);
 
 function buildTree(sources: Source[]): Node {
-  const top: Node = { id: '', root: '', folder: '', label: 'Alle Dateien', children: [] };
+  const top: Node = {
+    id: '',
+    root: '',
+    folder: '',
+    label: i18n.t('library.allFiles'),
+    children: [],
+  };
   for (const { root, folders } of sources) {
     const start: Node = {
       id: idOf(root, ''),
@@ -77,7 +84,7 @@ export default function FolderTree({
   const ancestors = new Set(pathTo(selected).slice(0, -1));
   return (
     <Tree
-      label="Verzeichnisse"
+      label={i18n.t('library.folders')}
       top={buildTree(sources)}
       selectedId={idOf(selected.root, selected.folder)}
       openByDefault={(node) => node.folder === '' || ancestors.has(node.id)}

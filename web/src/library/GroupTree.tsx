@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import Tree from '../components/Tree';
 
 export interface Group {
@@ -25,7 +26,7 @@ export const none = 'none';
 
 const leaf = (id: string, label: string, files: number): Node => ({
   id,
-  label: `${label} (${files.toLocaleString('de-DE')})`,
+  label: `${label} (${files.toLocaleString(i18n.language)})`,
   children: [],
 });
 
@@ -50,10 +51,10 @@ export default function GroupTree({
 }) {
   const top: Node = {
     id: '',
-    label: `Alle Dateien (${all.toLocaleString('de-DE')})`,
+    label: i18n.t('library.allFilesCount', { count: all }),
     children: [
       ...groups.map((g) => leaf(`g:${g.key}`, g.name, g.files)),
-      leaf(none, 'Keine', withoutCount),
+      leaf(none, i18n.t('library.none'), withoutCount),
     ],
   };
   return (

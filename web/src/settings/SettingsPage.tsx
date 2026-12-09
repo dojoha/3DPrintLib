@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { type KeyboardEvent, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import AccountPage from '../pages/AccountPage';
@@ -6,13 +7,14 @@ import CategoriesTab from './CategoriesTab';
 import TagsTab from './TagsTab';
 
 const tabs = [
-  { id: 'kategorien', label: 'Kategorien', panel: <CategoriesTab /> },
-  { id: 'tags', label: 'Tags', panel: <TagsTab /> },
-  { id: 'konto', label: 'Benutzerkonto', panel: <AccountPage /> },
-  { id: 'orca', label: 'OrcaSlicer', panel: <SlicerToken /> },
-];
+  { id: 'kategorien', label: 'settings.categories', panel: <CategoriesTab /> },
+  { id: 'tags', label: 'settings.tags', panel: <TagsTab /> },
+  { id: 'konto', label: 'settings.account', panel: <AccountPage /> },
+  { id: 'orca', label: 'settings.orca', panel: <SlicerToken /> },
+] as const;
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const list = useRef<HTMLDivElement>(null);
   const current = tabs.find((t) => t.id === params.get('tab')) ?? tabs[0]!;
@@ -35,8 +37,8 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1>Einstellungen</h1>
-      <div ref={list} role="tablist" aria-label="Einstellungen" className="tabs">
+      <h1>{t('settings.title')}</h1>
+      <div ref={list} role="tablist" aria-label={t('settings.title')} className="tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -49,7 +51,7 @@ export default function SettingsPage() {
             onClick={() => select(tab.id)}
             onKeyDown={keys}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react';
 
 const minimum = 10;
@@ -8,7 +9,7 @@ const clamp = (value: number) => Math.min(maximum, Math.max(minimum, value));
 export default function SplitPane({
   storageKey,
   initial,
-  label = 'Breite der Verzeichnisse',
+  label,
   side,
   children,
 }: {
@@ -20,6 +21,7 @@ export default function SplitPane({
   children: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
   const [width, setWidth] = useState(() => {
     const stored = Number(localStorage.getItem(storageKey));
     return stored ? clamp(stored) : initial;
@@ -57,7 +59,7 @@ export default function SplitPane({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label={label}
+        aria-label={label ?? t('common.splitWidth')}
         aria-valuenow={Math.round(width)}
         aria-valuemin={minimum}
         aria-valuemax={maximum}

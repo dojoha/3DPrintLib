@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { formatNumber } from '../i18n/format';
 import { type Entry, type Problem, UploadContext, type UploadState, useUpload } from './context';
 import { send } from './send';
 
@@ -80,12 +82,13 @@ export default function UploadProvider({ children }: { children: ReactNode }) {
   return <UploadContext.Provider value={value}>{children}</UploadContext.Provider>;
 }
 
-const number = (value: number) => value.toLocaleString('de-DE');
+const number = formatNumber;
 
 const name = ({ entry }: Problem) => [entry.folder, entry.file.name].filter(Boolean).join('/');
 
 /** The progress below the navigation, like the one of the import. */
 export function UploadBar() {
+  const { t } = useTranslation();
   const { state, keep, dismiss } = useUpload();
   const [open, setOpen] = useState(false);
   if (!state) return null;
@@ -95,31 +98,27 @@ export function UploadBar() {
   return (
     <div className="activity upload-status" role="status">
       <span>
-        Hochladen:{' '}
+        {t('upload.title')}:{' '}
         {state.running ? (
           <>
             {number(state.done)} von {number(state.total)} (
             {Math.floor((state.done / state.total) * 100)} %)
-            <progress
-              aria-label="Fortschritt des Hochladens"
-              max={state.total}
-              value={state.done}
-            />
+            <progress aria-label={t('upload.progressAria')} max={state.total} value={state.done} />
           </>
         ) : (
-          `abgeschlossen, ${number(state.saved)} gespeichert`
+          t('upload.finished', { count: state.saved })
         )}
-        {duplicates > 0 && `, ${number(duplicates)} Duplikate`}
-        {failed > 0 && `, ${number(failed)} Fehler`}
+        {duplicates > 0 && t('upload.duplicates', { count: duplicates })}
+        {failed > 0 && t('upload.errors', { count: failed })}
       </span>
       {state.problems.length > 0 && (
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          Details
+          {t('upload.details')}
         </button>
       )}
       {!state.running && (
         <button type="button" onClick={dismiss}>
-          Schließen
+          {t('upload.close')}
         </button>
       )}
       {open && state.problems.length > 0 && (
@@ -130,7 +129,7 @@ export function UploadBar() {
                 {name(problem)}: {problem.message}{' '}
                 {problem.kind === 'duplicate' && (
                   <button type="button" onClick={() => keep(problem)}>
-                    Trotzdem speichern
+                    {t('upload.keepAnyway')}
                   </button>
                 )}
               </li>

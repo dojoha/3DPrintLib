@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Route, Routes } from 'react-router';
+import LanguageSelect from './components/LanguageSelect';
 import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
 import UploadProvider, { UploadBar } from './upload/UploadProvider';
 import { ActivityContext } from './activity/context';
@@ -17,20 +19,23 @@ import SettingsPage from './settings/SettingsPage';
 import UsersPage from './pages/UsersPage';
 
 function NotFound() {
+  const { t } = useTranslation();
   return (
     <>
-      <h1>Seite nicht gefunden</h1>
-      <Link to="/">Zur Startseite</Link>
+      <h1>{t('notFound.title')}</h1>
+      <Link to="/">{t('notFound.home')}</Link>
     </>
   );
 }
 
 export default function App() {
+  const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
 
   if (!user) {
     return (
       <main>
+        <LanguageSelect />
         <Routes>
           <Route path="/registrieren" element={<RegisterPage />} />
           <Route path="/passwort-vergessen" element={<ForgotPasswordPage />} />
@@ -45,20 +50,21 @@ export default function App() {
     <ActivityProvider>
       <UploadProvider>
         <a className="skip-link" href="#inhalt">
-          Zum Inhalt springen
+          {t('nav.skip')}
         </a>
         <header>
-          <nav aria-label="Hauptnavigation">
+          <nav aria-label={t('nav.main')}>
             <span className="brand">3DPrintLib</span>
-            <NavLink to="/">Bibliothek</NavLink>
-            <NavLink to="/projekte">Projekte</NavLink>
-            <NavLink to="/filamente">Filamente</NavLink>
-            <NavLink to="/import">Import</NavLink>
-            <NavLink to="/drucke">Drucke</NavLink>
-            <NavLink to="/einstellungen">Einstellungen</NavLink>
-            {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
+            <NavLink to="/">{t('nav.library')}</NavLink>
+            <NavLink to="/projekte">{t('nav.projects')}</NavLink>
+            <NavLink to="/filamente">{t('nav.filaments')}</NavLink>
+            <NavLink to="/import">{t('nav.import')}</NavLink>
+            <NavLink to="/drucke">{t('nav.prints')}</NavLink>
+            <NavLink to="/einstellungen">{t('nav.settings')}</NavLink>
+            {user.isAdmin && <NavLink to="/benutzer">{t('nav.users')}</NavLink>}
+            <LanguageSelect />
             <button type="button" onClick={() => void signOut()}>
-              Abmelden
+              {t('nav.signOut')}
             </button>
           </nav>
           <ActivityContext.Consumer>
@@ -66,7 +72,8 @@ export default function App() {
           </ActivityContext.Consumer>
           <UploadBar />
         </header>
-        <main id="inhalt">
+        {/* A new key rebuilds the page, so texts that were formatted once follow the language. */}
+        <main id="inhalt" key={i18n.language}>
           <Routes>
             <Route path="/" element={<LibraryPage />} />
             <Route path="/registrieren" element={<LibraryPage />} />

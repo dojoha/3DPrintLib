@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, authorized, failure } from '../api';
@@ -16,13 +18,13 @@ import {
   formatNames,
   formatSize,
   type LibraryConfig,
-  statusNames,
 } from './types';
 
 const text = (value: string | number | null) => (value === null ? '' : String(value));
 const number = (value: string) => (value.trim() === '' ? null : Number(value.replace(',', '.')));
 
 export default function FilePage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<FileDetail | null>(null);
@@ -47,7 +49,7 @@ export default function FilePage() {
   }, [id, show]);
 
   if (!detail) {
-    return error ? <p role="alert">{error}</p> : <p role="status">Wird geladen …</p>;
+    return error ? <p role="alert">{error}</p> : <p role="status">{t('common.loading')}</p>;
   }
 
   const { file, printSettings: settings } = detail;
@@ -63,7 +65,7 @@ export default function FilePage() {
           current ? { ...current, file: { ...current.file, thumbnailVersion: version } } : current,
         ),
       )
-      .catch((e: unknown) => setError(`Kein Vorschaubild: ${describeProblem(e)}`));
+      .catch((e: unknown) => setError(t('library.noPreview', { reason: describeProblem(e) })));
   }
 
   async function download() {
@@ -82,8 +84,8 @@ export default function FilePage() {
 
   async function remove(deleteFile: boolean) {
     const question = deleteFile
-      ? `"${file.name}" und die Datei ${file.path} endgültig löschen?`
-      : `Eintrag "${file.name}" entfernen? Die Datei bleibt liegen.`;
+      ? t('file.confirmDeleteBoth', { name: file.name, path: file.path })
+      : t('file.confirmRemove', { name: file.name });
     if (!window.confirm(question)) return;
     try {
       await api('DELETE', `/api/files/${file.id}?deleteFile=${deleteFile}`);
@@ -96,7 +98,7 @@ export default function FilePage() {
   return (
     <>
       <p>
-        <Link to={{ pathname: '/', search: lastView.search }}>← Zur Bibliothek</Link>
+        <Link to={{ pathname: '/', search: lastView.search }}>{t('file.back')}</Link>
       </p>
       <h1>{file.name}</h1>
       {error && (
@@ -115,12 +117,12 @@ export default function FilePage() {
           )}
         </div>
         <section aria-labelledby="properties">
-          <h2 id="properties">Eigenschaften</h2>
+          <h2 id="properties">{t('file.properties')}</h2>
           <Thumbnail id={file.id} version={file.thumbnailVersion} />
           <dl>
             {detail.project ? (
               <>
-                <dt>Projekt</dt>
+                <dt>{t('file.project')}</dt>
                 <dd>
                   <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
                   {[detail.project.folder, detail.project.fileName].filter(Boolean).join('/')}
@@ -128,21 +130,21 @@ export default function FilePage() {
               </>
             ) : (
               <>
-                <dt>Pfad</dt>
+                <dt>{t('file.path')}</dt>
                 <dd>{file.path}</dd>
               </>
             )}
-            <dt>Typ und Größe</dt>
+            <dt>{t('file.typeSize')}</dt>
             <dd>
               {formatNames[file.format]}, {formatSize(file.sizeBytes)}
             </dd>
-            <dt>Status</dt>
-            <dd>{statusNames[file.status]}</dd>
-            <dt>Dreiecke</dt>
-            <dd>{detail.triangleCount.toLocaleString('de-DE')}</dd>
+            <dt>{t('file.status')}</dt>
+            <dd>{t(`library.fileStatus.${file.status}`)}</dd>
+            <dt>{t('file.triangles')}</dt>
+            <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
             {detail.dimensions && (
               <>
-                <dt>Abmessungen (mm)</dt>
+                <dt>{t('file.dimensions')}</dt>
                 <dd>
                   {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
                 </dd>
@@ -154,7 +156,7 @@ export default function FilePage() {
                 <dd>
                   {/description$/i.test(key) ? (
                     <details>
-                      <summary>anzeigen</summary>
+                      <summary>{t('file.show')}</summary>
                       <p className="description">{readableText(value)}</p>
                     </details>
                   ) : (
@@ -168,16 +170,16 @@ export default function FilePage() {
           </dl>
           <div className="toolbar">
             <button type="button" onClick={() => void download()}>
-              Herunterladen
+              {t('file.download')}
             </button>
             {!detail.project && (
               <button type="button" onClick={() => void remove(false)}>
-                Eintrag entfernen
+                {t('file.removeEntry')}
               </button>
             )}
             {!detail.project && file.root === 'library' && (
               <button type="button" onClick={() => void remove(true)}>
-                Eintrag und Datei löschen
+                {t('file.deleteBoth')}
               </button>
             )}
           </div>
@@ -188,7 +190,7 @@ export default function FilePage() {
 
       {detail.links.length > 0 && (
         <>
-          <h2>Links</h2>
+          <h2>{t('file.links')}</h2>
           <ul>
             {detail.links.map((link) => (
               <li key={link.url}>
@@ -201,10 +203,10 @@ export default function FilePage() {
         </>
       )}
 
-      <h2>Bearbeiten</h2>
+      <h2>{t('file.edit')}</h2>
       <Form
         key={`${file.id}-edit`}
-        submitLabel="Speichern"
+        submitLabel={t('common.save')}
         onSubmit={async (data) => {
           show(
             await api<FileDetail>('PUT', `/api/files/${file.id}`, {
@@ -228,28 +230,28 @@ export default function FilePage() {
               },
             }),
           );
-          return 'Gespeichert.';
+          return t('common.saved');
         }}
       >
         <Field
           key={`name-${file.name}`}
-          label="Anzeigename"
+          label={t('file.displayName')}
           name="name"
           defaultValue={file.name}
           maxLength={200}
         />
         <label>
-          Beschreibung
+          {t('file.description')}
           <textarea name="description" rows={3} defaultValue={detail.description} />
         </label>
         <label>
-          Notizen
+          {t('file.notes')}
           <textarea name="notes" rows={3} defaultValue={detail.notes} />
         </label>
         <label>
-          Kategorie
+          {t('file.category')}
           <select name="categoryId" defaultValue={file.categoryId ?? ''}>
-            <option value="">keine</option>
+            <option value="">{t('common.none')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -258,13 +260,13 @@ export default function FilePage() {
           </select>
         </label>
         <Field
-          label="Tags (durch Komma getrennt)"
+          label={t('file.tags')}
           name="tags"
           required={false}
           defaultValue={file.tags.join(', ')}
         />
         <label>
-          Links (je Zeile: Titel | https://…)
+          {t('file.linkLines')}
           <textarea
             name="links"
             rows={3}
@@ -274,54 +276,54 @@ export default function FilePage() {
           />
         </label>
         <fieldset>
-          <legend>Druckeinstellungen</legend>
+          <legend>{t('file.printSettings')}</legend>
           <Field
-            label="Schichthöhe (mm)"
+            label={t('file.layerHeight')}
             name="layerHeightMm"
             inputMode="decimal"
             required={false}
             defaultValue={text(settings.layerHeightMm)}
           />
           <Field
-            label="Infill (%)"
+            label={t('file.infill')}
             name="infillPercent"
             inputMode="numeric"
             required={false}
             defaultValue={text(settings.infillPercent)}
           />
           <label>
-            Stützen
+            {t('file.supports')}
             <select
               name="supports"
               defaultValue={settings.supports === null ? '' : String(settings.supports)}
             >
-              <option value="">unbekannt</option>
-              <option value="true">ja</option>
-              <option value="false">nein</option>
+              <option value="">{t('common.unknown')}</option>
+              <option value="true">{t('common.yes')}</option>
+              <option value="false">{t('common.no')}</option>
             </select>
           </label>
           <Field
-            label="Düse (mm)"
+            label={t('file.nozzle')}
             name="nozzleDiameterMm"
             inputMode="decimal"
             required={false}
             defaultValue={text(settings.nozzleDiameterMm)}
           />
           <Field
-            label="Wandlinien"
+            label={t('file.walls')}
             name="wallLoops"
             inputMode="numeric"
             required={false}
             defaultValue={text(settings.wallLoops)}
           />
           <Field
-            label="Material"
+            label={t('file.material')}
             name="material"
             required={false}
             defaultValue={text(settings.material)}
           />
           <Field
-            label="Drucker"
+            label={t('file.printer')}
             name="printer"
             required={false}
             defaultValue={text(settings.printer)}
@@ -329,25 +331,25 @@ export default function FilePage() {
         </fieldset>
       </Form>
 
-      {!detail.project && <h2>Verschieben oder umbenennen</h2>}
+      {!detail.project && <h2>{t('file.move')}</h2>}
       {!detail.project && (
         <Form
-          submitLabel="Verschieben oder umbenennen"
+          submitLabel={t('file.move')}
           onSubmit={async (data) => {
             show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
-            return 'Gespeichert.';
+            return t('common.saved');
           }}
         >
           <Field
             key={`folder-${folder}`}
-            label="Ordner"
+            label={t('file.folder')}
             name="folder"
             required={false}
             defaultValue={folder}
           />
           <Field
             key={`file-${file.path}`}
-            label="Dateiname"
+            label={t('file.fileName')}
             name="fileName"
             defaultValue={fileName}
           />

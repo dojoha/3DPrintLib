@@ -2,6 +2,8 @@ import { authorized, failure } from '../api';
 import type { LibraryFile } from '../library/types';
 import { describeProblem } from '../preview/problem';
 import { createThumbnail } from '../preview/thumbnails';
+import i18n from '../i18n';
+import { describeReason, type Localized } from '../i18n/problem';
 import type { Entry } from './context';
 
 export type Outcome =
@@ -19,17 +21,20 @@ async function sendToProject(entry: Entry, projectId: string): Promise<Outcome> 
   if (!response.ok) throw await failure(response);
   const { model, warning } = (await response.json()) as {
     model: LibraryFile | null;
-    warning: string | null;
+    warning: Localized | null;
   };
-  if (warning) return { kind: 'saved', message: warning };
+  if (warning) return { kind: 'saved', message: describeReason(warning) };
   if (model && !model.thumbnailVersion) {
     try {
       await createThumbnail(model);
     } catch (error) {
-      return { kind: 'saved', message: `ohne Vorschaubild: ${describeProblem(error)}` };
+      return {
+        kind: 'saved',
+        message: i18n.t('upload.noThumbnail', { reason: describeProblem(error) }),
+      };
     }
   }
-  return { kind: 'saved', message: 'gespeichert' };
+  return { kind: 'saved', message: i18n.t('upload.saved') };
 }
 
 /** Sends one file. Never throws; the outcome says what happened. */
@@ -41,7 +46,7 @@ export async function send(
   try {
     if (entry.projectId) return await sendToProject(entry, entry.projectId);
     if (maximumMegabytes && entry.file.size > maximumMegabytes * 1024 * 1024) {
-      return { kind: 'failed', message: `größer als ${maximumMegabytes} MB` };
+      return { kind: 'failed', message: i18n.t('upload.tooLarge', { max: maximumMegabytes }) };
     }
     const form = new FormData();
     form.set('file', entry.file);
@@ -52,7 +57,7 @@ export async function send(
       const body = (await response.clone().json()) as { duplicates?: { path: string }[] };
       if (body.duplicates) {
         const paths = body.duplicates.map((d) => d.path).join(', ');
-        return { kind: 'duplicate', message: `gleicher Inhalt wie ${paths}` };
+        return { kind: 'duplicate', message: i18n.t('upload.duplicateOf', { paths }) };
       }
     }
     if (!response.ok) throw await failure(response);
@@ -62,10 +67,13 @@ export async function send(
       try {
         await createThumbnail(file);
       } catch (error) {
-        return { kind: 'saved', message: `ohne Vorschaubild: ${describeProblem(error)}` };
+        return {
+          kind: 'saved',
+          message: i18n.t('upload.noThumbnail', { reason: describeProblem(error) }),
+        };
       }
     }
-    return { kind: 'saved', message: 'gespeichert' };
+    return { kind: 'saved', message: i18n.t('upload.saved') };
   } catch (error) {
     return { kind: 'failed', message: (error as Error).message };
   }

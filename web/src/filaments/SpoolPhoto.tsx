@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import i18n from '../i18n';
 import { authorized, failure } from '../api';
 
 const maximumEdge = 1280;
@@ -14,7 +16,7 @@ export async function uploadPhoto(spoolId: string, file: File) {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/jpeg', 0.85),
   );
-  if (!blob) throw new Error('Das Bild konnte nicht verarbeitet werden.');
+  if (!blob) throw new Error(i18n.t('filaments.photoFailed'));
   const response = await authorized(`/api/filaments/spools/${spoolId}/photo`, {
     method: 'PUT',
     headers: { 'Content-Type': 'image/jpeg' },
@@ -57,10 +59,11 @@ export function CardPhoto({ id, version }: { id: string; version: string }) {
 }
 
 export default function SpoolPhoto({ id, version }: { id: string; version: string }) {
+  const { t } = useTranslation();
   const url = usePhoto(id, version);
   return url ? (
     <a href={url} target="_blank" rel="noreferrer">
-      <img className="spool-photo" src={url} alt="Foto der Spule" />
+      <img className="spool-photo" src={url} alt={t('filaments.photoAlt')} />
     </a>
   ) : null;
 }

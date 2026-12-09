@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 
@@ -7,6 +8,7 @@ interface TagUsage {
 }
 
 export default function TagsTab() {
+  const { t } = useTranslation();
   const [tags, setTags] = useState<TagUsage[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
@@ -37,7 +39,7 @@ export default function TagsTab() {
     const exists = tags.some(
       (t) => t.name.toLowerCase() === target.toLowerCase() && t.name !== tag.name,
     );
-    if (exists && !window.confirm(`Den Tag "${target}" gibt es schon. Beide zusammenführen?`)) {
+    if (exists && !window.confirm(t('tags.confirmMerge', { name: target }))) {
       return;
     }
     void change(() => api('PUT', '/api/library/tags', { name: tag.name, newName: target }));
@@ -46,8 +48,8 @@ export default function TagsTab() {
   function remove(tag: TagUsage) {
     const question =
       tag.files > 0
-        ? `Tag "${tag.name}" von ${tag.files} Dateien entfernen und löschen?`
-        : `Tag "${tag.name}" löschen?`;
+        ? t('tags.confirmRemoveUsed', { name: tag.name, count: tag.files })
+        : t('tags.confirmRemove', { name: tag.name });
     if (window.confirm(question)) {
       void change(() => api('DELETE', `/api/library/tags?name=${encodeURIComponent(tag.name)}`));
     }
@@ -55,17 +57,14 @@ export default function TagsTab() {
 
   return (
     <>
-      <h2>Tags</h2>
-      <p>
-        Tags entstehen beim Bearbeiten einer Datei. Hier kannst du sie umbenennen oder löschen.
-        Heißt der neue Name wie ein anderer Tag, werden beide zusammengeführt.
-      </p>
+      <h2>{t('tags.title')}</h2>
+      <p>{t('tags.intro')}</p>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      {tags.length === 0 && <p>Noch keine Tags.</p>}
+      {tags.length === 0 && <p>{t('tags.none')}</p>}
       <ul className="manage">
         {tags.map((tag) => (
           <li key={tag.name}>
@@ -77,7 +76,7 @@ export default function TagsTab() {
                 }}
               >
                 <label>
-                  Neuer Name für {tag.name}
+                  {t('tags.newNameFor', { name: tag.name })}
                   <input
                     value={newName}
                     maxLength={50}
@@ -86,15 +85,15 @@ export default function TagsTab() {
                     onChange={(e) => setNewName(e.target.value)}
                   />
                 </label>
-                <button type="submit">Speichern</button>
+                <button type="submit">{t('common.save')}</button>
                 <button type="button" onClick={() => setEditing(null)}>
-                  Abbrechen
+                  {t('common.cancel')}
                 </button>
               </form>
             ) : (
               <>
                 <span>
-                  {tag.name} <small>({tag.files} Dateien)</small>
+                  {tag.name} <small>{t('tags.files', { count: tag.files })}</small>
                 </span>
                 <button
                   type="button"
@@ -103,10 +102,10 @@ export default function TagsTab() {
                     setNewName(tag.name);
                   }}
                 >
-                  Umbenennen
+                  {t('tags.rename')}
                 </button>
                 <button type="button" onClick={() => remove(tag)}>
-                  Löschen
+                  {t('common.delete')}
                 </button>
               </>
             )}

@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { formatNumber } from '../i18n/format';
 import { Field } from '../components/Form';
 import { type Filament, priceUnits, type Spool } from './types';
 
@@ -40,12 +42,13 @@ export function spoolCount(data: Record<string, string>) {
 }
 
 export function FilamentFields({ filament }: { filament?: Filament }) {
+  const { t } = useTranslation();
   const [color, setColor] = useState(filament?.colorHex ?? '#1e88e5');
   return (
     <fieldset>
-      <legend>Sorte</legend>
+      <legend>{t('fields.filament')}</legend>
       <Field
-        label="Material"
+        label={t('fields.material')}
         name="material"
         maxLength={50}
         defaultValue={filament?.material}
@@ -56,16 +59,21 @@ export function FilamentFields({ filament }: { filament?: Filament }) {
           <option key={m} value={m} />
         ))}
       </datalist>
-      <Field label="Farbname" name="colorName" maxLength={50} defaultValue={filament?.colorName} />
       <Field
-        label="Farbe"
+        label={t('fields.colorName')}
+        name="colorName"
+        maxLength={50}
+        defaultValue={filament?.colorName}
+      />
+      <Field
+        label={t('fields.color')}
         name="colorHex"
         type="color"
         value={color}
         onChange={(e) => setColor(e.target.value)}
       />
       <Field
-        label="Warnschwelle in g (leer = deine Vorgabe)"
+        label={t('fields.threshold')}
         name="lowStockGrams"
         type="number"
         min={0}
@@ -73,7 +81,7 @@ export function FilamentFields({ filament }: { filament?: Filament }) {
         defaultValue={filament?.lowStockGrams ?? ''}
       />
       <label>
-        Notizen
+        {t('fields.notes')}
         <textarea name="notes" rows={2} defaultValue={filament?.notes} />
       </label>
     </fieldset>
@@ -81,6 +89,7 @@ export function FilamentFields({ filament }: { filament?: Filament }) {
 }
 
 export function SpoolFields({ spool, withCount }: { spool?: Spool; withCount?: boolean }) {
+  const { t } = useTranslation();
   const optional = (
     label: string,
     name: string,
@@ -99,45 +108,52 @@ export function SpoolFields({ spool, withCount }: { spool?: Spool; withCount?: b
   );
   return (
     <fieldset>
-      <legend>Spule</legend>
+      <legend>{t('fields.spool')}</legend>
       {withCount && (
-        <Field label="Anzahl Spulen" name="count" type="number" min={1} max={50} defaultValue={1} />
+        <Field
+          label={t('fields.count')}
+          name="count"
+          type="number"
+          min={1}
+          max={50}
+          defaultValue={1}
+        />
       )}
-      {optional('Hersteller', 'manufacturer', spool?.manufacturer)}
-      {optional('Typ (z. B. Matt, Silk, PLA+)', 'productType', spool?.productType)}
+      {optional(t('fields.manufacturer'), 'manufacturer', spool?.manufacturer)}
+      {optional(t('fields.productType'), 'productType', spool?.productType)}
       <label>
-        Durchmesser
+        {t('fields.diameter')}
         <select name="diameterMm" defaultValue={String(spool?.diameterMm ?? 1.75)}>
-          <option value="1.75">1,75 mm</option>
-          <option value="2.85">2,85 mm</option>
+          <option value="1.75">{formatNumber(1.75)} mm</option>
+          <option value="2.85">{formatNumber(2.85)} mm</option>
         </select>
       </label>
       <Field
-        label="Spulengewicht in g (nur Filament)"
+        label={t('fields.weight')}
         name="weightGrams"
         type="number"
         step="any"
         min={1}
         defaultValue={spool?.weightGrams ?? 1000}
       />
-      {withCount && optional('Restgewicht in g (leer = volle Spule)', 'remaining', null, 'number')}
-      {optional('Drucktemperatur in °C', 'nozzleTemperature', spool?.nozzleTemperature, 'number')}
-      {optional('Betttemperatur in °C', 'bedTemperature', spool?.bedTemperature, 'number')}
-      {optional('Preis in Euro', 'priceAmount', spool?.priceAmount, 'number')}
+      {withCount && optional(t('fields.remaining'), 'remaining', null, 'number')}
+      {optional(t('fields.nozzleTemp'), 'nozzleTemperature', spool?.nozzleTemperature, 'number')}
+      {optional(t('fields.bedTemp'), 'bedTemperature', spool?.bedTemperature, 'number')}
+      {optional(t('fields.price'), 'priceAmount', spool?.priceAmount, 'number')}
       <label>
-        Preis gilt
+        {t('fields.priceUnit')}
         <select name="priceUnit" defaultValue={spool?.priceUnit ?? 'Spool'}>
-          {Object.entries(priceUnits).map(([value, text]) => (
+          {priceUnits.map((value) => (
             <option key={value} value={value}>
-              {text}
+              {t(`filaments.priceUnit.${value}`)}
             </option>
           ))}
         </select>
       </label>
-      {optional('Kaufdatum', 'purchasedOn', spool?.purchasedOn, 'date')}
-      {optional('Lagerort', 'location', spool?.location)}
+      {optional(t('fields.purchasedOn'), 'purchasedOn', spool?.purchasedOn, 'date')}
+      {optional(t('fields.location'), 'location', spool?.location)}
       <label>
-        Kommentar
+        {t('fields.comment')}
         <textarea name="comment" rows={2} defaultValue={spool?.comment} />
       </label>
     </fieldset>

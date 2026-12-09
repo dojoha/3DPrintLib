@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
@@ -129,7 +130,7 @@ export async function renderThumbnail(data: ArrayBuffer, format: ModelFormat): P
     renderer.render(scene, camera);
     return await new Promise<Blob>((resolve, reject) =>
       renderer.domElement.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Kein Bild erzeugt.'))),
+        (blob) => (blob ? resolve(blob) : reject(new Error(i18n.t('viewer.noImage')))),
         'image/png',
       ),
     );

@@ -1,3 +1,5 @@
+import { describeReason, type Localized } from '../i18n/problem';
+
 export type JobStatus =
   'Opened' | 'Sliced' | 'Printing' | 'Printed' | 'Aborted' | 'NeedsReview' | 'Reverted';
 
@@ -27,15 +29,16 @@ export interface JobList {
   jobs: Job[];
 }
 
-export const statusNames: Record<JobStatus, string> = {
-  Opened: 'Geöffnet',
-  Sliced: 'Geslict',
-  Printing: 'Druckt',
-  Printed: 'Gedruckt',
-  Aborted: 'Abgebrochen',
-  NeedsReview: 'Bitte prüfen',
-  Reverted: 'Zurückgenommen',
-};
+/** The warnings of a job are a JSON list of reasons; older rows hold plain text. */
+export function describeWarning(raw: string): string {
+  try {
+    const list: unknown = JSON.parse(raw);
+    if (Array.isArray(list)) return (list as Localized[]).map(describeReason).join(' ');
+  } catch {
+    // plain text of an older job
+  }
+  return raw;
+}
 
 /** The addresses that start the slicer on this computer. */
 export function openLinks(downloadPath: string) {

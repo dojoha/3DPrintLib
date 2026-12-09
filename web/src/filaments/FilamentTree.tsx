@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import Tree, { type TreeNode } from '../components/Tree';
 import { type Filament, materialKey } from './types';
 
@@ -36,11 +37,12 @@ function buildTree(filaments: Filament[]): Node {
       children: [],
     });
   }
-  const sorted = (nodes: Node[]) => nodes.sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  const sorted = (nodes: Node[]) =>
+    nodes.sort((a, b) => a.label.localeCompare(b.label, i18n.language));
   for (const group of materials.values()) sorted(group.children);
   return {
     id: '',
-    label: 'Alle Filamente',
+    label: i18n.t('filaments.all'),
     material: '',
     sorte: '',
     children: sorted([...materials.values()]),
@@ -63,7 +65,7 @@ export default function FilamentTree({
 }) {
   return (
     <Tree
-      label="Filamente nach Material"
+      label={i18n.t('filaments.treeAria')}
       top={buildTree(filaments)}
       selectedId={id ? `f:${id}` : material ? `m:${material}` : ''}
       openByDefault={() => true}

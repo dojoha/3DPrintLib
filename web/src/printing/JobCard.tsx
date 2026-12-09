@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { api } from '../api';
 import { type Filament, grams } from '../filaments/types';
-import { type Job, openLinks, statusNames } from './types';
+import { formatDateTime } from '../i18n/format';
+import { describeWarning, type Job, openLinks } from './types';
 
 /** One print job: how to open it, where the filament comes from and what was booked. */
 export default function JobCard({
@@ -14,6 +16,7 @@ export default function JobCard({
   onChanged: () => void;
 }) {
   const [percent, setPercent] = useState(String(job.progressPercent || 100));
+  const { t } = useTranslation();
   const [error, setError] = useState('');
   const booked = job.status === 'Printed' || job.status === 'Aborted';
   const planned = job.slots.some((s) => (s.plannedGrams ?? 0) > 0);
@@ -31,22 +34,27 @@ export default function JobCard({
   const spools = stock.flatMap((f) =>
     f.spools.map((s, i) => ({
       id: s.id,
-      label: `${f.material} ${f.colorName}, Spule ${i + 1} (${grams(s.remainingGrams)})`,
+      label: t('printing.spoolLabel', {
+        material: f.material,
+        color: f.colorName,
+        number: i + 1,
+        grams: grams(s.remainingGrams),
+      }),
     })),
   );
   const links = job.downloadPath ? openLinks(job.downloadPath) : null;
 
   return (
-    <section className="job" aria-label={`Druckjob ${job.projectName}`}>
+    <section className="job" aria-label={t('printing.job', { name: job.projectName })}>
       <h3>{job.projectName}</h3>
       <p>
-        <strong>{statusNames[job.status]}</strong>
+        <strong>{t(`printing.status.${job.status}`)}</strong>
         {job.status === 'Printing' && ` ${job.progressPercent} %`} ·{' '}
-        {new Date(`${job.createdAtUtc.replace(/Z$/, '')}Z`).toLocaleString('de-DE')}
+        {formatDateTime(job.createdAtUtc)}
         {job.printTimeSeconds !== null &&
-          ` · Druckzeit ${Math.floor(job.printTimeSeconds / 3600)} h ${Math.round((job.printTimeSeconds % 3600) / 60)} min`}
+          ` · ${t('printing.printTime', { hours: Math.floor(job.printTimeSeconds / 3600), minutes: Math.round((job.printTimeSeconds % 3600) / 60) })}`}
       </p>
-      {job.warning && <p className="warning">{job.warning}</p>}
+      {job.warning && <p className="warning">{describeWarning(job.warning)}</p>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -54,9 +62,9 @@ export default function JobCard({
       )}
       {links && !booked && (
         <p className="toolbar">
-          <a href={links.orca}>In OrcaSlicer öffnen</a>
-          <a href={links.helper}>über den PrintLib-Helfer öffnen</a>
-          <a href={job.downloadPath!}>herunterladen</a>
+          <a href={links.orca}>{t('printing.openInOrca')}</a>
+          <a href={links.helper}>{t('printing.openHelper')}</a>
+          <a href={job.downloadPath!}>{t('printing.download')}</a>
         </p>
       )}
       {job.slots.length > 0 && (
@@ -64,10 +72,10 @@ export default function JobCard({
           <table>
             <thead>
               <tr>
-                <th scope="col">Filament im Projekt</th>
-                <th scope="col">Spule aus dem Bestand</th>
-                <th scope="col">Geplant</th>
-                <th scope="col">Gebucht</th>
+                <th scope="col">{t('printing.slotFilament')}</th>
+                <th scope="col">{t('printing.slotSpool')}</th>
+                <th scope="col">{t('printing.planned')}</th>
+                <th scope="col">{t('printing.booked')}</th>
               </tr>
             </thead>
             <tbody>
@@ -79,11 +87,11 @@ export default function JobCard({
                       style={{ background: slot.colorHex }}
                       aria-hidden="true"
                     />{' '}
-                    {slot.slot}: {slot.material || 'unbekannt'}
+                    {slot.slot}: {slot.material || t('printing.unknown')}
                   </td>
                   <td>
                     <select
-                      aria-label={`Spule für Filament ${slot.slot}`}
+                      aria-label={t('printing.spoolFor', { slot: slot.slot })}
                       value={slot.spoolId ?? ''}
                       disabled={booked}
                       onChange={(e) =>
@@ -94,7 +102,7 @@ export default function JobCard({
                         )
                       }
                     >
-                      <option value="">keine</option>
+                      <option value="">{t('printing.noSpool')}</option>
                       {spools.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.label}
@@ -114,7 +122,7 @@ export default function JobCard({
         {!booked && planned && (
           <>
             <label>
-              Verbrauchter Anteil in %{' '}
+              {t('printing.share')}{' '}
               <input
                 type="number"
                 min={0}
@@ -132,7 +140,7 @@ export default function JobCard({
                 )
               }
             >
-              Jetzt abbuchen
+              {t('printing.bookNow')}
             </button>
           </>
         )}
@@ -141,18 +149,18 @@ export default function JobCard({
             type="button"
             onClick={() => void change(() => api('POST', `/api/print-jobs/${job.id}/revert`))}
           >
-            Buchung zurücknehmen
+            {t('printing.revert')}
           </button>
         )}
         <button
           type="button"
           onClick={() => {
-            if (window.confirm('Den Druckjob löschen? Der Bestand bleibt, wie er ist.')) {
+            if (window.confirm(t('printing.confirmDelete'))) {
               void change(() => api('DELETE', `/api/print-jobs/${job.id}`));
             }
           }}
         >
-          Job löschen
+          {t('printing.delete')}
         </button>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { type InputHTMLAttributes, type ReactNode, type SubmitEvent, useId, useState } from 'react';
 
 export function Field({
@@ -26,6 +27,7 @@ export function Form({
   children: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
+  const { t } = useTranslation();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -39,7 +41,7 @@ export function Form({
     try {
       setMessage((await onSubmit(data, form)) ?? '');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Unbekannter Fehler.');
+      setError(failure instanceof Error ? failure.message : t('common.unknownError'));
     } finally {
       setBusy(false);
     }

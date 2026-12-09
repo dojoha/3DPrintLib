@@ -1,37 +1,39 @@
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { api } from '../api';
 import { Field, Form } from '../components/Form';
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation();
   const params = new URLSearchParams(useLocation().hash.slice(1));
   const email = params.get('email');
   const token = params.get('token');
 
   return (
     <>
-      <h1>Neues Passwort</h1>
+      <h1>{t('auth.resetTitle')}</h1>
       {email && token ? (
         <Form
-          submitLabel="Passwort speichern"
+          submitLabel={t('auth.savePassword')}
           onSubmit={async ({ password }) => {
             await api('POST', '/api/auth/reset-password', { email, token, password });
-            return 'Gespeichert. Du kannst dich jetzt anmelden.';
+            return t('auth.resetDone');
           }}
         >
           <Field
-            label="Neues Passwort"
+            label={t('auth.newPassword')}
             name="password"
             type="password"
             autoComplete="new-password"
             minLength={10}
-            hint="Mindestens 10 Zeichen."
+            hint={t('common.passwordHint', { count: 10 })}
           />
         </Form>
       ) : (
-        <p role="alert">Der Link ist unvollständig.</p>
+        <p role="alert">{t('auth.linkIncomplete')}</p>
       )}
       <p>
-        <Link to="/">Zur Anmeldung</Link>
+        <Link to="/">{t('auth.toSignIn')}</Link>
       </p>
     </>
   );

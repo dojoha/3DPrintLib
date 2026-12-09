@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { authorized } from '../api';
+import i18n from '../i18n';
 
 const imagePattern = /\.(png|jpe?g|gif|webp)$/i;
 const pdfPattern = /\.pdf$/i;
@@ -10,7 +11,9 @@ export const hasPreview = (name: string, sizeBytes: number) =>
   sizeBytes <= maximumBytes && (imagePattern.test(name) || pdfPattern.test(name));
 
 const extensionOf = (name: string) =>
-  name.includes('.') ? name.split('.').at(-1)!.slice(0, 4).toUpperCase() : 'DATEI';
+  name.includes('.')
+    ? name.split('.').at(-1)!.slice(0, 4).toUpperCase()
+    : i18n.t('projects.noExtension');
 
 function toBlob(canvas: HTMLCanvasElement) {
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));

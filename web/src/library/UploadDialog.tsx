@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { type Entry, useUpload } from '../upload/context';
 import type { LibraryConfig } from './types';
@@ -17,6 +18,7 @@ export default function UploadDialog({
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { t } = useTranslation();
   const { start } = useUpload();
   const [folder, setFolder] = useState(initialFolder);
   const [files, setFiles] = useState<File[]>([]);
@@ -49,17 +51,17 @@ export default function UploadDialog({
 
   return (
     <dialog ref={dialog} aria-labelledby="upload-title" onClose={onClose}>
-      <h2 id="upload-title">Hochladen</h2>
+      <h2 id="upload-title">{t('uploadDialog.title')}</h2>
       <div className="field">
-        <label htmlFor="upload-folder">Zielordner (leer = oberste Ebene)</label>
+        <label htmlFor="upload-folder">{t('uploadDialog.target')}</label>
         <input id="upload-folder" value={folder} onChange={(e) => setFolder(e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="upload-files">Dateien (STL, 3MF)</label>
+        <label htmlFor="upload-files">{t('uploadDialog.files')}</label>
         <input id="upload-files" type="file" multiple accept=".stl,.3mf" onChange={choose} />
       </div>
       <div className="field">
-        <label htmlFor="upload-directory">oder ein ganzer Ordner</label>
+        <label htmlFor="upload-directory">{t('uploadDialog.orFolder')}</label>
         <input
           id="upload-directory"
           type="file"
@@ -68,10 +70,10 @@ export default function UploadDialog({
           onChange={choose}
         />
       </div>
-      {ignored > 0 && <p>{ignored} Dateien mit anderem Format werden ausgelassen.</p>}
+      {ignored > 0 && <p>{t('uploadDialog.ignored', { count: ignored })}</p>}
       {files.length > 0 && (
         <>
-          <p>{files.length.toLocaleString('de-DE')} Dateien ausgewählt:</p>
+          <p>{t('uploadDialog.chosen', { count: files.length })}</p>
           <div className="file-frame">
             <ul>
               {files.map((file, index) => (
@@ -83,10 +85,10 @@ export default function UploadDialog({
       )}
       <div className="toolbar">
         <button type="button" disabled={files.length === 0} onClick={begin}>
-          Hochladen starten
+          {t('uploadDialog.start')}
         </button>
         <button type="button" onClick={onClose}>
-          Abbrechen
+          {t('common.cancel')}
         </button>
       </div>
     </dialog>

@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../api';
+import { formatNumber as number } from '../i18n/format';
 import { type Activity, ActivityContext, type ActivityState } from './context';
 
 const interval = 4000;
@@ -47,10 +49,9 @@ export default function ActivityProvider({ children }: { children: ReactNode }) 
   return <ActivityContext.Provider value={state}>{children}</ActivityContext.Provider>;
 }
 
-const number = (value: number) => value.toLocaleString('de-DE');
-
 /** The progress below the navigation; nothing while there is no work. */
 export function ActivityBar({ activity }: { activity: Activity | null }) {
+  const { t } = useTranslation();
   const job = activity?.import;
   const pending = activity?.pendingThumbnails ?? 0;
   if (!job && pending === 0) return null;
@@ -59,22 +60,29 @@ export function ActivityBar({ activity }: { activity: Activity | null }) {
     <div className="activity" role="status">
       {job && (
         <span>
-          {job.dryRun ? 'Vorschau' : 'Import'}:{' '}
+          {job.dryRun ? t('activity.preview') : t('activity.import')}:{' '}
           {job.state === 'Queued' ? (
-            'wartet'
+            t('activity.waiting')
           ) : job.found === 0 ? (
-            'durchsucht das Verzeichnis'
+            t('activity.scanning')
           ) : (
             <>
-              {number(done(job))} von {number(job.found)} (
-              {Math.floor((done(job) / job.found) * 100)} %)
-              <progress aria-label="Fortschritt des Imports" max={job.found} value={done(job)} />
-              {job.failed > 0 && ` ${number(job.failed)} Fehler`}
+              {t('activity.progress', {
+                done: number(done(job)),
+                total: number(job.found),
+                percent: Math.floor((done(job) / job.found) * 100),
+              })}
+              <progress
+                aria-label={t('activity.importProgress')}
+                max={job.found}
+                value={done(job)}
+              />
+              {job.failed > 0 && t('activity.failures', { count: job.failed })}
             </>
           )}
         </span>
       )}
-      {pending > 0 && <span>Vorschaubilder: noch {number(pending)}</span>}
+      {pending > 0 && <span>{t('activity.thumbnails', { count: pending })}</span>}
     </div>
   );
 }

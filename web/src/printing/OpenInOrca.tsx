@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
@@ -7,6 +8,7 @@ import { type Job, type JobList, openLinks } from './types';
 
 /** Creates the print job, starts the slicer and shows the assignment of the spools. */
 export default function OpenInOrca({ fileId }: { fileId: string }) {
+  const { t } = useTranslation();
   const [job, setJob] = useState<Job | null>(null);
   const [stock, setStock] = useState<Stock | null>(null);
   const [error, setError] = useState('');
@@ -36,9 +38,9 @@ export default function OpenInOrca({ fileId }: { fileId: string }) {
     <>
       <div className="toolbar">
         <button type="button" onClick={() => void open()}>
-          In OrcaSlicer öffnen
+          {t('printing.openInOrca')}
         </button>
-        <Link to="/drucke">Alle Drucke</Link>
+        <Link to="/drucke">{t('printing.allPrints')}</Link>
       </div>
       {error && (
         <p role="alert" className="error">

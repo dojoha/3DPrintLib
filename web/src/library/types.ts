@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 export type ModelFormat = 'Stl' | 'ThreeMf';
 export type FileStatus = 'Available' | 'Missing' | 'Changed';
 
@@ -57,15 +58,11 @@ export interface LibraryConfig {
 }
 
 export const formatNames: Record<ModelFormat, string> = { Stl: 'STL', ThreeMf: '3MF' };
-export const statusNames: Record<FileStatus, string> = {
-  Available: 'Verfügbar',
-  Missing: 'Nicht gefunden',
-  Changed: 'Geändert',
-};
+export const fileStatuses: FileStatus[] = ['Available', 'Missing', 'Changed'];
 
 export function formatSize(bytes: number) {
   const format = (value: number, unit: string) =>
-    `${value.toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${unit}`;
+    `${value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} ${unit}`;
   if (bytes < 1024) return format(bytes, 'B');
   if (bytes < 1024 * 1024) return format(bytes / 1024, 'KB');
   return format(bytes / 1024 / 1024, 'MB');

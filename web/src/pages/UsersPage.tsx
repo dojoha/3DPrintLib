@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from '../api';
 import { useAuth } from '../auth/context';
@@ -5,6 +6,7 @@ import { Field, Form } from '../components/Form';
 import UserRoots from './UserRoots';
 
 export default function UsersPage() {
+  const { t } = useTranslation();
   const { user: me } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState('');
@@ -35,19 +37,19 @@ export default function UsersPage() {
     change(() => api('PUT', `/api/users/${user.id}`, { ...user, ...values }));
 
   function setPassword(user: User) {
-    const password = window.prompt(`Neues Passwort für ${user.email} (mindestens 10 Zeichen)`);
+    const password = window.prompt(t('users.promptPassword', { email: user.email }));
     if (password) void change(() => api('PUT', `/api/users/${user.id}/password`, { password }));
   }
 
   function remove(user: User) {
-    if (window.confirm(`${user.email} endgültig löschen?`)) {
+    if (window.confirm(t('users.confirmDelete', { email: user.email }))) {
       void change(() => api('DELETE', `/api/users/${user.id}`));
     }
   }
 
   return (
     <>
-      <h1>Benutzerverwaltung</h1>
+      <h1>{t('users.title')}</h1>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -57,11 +59,11 @@ export default function UsersPage() {
         <table>
           <thead>
             <tr>
-              <th scope="col">E-Mail</th>
-              <th scope="col">Admin</th>
-              <th scope="col">Gesperrt</th>
-              <th scope="col">Import-Wurzeln</th>
-              <th scope="col">Aktionen</th>
+              <th scope="col">{t('common.email')}</th>
+              <th scope="col">{t('users.admin')}</th>
+              <th scope="col">{t('users.blocked')}</th>
+              <th scope="col">{t('users.roots')}</th>
+              <th scope="col">{t('common.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -71,7 +73,7 @@ export default function UsersPage() {
                 <td>
                   <input
                     type="checkbox"
-                    aria-label={`${user.email} ist Admin`}
+                    aria-label={t('users.isAdmin', { email: user.email })}
                     checked={user.isAdmin}
                     disabled={user.id === me?.id}
                     onChange={(e) => void update(user, { isAdmin: e.target.checked })}
@@ -80,7 +82,7 @@ export default function UsersPage() {
                 <td>
                   <input
                     type="checkbox"
-                    aria-label={`${user.email} ist gesperrt`}
+                    aria-label={t('users.isBlocked', { email: user.email })}
                     checked={user.isDisabled}
                     disabled={user.id === me?.id}
                     onChange={(e) => void update(user, { isDisabled: e.target.checked })}
@@ -93,10 +95,10 @@ export default function UsersPage() {
                   {user.id !== me?.id && (
                     <>
                       <button type="button" onClick={() => setPassword(user)}>
-                        Passwort setzen
+                        {t('users.setPassword')}
                       </button>{' '}
                       <button type="button" onClick={() => remove(user)}>
-                        Löschen
+                        {t('common.delete')}
                       </button>
                     </>
                   )}
@@ -106,24 +108,24 @@ export default function UsersPage() {
           </tbody>
         </table>
       </div>
-      <h2>Benutzer anlegen</h2>
+      <h2>{t('users.create')}</h2>
       <Form
-        submitLabel="Anlegen"
+        submitLabel={t('users.createButton')}
         onSubmit={async ({ email, password }, form) => {
           await api('POST', '/api/users', { email, password, isAdmin: false });
           form.reset();
           await load();
-          return `${email} wurde angelegt.`;
+          return t('users.created', { email });
         }}
       >
-        <Field label="E-Mail" name="email" type="email" autoComplete="off" />
+        <Field label={t('common.email')} name="email" type="email" autoComplete="off" />
         <Field
-          label="Startpasswort"
+          label={t('users.startPassword')}
           name="password"
           type="password"
           autoComplete="new-password"
           minLength={10}
-          hint="Mindestens 10 Zeichen."
+          hint={t('common.passwordHint', { count: 10 })}
         />
       </Form>
     </>

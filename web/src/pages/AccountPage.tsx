@@ -1,36 +1,38 @@
+import { useTranslation } from 'react-i18next';
 import { api, type Session } from '../api';
 import { useAuth } from '../auth/context';
 import { Field, Form } from '../components/Form';
 
 export default function AccountPage() {
+  const { t } = useTranslation();
   const { user, signIn } = useAuth();
 
   return (
     <>
-      <h2>Benutzerkonto</h2>
-      <p>Angemeldet als {user?.email}</p>
-      <h3>Passwort ändern</h3>
+      <h2>{t('account.title')}</h2>
+      <p>{t('account.signedInAs', { email: user?.email })}</p>
+      <h3>{t('account.changePassword')}</h3>
       <Form
-        submitLabel="Passwort ändern"
+        submitLabel={t('account.changePassword')}
         onSubmit={async (data, form) => {
           signIn(await api<Session>('POST', '/api/auth/change-password', data));
           form.reset();
-          return 'Passwort geändert. Andere Sitzungen wurden beendet.';
+          return t('account.changed');
         }}
       >
         <Field
-          label="Aktuelles Passwort"
+          label={t('account.currentPassword')}
           name="currentPassword"
           type="password"
           autoComplete="current-password"
         />
         <Field
-          label="Neues Passwort"
+          label={t('auth.newPassword')}
           name="newPassword"
           type="password"
           autoComplete="new-password"
           minLength={10}
-          hint="Mindestens 10 Zeichen."
+          hint={t('common.passwordHint', { count: 10 })}
         />
       </Form>
     </>

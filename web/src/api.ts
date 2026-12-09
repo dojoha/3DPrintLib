@@ -1,3 +1,6 @@
+import i18n from './i18n';
+import { translateCode } from './i18n/problem';
+
 export interface User {
   id: string;
   email: string;
@@ -37,6 +40,7 @@ function send(method: string, path: string, body?: unknown) {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  headers['Accept-Language'] = i18n.language;
   return fetch(path, {
     method,
     headers,
@@ -79,6 +83,7 @@ export async function api<T = void>(method: string, path: string, body?: unknown
 export async function authorized(path: string, init: RequestInit = {}): Promise<Response> {
   const run = () => {
     const headers = new Headers(init.headers);
+    headers.set('Accept-Language', i18n.language);
     if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
     return fetch(path, { ...init, headers });
   };
@@ -94,10 +99,16 @@ export async function authorized(path: string, init: RequestInit = {}): Promise<
 }
 
 export async function failure(response: Response): Promise<ApiError> {
-  const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
+  const problem = (await response.json().catch(() => null)) as {
+    detail?: string;
+    code?: string;
+    args?: Record<string, unknown>;
+  } | null;
+  // The server names the reason; its German text is only the fallback for codes this client does not know.
+  const known = problem?.code ? translateCode(problem.code, problem.args) : null;
   const fallback =
     response.status === 429
-      ? 'Zu viele Versuche. Bitte warte eine Minute.'
-      : `Die Anfrage ist fehlgeschlagen (${response.status}).`;
-  return new ApiError(response.status, problem?.detail ?? fallback);
+      ? i18n.t('errors.tooManyRequests')
+      : i18n.t('errors.requestFailed', { status: response.status });
+  return new ApiError(response.status, known ?? problem?.detail ?? fallback);
 }

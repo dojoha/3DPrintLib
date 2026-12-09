@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api, authorized, failure } from '../api';
+import i18n from '../i18n';
 import CardMenu from '../components/CardMenu';
 import SplitPane from '../components/SplitPane';
 import Tree, { type TreeNode } from '../components/Tree';
@@ -26,7 +28,7 @@ const last = (path: string) => path.split('/').at(-1) ?? path;
 function folderNodes(project: ProjectTreeEntry): Node[] {
   const roots: Node[] = [];
   const byPath = new Map<string, Node>();
-  for (const path of [...project.folders].sort((a, b) => a.localeCompare(b, 'de'))) {
+  for (const path of [...project.folders].sort((a, b) => a.localeCompare(b, i18n.language))) {
     const node: Node = {
       id: `f:${project.id}:${path}`,
       label: last(path),
@@ -43,6 +45,7 @@ function folderNodes(project: ProjectTreeEntry): Node[] {
 }
 
 export default function ProjectsPage() {
+  const { t } = useTranslation();
   const [tree, setTree] = useState<ProjectTreeEntry[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -128,7 +131,7 @@ export default function ProjectsPage() {
   const top: Node = useMemo(
     () => ({
       id: rootId,
-      label: 'Projekte',
+      label: i18n.t('projects.title'),
       children: tree.map((p) => ({
         id: `p:${p.id}`,
         label: p.name,
@@ -141,7 +144,7 @@ export default function ProjectsPage() {
             ? [
                 {
                   id: `t:${p.id}`,
-                  label: `Papierkorb (${p.trashed})`,
+                  label: i18n.t('projects.trashNode', { count: p.trashed }),
                   icon: <span aria-hidden="true">🗑 </span>,
                   project: p.id,
                   trash: true,
@@ -170,7 +173,7 @@ export default function ProjectsPage() {
   const inside = (name: string) => [folder, name].filter(Boolean).join('/');
 
   function createProject() {
-    const name = window.prompt('Name des Projekts');
+    const name = window.prompt(t('projects.promptName'));
     if (!name?.trim()) return;
     void run(async () => {
       const created = await api<Project>('POST', '/api/projects', { name: name.trim() });
@@ -186,7 +189,7 @@ export default function ProjectsPage() {
   }
 
   function createFolder() {
-    const name = window.prompt('Name des neuen Ordners');
+    const name = window.prompt(t('projects.promptFolder'));
     if (!name?.trim() || !project) return;
     void run(() =>
       api('POST', `/api/projects/${project.id}/folders`, { path: inside(name.trim()) }),
@@ -225,7 +228,7 @@ export default function ProjectsPage() {
   }
 
   function renameFile(file: ProjectFile) {
-    const name = window.prompt('Neuer Name (die Endung bleibt)', file.name);
+    const name = window.prompt(t('projects.promptRename'), file.name);
     if (name?.trim())
       void run(() =>
         api('PUT', `/api/projects/${project!.id}/files/${file.id}`, { name: name.trim() }),
@@ -233,7 +236,7 @@ export default function ProjectsPage() {
   }
 
   function moveFile(file: ProjectFile) {
-    const target = window.prompt('Zielordner (leer = oberste Ebene)', file.folder);
+    const target = window.prompt(t('projects.promptMove'), file.folder);
     if (target !== null)
       void run(() =>
         api('PUT', `/api/projects/${project!.id}/files/${file.id}`, { folder: target.trim() }),
@@ -241,7 +244,7 @@ export default function ProjectsPage() {
   }
 
   function renameFolder(path: string) {
-    const target = window.prompt('Neuer Pfad des Ordners', path);
+    const target = window.prompt(t('projects.promptFolderPath'), path);
     if (target?.trim() && target !== path)
       void run(async () => {
         await api('PUT', `/api/projects/${project!.id}/folders`, { path, newPath: target.trim() });
@@ -250,7 +253,7 @@ export default function ProjectsPage() {
   }
 
   function removeFolder(path: string) {
-    if (!window.confirm(`Ordner „${path}“ samt Inhalt in den Papierkorb legen?`)) return;
+    if (!window.confirm(t('projects.confirmDeleteFolder', { path }))) return;
     void run(() =>
       api('DELETE', `/api/projects/${project!.id}/folders?path=${encodeURIComponent(path)}`),
     );
@@ -264,7 +267,7 @@ export default function ProjectsPage() {
           tags: project!.tags,
           coverFileId: file.id,
         }),
-      'Titelbild gesetzt.',
+      t('projects.coverSet'),
     );
   }
 
@@ -278,7 +281,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="explorer">
-      <h1>Projekte</h1>
+      <h1>{t('projects.title')}</h1>
       <SplitPane
         storageKey="projectTreeWidth"
         initial={25}
@@ -286,11 +289,11 @@ export default function ProjectsPage() {
           <>
             <div className="toolbar">
               <button type="button" onClick={createProject}>
-                Neues Projekt
+                {t('projects.newProject')}
               </button>
             </div>
             <Tree
-              label="Projekte"
+              label={t('projects.title')}
               top={top}
               selectedId={selected?.id ?? rootId}
               openByDefault={(node) =>
@@ -314,11 +317,7 @@ export default function ProjectsPage() {
 
         {!project && (
           <>
-            <p>
-              {projects.length === 0
-                ? 'Noch keine Projekte. Lege eines an, um mehrere Dateien zu einem Modell zu sammeln.'
-                : 'Wähle links ein Projekt.'}
-            </p>
+            <p>{projects.length === 0 ? t('projects.empty') : t('projects.choose')}</p>
             {projects.length > 0 && (
               <ul>
                 {projects.map((p) => (
@@ -338,7 +337,7 @@ export default function ProjectsPage() {
                     >
                       {p.name}
                     </button>{' '}
-                    ({p.files} Dateien)
+                    ({t('library.files', { count: p.files })})
                   </li>
                 ))}
               </ul>
@@ -348,30 +347,30 @@ export default function ProjectsPage() {
 
         {project && selected?.trash && (
           <>
-            <h2>Papierkorb: {project.name}</h2>
+            <h2>{t('projects.trashTitle', { name: project.name })}</h2>
             <div className="toolbar">
               <button
                 type="button"
                 disabled={trash.length === 0}
                 onClick={() => {
-                  if (window.confirm('Papierkorb endgültig leeren?'))
+                  if (window.confirm(t('projects.confirmEmptyTrash')))
                     void run(
                       () => api('DELETE', `/api/projects/${project.id}/trash`),
-                      'Papierkorb geleert.',
+                      t('projects.trashEmptied'),
                     );
                 }}
               >
-                Papierkorb leeren
+                {t('projects.emptyTrash')}
               </button>
             </div>
             <div className="file-frame">
               <table>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Ordner</th>
-                    <th>Größe</th>
-                    <th>Aktionen</th>
+                    <th>{t('projects.nameCol')}</th>
+                    <th>{t('projects.folderCol')}</th>
+                    <th>{t('projects.sizeCol')}</th>
+                    <th>{t('common.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -389,7 +388,7 @@ export default function ProjectsPage() {
                             )
                           }
                         >
-                          Wiederherstellen
+                          {t('projects.restore')}
                         </button>{' '}
                         <button
                           type="button"
@@ -399,7 +398,7 @@ export default function ProjectsPage() {
                             )
                           }
                         >
-                          Endgültig löschen
+                          {t('projects.purge')}
                         </button>
                       </td>
                     </tr>
@@ -424,15 +423,15 @@ export default function ProjectsPage() {
                 }}
               />
             )}
-            <div className="toolbar" role="group" aria-label="Aktionen">
+            <div className="toolbar" role="group" aria-label={t('common.actions')}>
               <button type="button" onClick={createFolder}>
-                Neuer Ordner
+                {t('projects.newFolder')}
               </button>
               <button type="button" onClick={() => files.current?.click()}>
-                Dateien hochladen
+                {t('projects.uploadFiles')}
               </button>
               <button type="button" onClick={() => directory.current?.click()}>
-                Ordner hochladen
+                {t('projects.uploadFolder')}
               </button>
               <button
                 type="button"
@@ -440,7 +439,7 @@ export default function ProjectsPage() {
                   void zip(folder ? { folder } : {}).catch((e: Error) => setError(e.message))
                 }
               >
-                {folder ? 'Ordner als ZIP' : 'Projekt als ZIP'}
+                {folder ? t('projects.zipFolder') : t('projects.zipProject')}
               </button>
               <button
                 type="button"
@@ -449,7 +448,7 @@ export default function ProjectsPage() {
                   void zip({ ids: [...marked] }).catch((e: Error) => setError(e.message))
                 }
               >
-                Auswahl als ZIP
+                {t('projects.zipSelection')}
               </button>
               <button
                 type="button"
@@ -461,15 +460,15 @@ export default function ProjectsPage() {
                   })
                 }
               >
-                Auswahl löschen
+                {t('projects.deleteSelection')}
               </button>
               {folder && (
                 <>
                   <button type="button" onClick={() => renameFolder(folder)}>
-                    Ordner umbenennen/verschieben
+                    {t('projects.renameFolderMove')}
                   </button>
                   <button type="button" onClick={() => removeFolder(folder)}>
-                    Ordner löschen
+                    {t('projects.deleteFolder')}
                   </button>
                 </>
               )}
@@ -478,7 +477,7 @@ export default function ProjectsPage() {
                 type="file"
                 multiple
                 hidden
-                aria-label="Dateien wählen"
+                aria-label={t('projects.chooseFiles')}
                 onChange={(e) => {
                   chosen(e.target.files);
                   e.target.value = '';
@@ -488,7 +487,7 @@ export default function ProjectsPage() {
                 ref={directory}
                 type="file"
                 hidden
-                aria-label="Ordner wählen"
+                aria-label={t('projects.chooseFolder')}
                 {...{ webkitdirectory: '' }}
                 onChange={(e) => {
                   chosen(e.target.files);
@@ -498,7 +497,7 @@ export default function ProjectsPage() {
             </div>
 
             {listing && listing.files.length + listing.folders.length === 0 && (
-              <p>Dieser Ordner ist leer.</p>
+              <p>{t('projects.folderEmpty')}</p>
             )}
             <ul className="tiles">
               {listing?.folders.map((f) => (
@@ -522,16 +521,16 @@ export default function ProjectsPage() {
                     <span>
                       <strong>{f.name}</strong>
                       <small>
-                        {f.files} Dateien
-                        {f.folders > 0 && ` · ${f.folders} Ordner`}
+                        {t('library.files', { count: f.files })}
+                        {f.folders > 0 && ` · ${t('projects.subfolders', { count: f.folders })}`}
                       </small>
                     </span>
                   </button>
                   <CardMenu
-                    label={`Aktionen für ${f.name}`}
+                    label={t('projects.actionsFor', { name: f.name })}
                     items={[
-                      { label: 'Umbenennen/Verschieben', onSelect: () => renameFolder(f.path) },
-                      { label: 'Löschen', onSelect: () => removeFolder(f.path) },
+                      { label: t('projects.renameMove'), onSelect: () => renameFolder(f.path) },
+                      { label: t('common.delete'), onSelect: () => removeFolder(f.path) },
                     ]}
                   />
                 </li>
@@ -560,7 +559,7 @@ export default function ProjectsPage() {
                     <input
                       type="checkbox"
                       className="pick"
-                      aria-label={`${file.name} auswählen`}
+                      aria-label={t('library.select', { name: file.name })}
                       checked={marked.has(file.id)}
                       onChange={() => toggle(file.id)}
                     />
@@ -570,20 +569,20 @@ export default function ProjectsPage() {
                       <div className="card">{content}</div>
                     )}
                     <CardMenu
-                      label={`Aktionen für ${file.name}`}
+                      label={t('projects.actionsFor', { name: file.name })}
                       items={[
                         {
-                          label: 'Herunterladen',
+                          label: t('projects.download'),
                           onSelect: () =>
                             void download(file).catch((e: Error) => setError(e.message)),
                         },
-                        { label: 'Umbenennen', onSelect: () => renameFile(file) },
-                        { label: 'Verschieben', onSelect: () => moveFile(file) },
+                        { label: t('projects.rename'), onSelect: () => renameFile(file) },
+                        { label: t('projects.move'), onSelect: () => moveFile(file) },
                         ...(file.modelId || file.isImage
-                          ? [{ label: 'Als Titelbild', onSelect: () => setCover(file) }]
+                          ? [{ label: t('projects.asCover'), onSelect: () => setCover(file) }]
                           : []),
                         {
-                          label: 'Löschen',
+                          label: t('common.delete'),
                           onSelect: () =>
                             void run(() =>
                               api('DELETE', `/api/projects/${project.id}/files/${file.id}`),

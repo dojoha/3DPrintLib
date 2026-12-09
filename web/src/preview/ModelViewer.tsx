@@ -1,15 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { authorized, failure } from '../api';
 import { formatSize, type LibraryFile } from '../library/types';
 import { describeProblem } from './problem';
 import type { View, Viewer } from './scene';
 
-const views: [View, string][] = [
-  ['iso', 'Schräg'],
-  ['front', 'Vorne'],
-  ['side', 'Seite'],
-  ['top', 'Oben'],
-];
+const views: View[] = ['iso', 'front', 'side', 'top'];
 
 export default function ModelViewer({
   file,
@@ -22,6 +18,7 @@ export default function ModelViewer({
   onReady?: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
   const viewer = useRef<Viewer | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   // The outcome belongs to one file; for any other one the viewer is still loading.
@@ -65,42 +62,39 @@ export default function ModelViewer({
   if (tooLarge) {
     return (
       <div className="viewer-notice">
-        <p>
-          Die Datei ist {formatSize(file.sizeBytes)} groß. Die 3D-Ansicht kann den Browser
-          verlangsamen.
-        </p>
+        <p>{t('viewer.tooLarge', { size: formatSize(file.sizeBytes) })}</p>
         <button type="button" onClick={() => setConfirmed(true)}>
-          Trotzdem laden
+          {t('viewer.loadAnyway')}
         </button>
       </div>
     );
   }
 
   return (
-    <section aria-label={`3D-Vorschau von ${file.name}`}>
-      {state === 'loading' && <p role="status">3D-Vorschau wird geladen …</p>}
+    <section aria-label={t('viewer.aria', { name: file.name })}>
+      {state === 'loading' && <p role="status">{t('viewer.loading')}</p>}
       {state === 'error' && (
-        <p role="alert">Die 3D-Vorschau ist nicht möglich. {outcome?.reason}</p>
+        <p role="alert">{t('viewer.failed', { reason: outcome?.reason ?? '' })}</p>
       )}
       <div ref={container} className="viewer" hidden={state === 'error'} />
       {state === 'ready' && (
-        <div className="toolbar" role="group" aria-label="Ansicht">
-          {views.map(([view, label]) => (
+        <div className="toolbar" role="group" aria-label={t('viewer.view')}>
+          {views.map((view) => (
             <button key={view} type="button" onClick={() => viewer.current?.setView(view)}>
-              {label}
+              {t(`viewer.${view}`)}
             </button>
           ))}
           <button type="button" onClick={() => viewer.current?.rotate(-Math.PI / 12)}>
-            Links drehen
+            {t('viewer.rotateLeft')}
           </button>
           <button type="button" onClick={() => viewer.current?.rotate(Math.PI / 12)}>
-            Rechts drehen
+            {t('viewer.rotateRight')}
           </button>
           <button type="button" onClick={() => viewer.current?.zoom(0.8)}>
-            Vergrößern
+            {t('viewer.zoomIn')}
           </button>
           <button type="button" onClick={() => viewer.current?.zoom(1.25)}>
-            Verkleinern
+            {t('viewer.zoomOut')}
           </button>
         </div>
       )}

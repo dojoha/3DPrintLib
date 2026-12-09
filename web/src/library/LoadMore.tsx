@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 
 /** Loads the next batch as soon as it scrolls into view; the button works without scrolling. */
 export default function LoadMore({ onLoad }: { onLoad: () => void }) {
+  const { t } = useTranslation();
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export default function LoadMore({ onLoad }: { onLoad: () => void }) {
 
   return (
     <button ref={button} type="button" onClick={onLoad}>
-      Mehr laden
+      {t('library.loadMore')}
     </button>
   );
 }

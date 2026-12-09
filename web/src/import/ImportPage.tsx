@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '../i18n/format';
+import { describeReason, type Localized } from '../i18n/problem';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
@@ -17,11 +20,11 @@ interface Job {
   duplicates: number;
   skipped: number;
   removed: number;
-  notice: string | null;
+  notice: Localized | null;
   failed: number;
   currentPath: string | null;
-  error: string | null;
-  entries: { path: string; outcome: Outcome; reason: string | null }[];
+  error: Localized | null;
+  entries: { path: string; outcome: Outcome; reason: Localized | null }[];
 }
 
 interface Settings {
@@ -43,22 +46,6 @@ interface Source {
   lastRunUtc: string;
 }
 
-const stateNames: Record<JobState, string> = {
-  Queued: 'wartet',
-  Running: 'läuft',
-  Completed: 'abgeschlossen',
-  Cancelled: 'abgebrochen',
-  Failed: 'fehlgeschlagen',
-};
-
-const outcomeNames: Record<Outcome, string> = {
-  Imported: 'neu',
-  Duplicate: 'Duplikat',
-  Skipped: 'übersprungen',
-  Failed: 'Fehler',
-  Removed: 'entfernt',
-};
-
 const isActive = (job: Job) => job.state === 'Queued' || job.state === 'Running';
 
 const list = (text: string) =>
@@ -68,6 +55,7 @@ const list = (text: string) =>
     .filter(Boolean);
 
 export default function ImportPage() {
+  const { t } = useTranslation();
   const [roots, setRoots] = useState<{ key: string }[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [root, setRoot] = useState('');
@@ -185,23 +173,15 @@ export default function ImportPage() {
 
   return (
     <>
-      <h1>Verzeichnis-Import</h1>
-      <p>
-        Dateien werden an ihrem Platz referenziert. Es wird nichts kopiert, verschoben oder
-        geändert.
-      </p>
+      <h1>{t('import.title')}</h1>
+      <p>{t('import.intro')}</p>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
 
-      {roots?.length === 0 && (
-        <p>
-          Für dein Konto ist noch keine Import-Wurzel freigegeben. Ein Admin kann das unter
-          „Benutzer“ tun.
-        </p>
-      )}
+      {roots?.length === 0 && <p>{t('import.noRoots')}</p>}
 
       {root && (
         <form
@@ -211,7 +191,7 @@ export default function ImportPage() {
           }}
         >
           <label>
-            Import-Wurzel
+            {t('import.root')}
             <select
               value={root}
               onChange={(e) => {
@@ -226,21 +206,23 @@ export default function ImportPage() {
           </label>
 
           <p>
-            Verzeichnis: <strong>{[root, ...segments].join(' / ')}</strong>{' '}
+            {t('import.directory')} <strong>{[root, ...segments].join(' / ')}</strong>{' '}
             {folder && (
               <button type="button" onClick={() => setFolder(segments.slice(0, -1).join('/'))}>
-                Eine Ebene höher
+                {t('import.up')}
               </button>
             )}
           </p>
           <label>
-            Unterordner öffnen
+            {t('import.openSub')}
             <select
               value=""
               disabled={subfolders.length === 0}
               onChange={(e) => setFolder([...segments, e.target.value].join('/'))}
             >
-              <option value="">{subfolders.length ? 'wählen …' : 'keine Unterordner'}</option>
+              <option value="">
+                {subfolders.length ? t('import.choose') : t('import.noSubs')}
+              </option>
               {subfolders.map((name) => (
                 <option key={name}>{name}</option>
               ))}
@@ -248,9 +230,9 @@ export default function ImportPage() {
           </label>
 
           <details>
-            <summary>Optionen</summary>
+            <summary>{t('import.options')}</summary>
             <label>
-              Rekursionstiefe (leer = unbegrenzt)
+              {t('import.depth')}
               <input
                 type="number"
                 min={0}
@@ -260,19 +242,15 @@ export default function ImportPage() {
               />
             </label>
             <label>
-              Ausschlussmuster (durch Komma getrennt, * und ? erlaubt)
+              {t('import.patterns')}
               <input value={patterns} onChange={(e) => setPatterns(e.target.value)} />
             </label>
-            {check('Versteckte Ordner und Dateien auslassen', excludeHidden, setExcludeHidden)}
-            {check(
-              'Symbolischen Links folgen (nur innerhalb der Wurzel)',
-              followSymlinks,
-              setFollowSymlinks,
-            )}
+            {check(t('import.hidden'), excludeHidden, setExcludeHidden)}
+            {check(t('import.symlinks'), followSymlinks, setFollowSymlinks)}
             <label>
-              Kategorie für alle
+              {t('import.category')}
               <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">keine</option>
+                <option value="">{t('common.none')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -281,32 +259,32 @@ export default function ImportPage() {
               </select>
             </label>
             <label>
-              Tags für alle (durch Komma getrennt)
+              {t('import.tagsAll')}
               <input value={tags} onChange={(e) => setTags(e.target.value)} />
             </label>
             <label>
-              Duplikate
+              {t('import.duplicates')}
               <select
                 value={duplicates}
                 onChange={(e) => setDuplicates(e.target.value as 'Skip' | 'Mark')}
               >
-                <option value="Skip">überspringen</option>
-                <option value="Mark">importieren und mit Tag „Duplikat“ markieren</option>
+                <option value="Skip">{t('import.dupSkip')}</option>
+                <option value="Mark">{t('import.dupMark')}</option>
               </select>
             </label>
-            {check('Verzeichnis regelmäßig erneut durchsuchen', rescan, setRescan)}
+            {check(t('import.rescan'), rescan, setRescan)}
           </details>
 
           <div className="toolbar">
             <button type="submit" disabled={job !== null && isActive(job)}>
-              Vorschau
+              {t('import.preview')}
             </button>
             <button
               type="button"
               disabled={job !== null && isActive(job)}
               onClick={() => void run(false)}
             >
-              Importieren
+              {t('import.run')}
             </button>
           </div>
         </form>
@@ -315,24 +293,30 @@ export default function ImportPage() {
       {job && (
         <section aria-labelledby="job-title">
           <h2 id="job-title">
-            {job.dryRun ? 'Vorschau' : 'Import'}: {[job.rootKey, job.folder].join(' / ')}
+            {job.dryRun ? t('activity.preview') : t('activity.import')}:{' '}
+            {[job.rootKey, job.folder].join(' / ')}
           </h2>
           <p role="status">
-            Status: {stateNames[job.state]}. {job.found} gefunden, {job.imported}{' '}
-            {job.dryRun ? 'würden importiert' : 'importiert'}, {job.duplicates} Duplikate,{' '}
-            {job.skipped} übersprungen, {job.failed} Fehler, {job.removed}{' '}
-            {job.dryRun ? 'würden entfernt' : 'entfernt'} (Datei nicht mehr vorhanden).
+            {t(job.dryRun ? 'import.summaryDry' : 'import.summary', {
+              state: t(`import.state.${job.state}`),
+              found: job.found,
+              imported: job.imported,
+              duplicates: job.duplicates,
+              skipped: job.skipped,
+              failed: job.failed,
+              removed: job.removed,
+            })}
           </p>
           {job.error && (
             <p role="alert" className="error">
-              {job.error}
+              {describeReason(job.error)}
             </p>
           )}
-          {job.notice && <p role="status">{job.notice}</p>}
+          {job.notice && <p role="status">{describeReason(job.notice)}</p>}
           {isActive(job) && (
             <>
               <progress
-                aria-label="Fortschritt"
+                aria-label={t('import.progress')}
                 max={Math.max(job.found, 1)}
                 value={job.imported + job.duplicates + job.skipped + job.failed}
               />
@@ -341,35 +325,40 @@ export default function ImportPage() {
                 type="button"
                 onClick={() => void api('DELETE', `/api/import/jobs/${job.id}`).catch(fail)}
               >
-                Abbrechen
+                {t('common.cancel')}
               </button>
             </>
           )}
           {!job.dryRun && job.imported > 0 && !isActive(job) && (
             <p>
-              <Link to={`/?root=${encodeURIComponent(job.rootKey)}`}>Zur Bibliothek</Link>
+              <Link to={`/?root=${encodeURIComponent(job.rootKey)}`}>{t('import.toLibrary')}</Link>
             </p>
           )}
           {job.entries?.length > 0 && (
             <details open={job.failed > 0}>
-              <summary>Dateien ({job.entries.length})</summary>
+              <summary>{t('import.files', { count: job.entries.length })}</summary>
               {/* Scrolls in its own frame, so that the page does not grow with every file. */}
-              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable by keyboard */}
-              <div className="file-frame" role="region" aria-label="Dateiliste" tabIndex={0}>
+              <div
+                className="file-frame"
+                role="region"
+                aria-label={t('import.fileList')}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable by keyboard
+                tabIndex={0}
+              >
                 <table>
                   <thead>
                     <tr>
-                      <th scope="col">Pfad</th>
-                      <th scope="col">Ergebnis</th>
-                      <th scope="col">Grund</th>
+                      <th scope="col">{t('import.path')}</th>
+                      <th scope="col">{t('import.result')}</th>
+                      <th scope="col">{t('import.reason')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {job.entries.map((entry) => (
                       <tr key={entry.path}>
                         <td>{entry.path}</td>
-                        <td>{outcomeNames[entry.outcome]}</td>
-                        <td>{entry.reason}</td>
+                        <td>{t(`import.outcome.${entry.outcome}`)}</td>
+                        <td>{describeReason(entry.reason)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -382,19 +371,19 @@ export default function ImportPage() {
 
       {sources.length > 0 && (
         <>
-          <h2>Importierte Verzeichnisse</h2>
+          <h2>{t('import.sources')}</h2>
           <ul>
             {sources.map((source) => {
               const name = [source.rootKey, source.folder].filter(Boolean).join(' / ');
               return (
                 <li key={source.id}>
-                  <strong>{name}</strong>, zuletzt{' '}
-                  {new Date(`${source.lastRunUtc.replace(/Z$/, '')}Z`).toLocaleString('de-DE')}{' '}
+                  <strong>{name}</strong>
+                  {t('import.lastRun', { date: formatDateTime(source.lastRunUtc) })}{' '}
                   <label className="check">
                     <input
                       type="checkbox"
                       checked={source.rescanEnabled}
-                      aria-label={`${name} regelmäßig erneut durchsuchen`}
+                      aria-label={t('import.rescanAria', { name })}
                       onChange={(e) =>
                         void change(
                           api('PUT', `/api/import/sources/${source.id}`, {
@@ -403,7 +392,7 @@ export default function ImportPage() {
                         )
                       }
                     />{' '}
-                    regelmäßig
+                    {t('import.regularly')}
                   </label>{' '}
                   <button
                     type="button"
@@ -416,13 +405,13 @@ export default function ImportPage() {
                       })
                     }
                   >
-                    Jetzt erneut
+                    {t('import.again')}
                   </button>{' '}
                   <button
                     type="button"
                     onClick={() => void change(api('DELETE', `/api/import/sources/${source.id}`))}
                   >
-                    Vergessen
+                    {t('import.forget')}
                   </button>
                 </li>
               );

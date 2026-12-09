@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { Field, Form } from '../components/Form';
 import type { Category } from '../library/types';
 
 export default function CategoriesTab() {
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState('');
 
@@ -17,7 +19,7 @@ export default function CategoriesTab() {
   useEffect(() => void load(), [load]);
 
   async function remove(category: Category) {
-    if (!window.confirm(`Kategorie "${category.name}" löschen? Die Dateien bleiben erhalten.`)) {
+    if (!window.confirm(t('categories.confirmDelete', { name: category.name }))) {
       return;
     }
     try {
@@ -31,32 +33,32 @@ export default function CategoriesTab() {
 
   return (
     <>
-      <h2>Kategorien</h2>
+      <h2>{t('categories.title')}</h2>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      {categories.length === 0 && <p>Noch keine Kategorien.</p>}
+      {categories.length === 0 && <p>{t('categories.none')}</p>}
       <ul className="manage">
         {categories.map((category) => (
           <li key={category.id}>
             <span>{category.name}</span>
             <button type="button" onClick={() => void remove(category)}>
-              Löschen
+              {t('common.delete')}
             </button>
           </li>
         ))}
       </ul>
       <Form
-        submitLabel="Kategorie anlegen"
+        submitLabel={t('categories.create')}
         onSubmit={async (data, form) => {
           await api('POST', '/api/library/categories', data);
           form.reset();
           await load();
         }}
       >
-        <Field label="Name der Kategorie" name="name" maxLength={100} />
+        <Field label={t('categories.name')} name="name" maxLength={100} />
       </Form>
     </>
   );

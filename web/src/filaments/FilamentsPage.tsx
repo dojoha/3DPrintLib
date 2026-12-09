@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { formatDateTime } from '../i18n/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
@@ -27,11 +30,10 @@ type Open =
   | { kind: 'history'; spool: Spool; bookings: Booking[] };
 
 const date = (value: string) =>
-  new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('de-DE');
-
-const count = (n: number) => (n === 1 ? '1 Spule' : `${n} Spulen`);
+  new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.language);
 
 export default function FilamentsPage() {
+  const { t } = useTranslation();
   const [stock, setStock] = useState<Stock | null>(null);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Open | null>(null);
@@ -101,7 +103,7 @@ export default function FilamentsPage() {
       }),
     );
     if (remainingGrams === 0) {
-      removeSpool(spool, 'Die Spule ist leer. Soll sie gelöscht werden?');
+      removeSpool(spool, t('filaments.confirmEmpty'));
     }
   }
 
@@ -124,37 +126,38 @@ export default function FilamentsPage() {
   const spoolCard = (spool: Spool, index: number) => (
     <li key={spool.id}>
       <h3>
-        Spule {index + 1}
-        {[spool.manufacturer, spool.productType].filter(Boolean).map((t) => ` · ${t}`)}
+        {t('filaments.spool', { number: index + 1 })}
+        {[spool.manufacturer, spool.productType].filter(Boolean).map((part) => ` · ${part}`)}
       </h3>
       <meter
         min={0}
         max={spool.weightGrams}
         value={spool.remainingGrams}
-        aria-label={`Restmenge Spule ${index + 1}`}
+        aria-label={t('filaments.remainingMeter', { number: index + 1 })}
       />
       <p>
-        <strong>{grams(spool.remainingGrams)}</strong> von {grams(spool.weightGrams)}
+        <strong>{grams(spool.remainingGrams)}</strong>{' '}
+        {t('filaments.ofTotal', { total: grams(spool.weightGrams) })}
       </p>
       <p>
-        <span role="img" aria-label="Durchmesser" title="Durchmesser">
+        <span role="img" aria-label={t('filaments.diameter')} title={t('filaments.diameter')}>
           ⌀
         </span>{' '}
-        {spool.diameterMm.toLocaleString('de-DE')} mm
+        {spool.diameterMm.toLocaleString(i18n.language)} mm
       </p>
       <ValueTable
-        caption="Temperatur"
+        caption={t('filaments.temperature')}
         rows={[
-          ['Düse', spool.nozzleTemperature],
-          ['Bett', spool.bedTemperature],
+          [t('filaments.nozzle'), spool.nozzleTemperature],
+          [t('filaments.bed'), spool.bedTemperature],
         ].flatMap(([name, value]) => (value === null ? [] : [[String(name), `${value} °C`]]))}
       />
-      <ValueTable caption="Kosten" rows={prices(spool)} />
+      <ValueTable caption={t('filaments.cost')} rows={prices(spool)} />
       {(spool.location || spool.purchasedOn) && (
         <p>
           {[
-            spool.location && `Lagerort: ${spool.location}`,
-            spool.purchasedOn && `gekauft ${date(spool.purchasedOn)}`,
+            spool.location && t('filaments.location', { value: spool.location }),
+            spool.purchasedOn && t('filaments.boughtOn', { date: date(spool.purchasedOn) }),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -163,19 +166,22 @@ export default function FilamentsPage() {
       {spool.comment && <p>{spool.comment}</p>}
       {spool.photoVersion && <SpoolPhoto id={spool.id} version={spool.photoVersion} />}
       <CardMenu
-        label={`Menü für Spule ${index + 1}`}
+        label={t('filaments.menuFor', { number: index + 1 })}
         items={[
-          { label: 'Rest ändern', onSelect: () => setOpen({ kind: 'correct', spool }) },
-          { label: 'Bearbeiten', onSelect: () => setOpen({ kind: 'spool', spool }) },
+          { label: t('filaments.changeRest'), onSelect: () => setOpen({ kind: 'correct', spool }) },
+          { label: t('common.edit'), onSelect: () => setOpen({ kind: 'spool', spool }) },
           {
-            label: spool.photoVersion ? 'Foto ersetzen' : 'Foto hinzufügen',
+            label: spool.photoVersion ? t('filaments.replacePhoto') : t('filaments.addPhoto'),
             onSelect: () => document.getElementById(`photo-${spool.id}`)!.click(),
           },
           ...(spool.photoVersion
-            ? [{ label: 'Foto entfernen', onSelect: () => removePhoto(spool) }]
+            ? [{ label: t('filaments.removePhoto'), onSelect: () => removePhoto(spool) }]
             : []),
-          { label: 'Verlauf', onSelect: () => showHistory(spool) },
-          { label: 'Löschen', onSelect: () => removeSpool(spool, 'Diese Spule löschen?') },
+          { label: t('filaments.historyItem'), onSelect: () => showHistory(spool) },
+          {
+            label: t('common.delete'),
+            onSelect: () => removeSpool(spool, t('filaments.confirmDeleteSpool')),
+          },
         ]}
       />
       {/* Opened by the menu; stays mounted while the menu is closed. */}
@@ -195,11 +201,11 @@ export default function FilamentsPage() {
 
   return (
     <div className="explorer">
-      <h1>Filamente</h1>
+      <h1>{t('filaments.title')}</h1>
       <SplitPane
         storageKey="filamentTreeWidth"
         initial={20}
-        label="Breite der Filamentliste"
+        label={t('filaments.widthAria')}
         side={
           <FilamentTree
             filaments={shown}
@@ -212,14 +218,15 @@ export default function FilamentsPage() {
         <div ref={top} />
         <div className="toolbar">
           <button type="button" onClick={() => setOpen({ kind: 'new' })}>
-            Neue Sorte
+            {t('filaments.newFilament')}
           </button>
           <label>
-            Suche <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {t('common.search')}{' '}
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
           {stock && (
             <label>
-              Warnen unter (g){' '}
+              {t('filaments.warnBelow')}{' '}
               <input
                 key={stock.lowStockGrams}
                 type="number"
@@ -246,16 +253,18 @@ export default function FilamentsPage() {
         )}
         {low.length > 0 && (
           <p role="status" className="warning">
-            Wenig Bestand: {low.map((f) => `${f.material} ${f.colorName}`).join(', ')}
+            {t('filaments.low', {
+              names: low.map((f) => `${f.material} ${f.colorName}`).join(', '),
+            })}
           </p>
         )}
-        {stock?.filaments.length === 0 && <p>Noch keine Filamente angelegt.</p>}
+        {stock?.filaments.length === 0 && <p>{t('filaments.none')}</p>}
 
         {selected ? (
           <section aria-labelledby="sorte">
             <p>
               <Link to={{ search: `material=${encodeURIComponent(materialKey(selected))}` }}>
-                ← Alle {selected.material}
+                {t('filaments.allOf', { material: selected.material })}
               </Link>
             </p>
             <h2 id="sorte" className="filament-title">
@@ -267,26 +276,27 @@ export default function FilamentsPage() {
               {selected.material} · {selected.colorName}
             </h2>
             <p>
-              {count(selected.spools.length)} · {grams(selected.remainingGrams)} Rest
-              {selected.isLow && <span className="warning"> · wenig Bestand</span>}
+              {t('filaments.spools', { count: selected.spools.length })} ·{' '}
+              {t('filaments.remaining', { grams: grams(selected.remainingGrams) })}
+              {selected.isLow && <span className="warning"> · {t('filaments.lowStock')}</span>}
             </p>
             {selected.notes && <p>{selected.notes}</p>}
             <div className="toolbar">
               <button type="button" onClick={() => setOpen({ kind: 'add', filament: selected })}>
-                Spulen hinzufügen
+                {t('filaments.addSpools')}
               </button>
               <button type="button" onClick={() => setOpen({ kind: 'edit', filament: selected })}>
-                Sorte bearbeiten
+                {t('filaments.editFilament')}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm('Die Sorte mit allen Spulen löschen?')) {
+                  if (window.confirm(t('filaments.confirmDeleteFilament'))) {
                     void change(() => api('DELETE', `/api/filaments/${selected.id}`));
                   }
                 }}
               >
-                Sorte löschen
+                {t('filaments.deleteFilament')}
               </button>
             </div>
             <ul className="spools">{selected.spools.map(spoolCard)}</ul>
@@ -301,9 +311,9 @@ export default function FilamentsPage() {
       </SplitPane>
 
       {open?.kind === 'new' && (
-        <Modal title="Neue Sorte" onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.newFilament')} onClose={() => setOpen(null)}>
           <Form
-            submitLabel="Anlegen"
+            submitLabel={t('common.create')}
             onSubmit={(data) =>
               submit(
                 api('POST', '/api/filaments', {
@@ -319,9 +329,9 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'edit' && (
-        <Modal title="Sorte bearbeiten" onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.editFilament')} onClose={() => setOpen(null)}>
           <Form
-            submitLabel="Speichern"
+            submitLabel={t('common.save')}
             onSubmit={(data) =>
               submit(api('PUT', `/api/filaments/${open.filament.id}`, filamentData(data)))
             }
@@ -332,11 +342,13 @@ export default function FilamentsPage() {
       )}
       {open?.kind === 'add' && (
         <Modal
-          title={`Spulen für ${open.filament.material} · ${open.filament.colorName}`}
+          title={t('filaments.spoolsFor', {
+            name: `${open.filament.material} · ${open.filament.colorName}`,
+          })}
           onClose={() => setOpen(null)}
         >
           <Form
-            submitLabel="Hinzufügen"
+            submitLabel={t('common.add')}
             onSubmit={(data) =>
               submit(api('POST', `/api/filaments/${open.filament.id}/spools`, spoolCount(data)))
             }
@@ -347,9 +359,9 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'spool' && (
-        <Modal title="Spule bearbeiten" onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.editSpool')} onClose={() => setOpen(null)}>
           <Form
-            submitLabel="Speichern"
+            submitLabel={t('common.save')}
             onSubmit={(data) =>
               submit(api('PUT', `/api/filaments/spools/${open.spool.id}`, spoolData(data)))
             }
@@ -359,38 +371,36 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'correct' && (
-        <Modal title="Restgewicht ändern" onClose={() => setOpen(null)}>
-          <Form submitLabel="Speichern" onSubmit={(data) => correct(open.spool, data)}>
+        <Modal title={t('filaments.changeRemaining')} onClose={() => setOpen(null)}>
+          <Form submitLabel={t('common.save')} onSubmit={(data) => correct(open.spool, data)}>
             <Field
-              label="Neues Restgewicht in g"
+              label={t('filaments.newRemaining')}
               name="remainingGrams"
               type="number"
               step="any"
               min={0}
               defaultValue={open.spool.remainingGrams}
             />
-            <Field label="Grund" name="reason" maxLength={200} required={false} />
+            <Field label={t('filaments.reason')} name="reason" maxLength={200} required={false} />
           </Form>
         </Modal>
       )}
       {open?.kind === 'history' && (
-        <Modal title="Verlauf des Restgewichts" onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.history')} onClose={() => setOpen(null)}>
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Zeit</th>
-                  <th scope="col">Änderung</th>
-                  <th scope="col">Rest</th>
-                  <th scope="col">Grund</th>
+                  <th scope="col">{t('filaments.time')}</th>
+                  <th scope="col">{t('filaments.change')}</th>
+                  <th scope="col">{t('filaments.rest')}</th>
+                  <th scope="col">{t('filaments.reason')}</th>
                 </tr>
               </thead>
               <tbody>
                 {open.bookings.map((b) => (
                   <tr key={b.id}>
-                    <td>
-                      {new Date(`${b.createdAtUtc.replace(/Z$/, '')}Z`).toLocaleString('de-DE')}
-                    </td>
+                    <td>{formatDateTime(b.createdAtUtc)}</td>
                     <td>{grams(b.changeGrams)}</td>
                     <td>{grams(b.remainingGrams)}</td>
                     <td>{b.reason}</td>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useActivity } from '../activity/context';
@@ -7,10 +8,10 @@ import Thumbnail from '../preview/Thumbnail';
 import {
   type ArchiveLink,
   type Category,
+  fileStatuses,
   formatNames,
   formatSize,
   type LibraryConfig,
-  statusNames,
 } from './types';
 import AssignDialog from './AssignDialog';
 import FolderTree, { type Selection, type Source } from './FolderTree';
@@ -22,13 +23,10 @@ import { lastView, useFiles } from './useFiles';
 
 type TreeMode = 'folders' | 'categories' | 'tags';
 
-const treeModes: [TreeMode, string][] = [
-  ['folders', 'Verzeichnisse'],
-  ['categories', 'Kategorien'],
-  ['tags', 'Tags'],
-];
+const treeModes = ['folders', 'categories', 'tags'] as const;
 
 export default function LibraryPage() {
+  const { t } = useTranslation();
   // Filters live in the address, so that "back" from a file keeps them.
   const [params, setParams] = useSearchParams();
   const [sources, setSources] = useState<Source[]>([]);
@@ -224,7 +222,7 @@ export default function LibraryPage() {
     return (
       <GroupTree
         key={treeMode}
-        label={byTag ? 'Tags' : 'Kategorien'}
+        label={byTag ? t('library.tags') : t('library.categories')}
         all={groups.categories.reduce((sum, c) => sum + c.files, groups.withoutCategory)}
         groups={
           byTag
@@ -247,7 +245,7 @@ export default function LibraryPage() {
     <label>
       {label}
       <select value={params.get(name) ?? ''} onChange={(e) => set(name, e.target.value)}>
-        <option value="">alle</option>
+        <option value="">{t('library.all')}</option>
         {options.map(([value, text]) => (
           <option key={value} value={value}>
             {text}
@@ -259,21 +257,21 @@ export default function LibraryPage() {
 
   return (
     <div className="explorer">
-      <h1>Bibliothek</h1>
+      <h1>{t('library.title')}</h1>
       <SplitPane
         storageKey="treeWidth"
         initial={20}
         side={
           <>
-            <div className="toolbar" role="group" aria-label="Baum gruppieren nach">
-              {treeModes.map(([mode, label]) => (
+            <div className="toolbar" role="group" aria-label={t('library.groupBy')}>
+              {treeModes.map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   aria-pressed={treeMode === mode}
                   onClick={() => changeTreeMode(mode)}
                 >
-                  {label}
+                  {t(`library.${mode}`)}
                 </button>
               ))}
             </div>
@@ -285,43 +283,43 @@ export default function LibraryPage() {
       >
         <div className="toolbar">
           <button type="button" onClick={() => setUploading(true)}>
-            Hochladen
+            {t('library.upload')}
           </button>
-          <span role="group" aria-label="Darstellung">
+          <span role="group" aria-label={t('library.view')}>
             <button
               type="button"
               aria-pressed={layout === 'tiles'}
               onClick={() => changeLayout('tiles')}
             >
-              Kacheln
+              {t('library.tiles')}
             </button>
             <button
               type="button"
               aria-pressed={layout === 'list'}
               onClick={() => changeLayout('list')}
             >
-              Liste
+              {t('library.list')}
             </button>
           </span>
         </div>
 
-        <div className="toolbar" role="group" aria-label="Auswahl">
+        <div className="toolbar" role="group" aria-label={t('library.selection')}>
           <button
             type="button"
             onClick={() => setSelected(new Set([...selected, ...files.map((f) => f.id)]))}
             disabled={files.length === 0}
           >
-            Alle angezeigten auswählen
+            {t('library.selectAll')}
           </button>
           <button type="button" onClick={() => setSelected(new Set())} disabled={!selected.size}>
-            Auswahl aufheben
+            {t('library.clearSelection')}
           </button>
           <button
             type="button"
             onClick={() => void downloadSelected()}
             disabled={!selected.size || downloading}
           >
-            Auswahl herunterladen
+            {t('library.downloadSelection')}
           </button>
           <button
             type="button"
@@ -331,14 +329,16 @@ export default function LibraryPage() {
             }}
             disabled={!selected.size}
           >
-            Kategorie / Tags zuweisen
+            {t('library.assign')}
           </button>
-          <span role="status">{selected.size ? `${selected.size} ausgewählt` : ''}</span>
+          <span role="status">
+            {selected.size ? t('library.selectedCount', { count: selected.size }) : ''}
+          </span>
         </div>
 
         <div className="filters" role="search">
           <label>
-            Suche
+            {t('library.search')}
             <input
               type="search"
               value={params.get('search') ?? ''}
@@ -347,16 +347,20 @@ export default function LibraryPage() {
           </label>
           {select(
             'categoryId',
-            'Kategorie',
+            t('library.category'),
             categories.map((c) => [c.id, c.name]),
           )}
           {select(
             'tags',
-            'Tag',
+            t('library.tag'),
             tags.map((t) => [t, t]),
           )}
-          {select('format', 'Dateityp', Object.entries(formatNames))}
-          {select('status', 'Status', Object.entries(statusNames))}
+          {select('format', t('library.type'), Object.entries(formatNames))}
+          {select(
+            'status',
+            t('library.status'),
+            fileStatuses.map((s) => [s, t(`library.fileStatus.${s}`)]),
+          )}
           {root && (
             <label className="check">
               <input
@@ -364,7 +368,7 @@ export default function LibraryPage() {
                 checked={subfolders}
                 onChange={(e) => set('subfolders', e.target.checked ? '1' : '')}
               />{' '}
-              Unterordner einbeziehen
+              {t('library.subfolders')}
             </label>
           )}
         </div>
@@ -374,7 +378,7 @@ export default function LibraryPage() {
             {error || loadError}
           </p>
         )}
-        <p role="status">{total} Dateien</p>
+        <p role="status">{t('library.files', { count: total })}</p>
         {notice && <p role="status">{notice}</p>}
 
         <ul ref={list} className={layout === 'tiles' ? 'tiles' : 'list'}>
@@ -383,7 +387,7 @@ export default function LibraryPage() {
               <input
                 type="checkbox"
                 className="pick"
-                aria-label={`${file.name} auswählen`}
+                aria-label={t('library.select', { name: file.name })}
                 checked={selected.has(file.id)}
                 onChange={() => toggle(file.id)}
               />
@@ -394,7 +398,7 @@ export default function LibraryPage() {
                   <small>
                     {formatNames[file.format]} · {formatSize(file.sizeBytes)}
                     {file.categoryName && ` · ${file.categoryName}`}
-                    {file.status !== 'Available' && ` · ${statusNames[file.status]}`}
+                    {file.status !== 'Available' && ` · ${t(`library.fileStatus.${file.status}`)}`}
                   </small>
                   {layout === 'list' && (
                     <small>
@@ -419,7 +423,7 @@ export default function LibraryPage() {
           onClose={() => setAssigning(false)}
           onDone={(count) => {
             setAssigning(false);
-            setNotice(`${count.toLocaleString('de-DE')} Dateien geändert.`);
+            setNotice(t('library.changed', { count }));
             setRevision((r) => r + 1);
           }}
         />

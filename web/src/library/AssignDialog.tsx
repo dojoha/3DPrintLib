@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Category } from './types';
@@ -17,6 +18,7 @@ export default function AssignDialog({
   onDone: (count: number) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { t } = useTranslation();
   const listId = useId();
   const [category, setCategory] = useState('');
   const [tagText, setTagText] = useState('');
@@ -51,23 +53,23 @@ export default function AssignDialog({
 
   return (
     <dialog ref={dialog} aria-labelledby="assign-title" onClose={onClose}>
-      <h2 id="assign-title">Kategorie und Tags zuweisen</h2>
-      <p>{ids.length.toLocaleString('de-DE')} Dateien ausgewählt.</p>
+      <h2 id="assign-title">{t('assign.title')}</h2>
+      <p>{t('assign.selected', { count: ids.length })}</p>
       <div className="field">
-        <label htmlFor="assign-category">Kategorie</label>
+        <label htmlFor="assign-category">{t('assign.category')}</label>
         <select id="assign-category" value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">nicht ändern</option>
-          <option value="none">keine Kategorie</option>
+          <option value="">{t('assign.keep')}</option>
+          <option value="none">{t('assign.noCategory')}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
         </select>
-        <small>Eine Datei hat eine Kategorie; die bisherige wird ersetzt.</small>
+        <small>{t('assign.categoryHint')}</small>
       </div>
       <div className="field">
-        <label htmlFor="assign-tags">Tags hinzufügen (durch Komma getrennt)</label>
+        <label htmlFor="assign-tags">{t('assign.addTags')}</label>
         <input
           id="assign-tags"
           list={listId}
@@ -79,7 +81,7 @@ export default function AssignDialog({
             <option key={t} value={t} />
           ))}
         </datalist>
-        <small>Vorhandene Tags der Dateien bleiben erhalten.</small>
+        <small>{t('assign.tagsHint')}</small>
       </div>
       {error && (
         <p role="alert" className="error">
@@ -92,10 +94,10 @@ export default function AssignDialog({
           disabled={busy || (category === '' && addTags.length === 0)}
           onClick={() => void assign()}
         >
-          Zuweisen
+          {t('assign.submit')}
         </button>
         <button type="button" disabled={busy} onClick={onClose}>
-          Abbrechen
+          {t('common.cancel')}
         </button>
       </div>
     </dialog>
