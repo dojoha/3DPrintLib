@@ -45,6 +45,10 @@ public sealed record UploadResultDto(FileDto? File, IReadOnlyList<DuplicateDto> 
 
 public sealed record CategoryDto(Guid Id, string Name);
 
+public sealed record TagDto(string Name, int Files);
+
+public sealed record RenameTagRequest(string Name, string NewName);
+
 public sealed record LibraryConfigDto(int MaximumUploadMegabytes, int PreviewWarningMegabytes);
 
 public sealed record ThumbnailDto(string Version);

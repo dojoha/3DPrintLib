@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, useSearchParams } from 'react-router';
 import { useActivity } from '../activity/context';
 import { api } from '../api';
-import { Form, Field } from '../components/Form';
 import SplitPane from '../components/SplitPane';
 import Thumbnail from '../preview/Thumbnail';
 import { type Category, formatNames, formatSize, type LibraryConfig, statusNames } from './types';
@@ -123,14 +122,6 @@ export default function LibraryPage() {
     setLayout(next);
   }
 
-  async function removeCategory(id: string) {
-    const name = categories.find((c) => c.id === id)?.name;
-    if (!window.confirm(`Kategorie "${name}" löschen? Die Dateien bleiben erhalten.`)) return;
-    await api('DELETE', `/api/library/categories/${id}`);
-    set('categoryId', '');
-    setRevision((r) => r + 1);
-  }
-
   const select = (name: string, label: string, options: [string, string][]) => (
     <label>
       {label}
@@ -207,30 +198,6 @@ export default function LibraryPage() {
             </label>
           )}
         </div>
-
-        <details>
-          <summary>Kategorien verwalten</summary>
-          <ul>
-            {categories.map((category) => (
-              <li key={category.id}>
-                {category.name}{' '}
-                <button type="button" onClick={() => void removeCategory(category.id)}>
-                  Löschen
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Form
-            submitLabel="Kategorie anlegen"
-            onSubmit={async (data, form) => {
-              await api('POST', '/api/library/categories', data);
-              form.reset();
-              setRevision((r) => r + 1);
-            }}
-          >
-            <Field label="Name der Kategorie" name="name" maxLength={100} />
-          </Form>
-        </details>
 
         {(error || loadError) && (
           <p role="alert" className="error">

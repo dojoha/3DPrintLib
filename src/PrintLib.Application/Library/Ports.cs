@@ -42,6 +42,15 @@ public interface ILibraryRepository
 
     Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken);
 
+    /// <summary>All tags of the user with the number of files that carry them.</summary>
+    Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    Task<Tag?> FindTagAsync(Guid ownerId, string name, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LibraryFile>> FindFilesWithTagAsync(Guid ownerId, Guid tagId, CancellationToken cancellationToken);
+
+    void Remove(Tag tag);
+
     Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken);
 
     void Add(Category category);

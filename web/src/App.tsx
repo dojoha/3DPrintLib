@@ -6,12 +6,12 @@ import FilamentsPage from './filaments/FilamentsPage';
 import ImportPage from './import/ImportPage';
 import FilePage from './library/FilePage';
 import LibraryPage from './library/LibraryPage';
-import AccountPage from './pages/AccountPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import PrintsPage from './printing/PrintsPage';
+import SettingsPage from './settings/SettingsPage';
 import UsersPage from './pages/UsersPage';
 
 function NotFound() {
@@ -69,7 +69,7 @@ export default function App() {
           <Route path="/import" element={<ImportPage />} />
           <Route path="/filamente" element={<FilamentsPage />} />
           <Route path="/drucke" element={<PrintsPage />} />
-          <Route path="/einstellungen" element={<AccountPage />} />
+          <Route path="/einstellungen" element={<SettingsPage />} />
           <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
           {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}
           <Route path="*" element={<NotFound />} />

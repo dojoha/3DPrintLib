@@ -85,6 +85,29 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task TagsCanBeRenamedMergedAndDeleted()
+    {
+        using var client = await NewUserAsync();
+        var (_, first) = await UploadAsync(client, TestModels.BinaryStl(), "a.stl");
+        var (_, second) = await UploadAsync(client, TestModels.ThreeMf(), "b.3mf");
+        async Task TagAsync(Guid id, params string[] tags) =>
+            (await client.PutAsJsonAsync($"/api/files/{id}", new { name = "x", description = "", notes = "", tags, links = Array.Empty<string>(), printSettings = new { } }, Ct))
+                .StatusCode.Should().Be(HttpStatusCode.OK);
+        await TagAsync(first.File!.Id, "Alt", "Beide");
+        await TagAsync(second.File!.Id, "Neu", "Beide");
+        async Task<TagDto[]> UsageAsync() => (await client.GetFromJsonAsync<TagDto[]>("/api/library/tags/usage", Ct))!;
+
+        (await client.PutAsJsonAsync("/api/library/tags", new { name = "Alt", newName = "Neu" }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        (await UsageAsync()).Select(t => (t.Name, t.Files)).Should().Equal(("Beide", 2), ("Neu", 2));
+
+        (await client.DeleteAsync("/api/library/tags?name=Neu", Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await UsageAsync()).Select(t => (t.Name, t.Files)).Should().Equal(("Beide", 2));
+        (await client.DeleteAsync("/api/library/tags?name=Gibtsnicht", Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task SearchCoversTextTagsAndFilters()
     {
         using var client = await NewUserAsync();

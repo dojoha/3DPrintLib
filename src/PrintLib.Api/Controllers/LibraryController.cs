@@ -22,6 +22,24 @@ public sealed class LibraryController(LibraryService library, IOptions<LibraryOp
     [HttpGet("tags")]
     public Task<IReadOnlyList<string>> Tags(CancellationToken cancellationToken) => library.ListTagsAsync(cancellationToken);
 
+    [HttpGet("tags/usage")]
+    public async Task<IEnumerable<TagDto>> TagUsage(CancellationToken cancellationToken) =>
+        (await library.ListTagUsageAsync(cancellationToken)).Select(t => new TagDto(t.Name, t.Files));
+
+    [HttpPut("tags")]
+    public async Task<IActionResult> RenameTag(RenameTagRequest request, CancellationToken cancellationToken)
+    {
+        await library.RenameTagAsync(request.Name, request.NewName, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("tags")]
+    public async Task<IActionResult> DeleteTag([FromQuery] string name, CancellationToken cancellationToken)
+    {
+        await library.DeleteTagAsync(name, cancellationToken);
+        return NoContent();
+    }
+
     [HttpGet("categories")]
     public async Task<IEnumerable<CategoryDto>> Categories(CancellationToken cancellationToken) =>
         (await library.ListCategoriesAsync(cancellationToken)).Select(c => new CategoryDto(c.Id, c.Name));

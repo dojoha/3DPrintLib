@@ -25,6 +25,7 @@ public sealed class LibraryService(
 {
     public const int MaximumThumbnailBytes = 2 * 1024 * 1024;
     private const int MaximumThumbnailEdge = 2048;
+    private const int MaximumTagLength = 50;
 
     private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -294,6 +295,50 @@ public sealed class LibraryService(
 
     public Task<IReadOnlyList<string>> ListTagsAsync(CancellationToken cancellationToken) =>
         repository.ListTagsAsync(Owner, cancellationToken);
+
+    public Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(CancellationToken cancellationToken) =>
+        repository.ListTagUsageAsync(Owner, cancellationToken);
+
+    /// <summary>Renames a tag. If the new name exists already, the files move to that tag.</summary>
+    public async Task RenameTagAsync(string name, string newName, CancellationToken cancellationToken)
+    {
+        newName = (newName ?? string.Empty).Trim();
+        if (newName.Length is 0 or > MaximumTagLength)
+        {
+            throw new AppException(ErrorKind.Invalid, $"Der Tag braucht einen Namen mit höchstens {MaximumTagLength} Zeichen.");
+        }
+
+        var tag = await repository.FindTagAsync(Owner, name, cancellationToken)
+            ?? throw new AppException(ErrorKind.NotFound, "Tag nicht gefunden.");
+        var target = await repository.FindTagAsync(Owner, newName, cancellationToken);
+        if (target is null || target.Id == tag.Id)
+        {
+            tag.Name = newName;
+        }
+        else
+        {
+            foreach (var file in await repository.FindFilesWithTagAsync(Owner, tag.Id, cancellationToken))
+            {
+                file.Tags.RemoveAll(t => t.Id == tag.Id);
+                if (file.Tags.All(t => t.Id != target.Id))
+                {
+                    file.Tags.Add(target);
+                }
+            }
+
+            repository.Remove(tag);
+        }
+
+        await repository.SaveAsync(cancellationToken);
+    }
+
+    public async Task DeleteTagAsync(string name, CancellationToken cancellationToken)
+    {
+        var tag = await repository.FindTagAsync(Owner, name, cancellationToken)
+            ?? throw new AppException(ErrorKind.NotFound, "Tag nicht gefunden.");
+        repository.Remove(tag);
+        await repository.SaveAsync(cancellationToken);
+    }
 
     public Task<IReadOnlyList<Category>> ListCategoriesAsync(CancellationToken cancellationToken) =>
         repository.ListCategoriesAsync(Owner, cancellationToken);

@@ -1,16 +1,15 @@
 import { api, type Session } from '../api';
 import { useAuth } from '../auth/context';
 import { Field, Form } from '../components/Form';
-import SlicerToken from '../printing/SlicerToken';
 
 export default function AccountPage() {
   const { user, signIn } = useAuth();
 
   return (
     <>
-      <h1>Einstellungen</h1>
+      <h2>Benutzerkonto</h2>
       <p>Angemeldet als {user?.email}</p>
-      <h2>Passwort ändern</h2>
+      <h3>Passwort ändern</h3>
       <Form
         submitLabel="Passwort ändern"
         onSubmit={async (data, form) => {
@@ -34,7 +33,6 @@ export default function AccountPage() {
           hint="Mindestens 10 Zeichen."
         />
       </Form>
-      <SlicerToken />
     </>
   );
 }

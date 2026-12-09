@@ -50,7 +50,7 @@ public sealed class Tag
 
     public required Guid OwnerId { get; init; }
 
-    public required string Name { get; init; }
+    public required string Name { get; set; }
 }
 
 /// <summary>A reference to a model file (ADR 0003). The file itself stays in the file system.</summary>

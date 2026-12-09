@@ -662,3 +662,61 @@ dd details {
   max-height: 20rem;
   overflow: auto;
 }
+
+/* Settings tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  border-bottom: none;
+}
+
+.tab-panel {
+  padding-top: 0.5rem;
+}
+
+/* Lists with buttons per entry */
+.manage {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1rem;
+  max-width: 40rem;
+}
+
+.manage li,
+.manage form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+.manage li > span {
+  flex: 1;
+}
+
+.tabs [aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper-deep);
+}
+
+.manage {
+  max-width: 28rem;
+}
+
+.manage form {
+  flex-direction: row;
+  align-items: end;
+}
+
+.manage form label {
+  display: flex;
+  flex-direction: column;
+}

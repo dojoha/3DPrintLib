@@ -116,6 +116,27 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             .OrderBy(n => n)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(
+        Guid ownerId, CancellationToken cancellationToken)
+    {
+        var usage = await db.Tags.Where(t => t.OwnerId == ownerId)
+            .Select(t => new { t.Name, Files = db.Files.Count(f => f.Tags.Contains(t)) })
+            .OrderBy(t => t.Name)
+            .ToListAsync(cancellationToken);
+        return [.. usage.Select(t => (t.Name, t.Files))];
+    }
+
+    public Task<Tag?> FindTagAsync(Guid ownerId, string name, CancellationToken cancellationToken) =>
+        db.Tags.FirstOrDefaultAsync(t => t.OwnerId == ownerId && t.Name == name, cancellationToken);
+
+    public async Task<IReadOnlyList<LibraryFile>> FindFilesWithTagAsync(
+        Guid ownerId, Guid tagId, CancellationToken cancellationToken) =>
+        await db.Files.Include(f => f.Tags)
+            .Where(f => f.OwnerId == ownerId && f.Tags.Any(t => t.Id == tagId))
+            .ToListAsync(cancellationToken);
+
+    public void Remove(Tag tag) => db.Tags.Remove(tag);
+
     public async Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken) =>
         await db.Categories.Where(c => c.OwnerId == ownerId).OrderBy(c => c.Name).ToListAsync(cancellationToken);
 

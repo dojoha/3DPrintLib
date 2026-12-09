@@ -164,6 +164,17 @@ public sealed class ImportRunnerTests : IDisposable
 
         public Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(Guid ownerId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<Tag?> FindTagAsync(Guid ownerId, string name, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<LibraryFile>> FindFilesWithTagAsync(Guid ownerId, Guid tagId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public void Remove(Tag tag) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<Category>> ListCategoriesAsync(Guid ownerId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
