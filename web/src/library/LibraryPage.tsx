@@ -4,7 +4,14 @@ import { useActivity } from '../activity/context';
 import { api } from '../api';
 import SplitPane from '../components/SplitPane';
 import Thumbnail from '../preview/Thumbnail';
-import { type Category, formatNames, formatSize, type LibraryConfig, statusNames } from './types';
+import {
+  type ArchiveLink,
+  type Category,
+  formatNames,
+  formatSize,
+  type LibraryConfig,
+  statusNames,
+} from './types';
 import FolderTree, { type Selection, type Source } from './FolderTree';
 import LoadMore from './LoadMore';
 import UploadDialog from './UploadDialog';
@@ -19,6 +26,8 @@ export default function LibraryPage() {
   const [config, setConfig] = useState<LibraryConfig | null>(null);
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [downloading, setDownloading] = useState(false);
   const [revision, setRevision] = useState(0);
   const [layout, setLayout] = useState(() => localStorage.getItem('layout') ?? 'tiles');
 
@@ -117,6 +126,31 @@ export default function LibraryPage() {
     );
   }
 
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  async function downloadSelected() {
+    setDownloading(true);
+    try {
+      const archive = await api<ArchiveLink>('POST', '/api/files/archive', {
+        ids: [...selected],
+      });
+      const anchor = document.createElement('a');
+      anchor.href = archive.path;
+      anchor.click();
+      setError('');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   function changeLayout(next: string) {
     localStorage.setItem('layout', next);
     setLayout(next);
@@ -166,6 +200,27 @@ export default function LibraryPage() {
           </span>
         </div>
 
+        <div className="toolbar" role="group" aria-label="Auswahl">
+          <button
+            type="button"
+            onClick={() => setSelected(new Set([...selected, ...files.map((f) => f.id)]))}
+            disabled={files.length === 0}
+          >
+            Alle angezeigten auswählen
+          </button>
+          <button type="button" onClick={() => setSelected(new Set())} disabled={!selected.size}>
+            Auswahl aufheben
+          </button>
+          <button
+            type="button"
+            onClick={() => void downloadSelected()}
+            disabled={!selected.size || downloading}
+          >
+            Auswahl herunterladen
+          </button>
+          <span role="status">{selected.size ? `${selected.size} ausgewählt` : ''}</span>
+        </div>
+
         <div className="filters" role="search">
           <label>
             Suche
@@ -208,7 +263,14 @@ export default function LibraryPage() {
 
         <ul ref={list} className={layout === 'tiles' ? 'tiles' : 'list'}>
           {files.map((file) => (
-            <li key={file.id}>
+            <li key={file.id} className="pickable">
+              <input
+                type="checkbox"
+                className="pick"
+                aria-label={`${file.name} auswählen`}
+                checked={selected.has(file.id)}
+                onChange={() => toggle(file.id)}
+              />
               <Link to={`/dateien/${file.id}`} onClick={remember}>
                 <Thumbnail id={file.id} version={file.thumbnailVersion} />
                 <span>

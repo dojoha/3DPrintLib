@@ -261,6 +261,27 @@ public sealed class LibraryService(
         }
     }
 
+    /// <summary>Resolves the files for a download archive; only files of the current user are found.</summary>
+    public async Task<IReadOnlyList<ArchiveEntry>> PrepareArchiveAsync(
+        IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        var wanted = ids.Distinct().ToList();
+        if (wanted.Count == 0 || wanted.Count > Archive.MaximumFiles)
+        {
+            throw new AppException(ErrorKind.Invalid, $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.");
+        }
+
+        var files = new List<LibraryFile>();
+        foreach (var id in wanted)
+        {
+            files.Add(await GetAsync(id, cancellationToken));
+        }
+
+        var names = Archive.UniqueNames(files.Select(f => f.RelativePath[(f.RelativePath.LastIndexOf('/') + 1)..]));
+        return [.. files.Select((f, i) => new ArchiveEntry(f.RootKey, f.RelativePath, names[i]))];
+    }
+
     public async Task<(Stream Content, string FileName)> OpenContentAsync(Guid id, CancellationToken cancellationToken)
     {
         var file = await GetAsync(id, cancellationToken);

@@ -85,6 +85,30 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task SeveralFilesCanBeDownloadedAsOneArchive()
+    {
+        using var client = await NewUserAsync();
+        var (_, first) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl", "Eins");
+        var (_, second) = await UploadAsync(client, TestModels.BinaryStl("zwei"), "teil.stl", "Zwei");
+
+        var prepared = await client.PostAsJsonAsync("/api/files/archive", new { ids = new[] { first.File!.Id, second.File!.Id } }, Ct);
+        prepared.StatusCode.Should().Be(HttpStatusCode.OK);
+        var archive = (await prepared.Content.ReadFromJsonAsync<ArchiveDto>(Json, Ct))!;
+
+        // The address works without the token of the user, because a plain download cannot send it.
+        using var anonymous = api.Factory.CreateClient();
+        var download = await anonymous.GetAsync(new Uri(archive.Path, UriKind.Relative), Ct);
+        download.StatusCode.Should().Be(HttpStatusCode.OK);
+        download.Content.Headers.ContentType!.MediaType.Should().Be("application/zip");
+        using var zip = new System.IO.Compression.ZipArchive(await download.Content.ReadAsStreamAsync(Ct));
+        zip.Entries.Select(e => e.FullName).Should().Equal("teil.stl", "teil (2).stl");
+
+        (await anonymous.GetAsync(new Uri("/api/files/archive/falsch/x.zip", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.PostAsJsonAsync("/api/files/archive", new { ids = new[] { Guid.NewGuid() } }, Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.PostAsJsonAsync("/api/files/archive", new { ids = Array.Empty<Guid>() }, Ct)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task TagsCanBeRenamedMergedAndDeleted()
     {
         using var client = await NewUserAsync();

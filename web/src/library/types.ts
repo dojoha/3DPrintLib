@@ -38,6 +38,12 @@ export interface FileDetail {
   sha256: string;
 }
 
+/** A short-lived address of a ZIP with several files. */
+export interface ArchiveLink {
+  path: string;
+  files: number;
+}
+
 export interface Category {
   id: string;
   name: string;

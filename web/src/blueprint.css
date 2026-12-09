@@ -720,3 +720,21 @@ dd details {
   display: flex;
   flex-direction: column;
 }
+
+/* Selection of files in the library */
+.pickable {
+  position: relative;
+}
+
+.pick {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 1;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

@@ -35,6 +35,7 @@ internal static class LibraryRegistration
         services.AddImport();
         services.AddProcessing();
         services.AddPrinting();
+        services.AddMemoryCache();
         services.AddFilaments();
     }
 }

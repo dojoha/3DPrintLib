@@ -1,4 +1,8 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Net.Http.Headers;
 using PrintLib.Api.Infrastructure;
 using PrintLib.Application.Library;
@@ -7,8 +11,40 @@ namespace PrintLib.Api.Controllers;
 
 [ApiController]
 [Route("api/files")]
-public sealed class FilesController(LibraryService library) : ControllerBase
+public sealed class FilesController(LibraryService library, IFileStorage storage, IMemoryCache cache) : ControllerBase
 {
+    private static readonly TimeSpan ArchiveLifetime = TimeSpan.FromMinutes(15);
+
+    /// <summary>Prepares a ZIP of several files. The browser cannot send its token with a plain download, so the
+    /// result is a short-lived, unguessable address.</summary>
+    [HttpPost("archive")]
+    public async Task<ArchiveDto> PrepareArchive(ArchiveRequest request, CancellationToken cancellationToken)
+    {
+        var entries = await library.PrepareArchiveAsync(request.Ids, cancellationToken);
+        var token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+        cache.Set($"archive:{token}", entries, ArchiveLifetime);
+        return new ArchiveDto($"/api/files/archive/{token}/bibliothek.zip", entries.Count);
+    }
+
+    [HttpGet("archive/{token}/{fileName}")]
+    [AllowAnonymous]
+    public async Task Archive(string token, string fileName, CancellationToken cancellationToken)
+    {
+        if (!cache.TryGetValue($"archive:{token}", out IReadOnlyList<ArchiveEntry>? entries) || entries is null)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        // The ZIP library writes headers and the directory synchronously, in small pieces.
+        HttpContext.Features.Get<IHttpBodyControlFeature>()?.AllowSynchronousIO = true;
+        Response.ContentType = "application/zip";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.CacheControl = "private, no-store";
+        Response.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileName = "bibliothek.zip" }.ToString();
+        await PrintLib.Application.Library.Archive.WriteAsync(Response.Body, entries, storage, cancellationToken);
+    }
+
     [HttpGet]
     public async Task<FileListDto> Search([FromQuery] FileQuery query, CancellationToken cancellationToken)
     {
