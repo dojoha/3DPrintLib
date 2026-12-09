@@ -5,7 +5,11 @@
 **Stand:** Umgesetzt sind [Benutzer und Anmeldung](docs/01-benutzer-und-auth.md), die [Bibliothek](docs/02-bibliothek.md), der [Verzeichnis-Import](docs/03-verzeichnis-import.md) und die [Filamente](docs/04-filamente.md). Prüfzyklus
 und Druckhistorie folgen.
 
-## Betrieb mit Docker
+## Installation aus einem Release
+
+Für Anwender ohne Quelltext: Auf der Seite *Releases* das Archiv `printlib-<version>.zip` laden, entpacken und `./install.sh` ausführen. Das Skript richtet `.env` mit zufälligen Passwörtern ein und startet das fertige Image von ghcr.io. Einzelheiten: [deploy/README.md](deploy/README.md). Ein Release entsteht mit `git tag v1.0.0 && git push origin v1.0.0` (Workflow `release.yml`).
+
+## Betrieb mit Docker (aus dem Quelltext)
 
 Voraussetzung: Docker mit Compose-Plugin.
 
