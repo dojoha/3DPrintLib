@@ -50,18 +50,21 @@ git pull
 docker compose up -d --build
 ```
 
-### Installation zum Testen (ohne Repository)
+### Installation aus einem Release
 
-Am besten in einem anderen Verzeichnis oder auf einem Rechner ohne dieses Repository:
+Für Anwender ohne Quelltext. Voraussetzung: Docker mit Compose-Plugin, `openssl`, `unzip`.
+
+1. Auf der Seite [Releases](https://github.com/dojoha/3DPrintLib/releases) das Archiv `printlib-<version>.zip` laden (nicht *Source code*).
+2. Entpacken und einrichten:
 
 ```bash
-mkdir ~/printlib-test && cd ~/printlib-test
-curl -L -o printlib.zip https://github.com/dojoha/3DPrintLib/releases/download/v0.1.0-test/printlib-0.1.0-test.zip
-unzip printlib.zip && cd printlib
+unzip printlib-<version>.zip && cd printlib
 ./install.sh
 ```
 
-Falls `unzip` fehlt: `apt install unzip`. Das Skript fragt nach der Admin-E-Mail und der Adresse.
+Das Skript fragt nach der Admin-E-Mail und der Adresse, erzeugt `.env` mit zufälligen Passwörtern und startet das fertige Image von ghcr.io. Ausführliche Anleitung mit Sicherung, Update und Fehlersuche: [docs/09-installation.md](docs/09-installation.md).
+
+Ein Release erzeugt man mit `git tag v1.0.0 && git push github v1.0.0` (Workflow `release.yml`).
 
 ### Konfiguration
 
@@ -109,6 +112,7 @@ Den Statusdienst für den Drucker enthält die Bibliothek selbst. Dafür setzt d
 
 - `docs/07-projekte.md`: Projekte (mehrere Dateien zu einem Modell, Ordnerstruktur, Papierkorb, ZIP)
 - `docs/08-sprachen.md`: Sprachen (Deutsch und Englisch, Texte in JSON, Fehlercodes vom Server)
+- `docs/09-installation.md`: Installation aus einem Release, Einstellungen, Update, Sicherung, Fehlersuche
 
 ### Entwicklung
 
@@ -200,18 +204,21 @@ git pull
 docker compose up -d --build
 ```
 
-### Test installation (without the repository)
+### Installation from a release
 
-Best done in a different directory or on a machine without this repository:
+For users without the source code. Requirements: Docker with the Compose plugin, `openssl`, `unzip`.
+
+1. On the [Releases](https://github.com/dojoha/3DPrintLib/releases) page download the archive `printlib-<version>.zip` (not *Source code*).
+2. Unpack and set up:
 
 ```bash
-mkdir ~/printlib-test && cd ~/printlib-test
-curl -L -o printlib.zip https://github.com/dojoha/3DPrintLib/releases/download/v0.1.0-test/printlib-0.1.0-test.zip
-unzip printlib.zip && cd printlib
+unzip printlib-<version>.zip && cd printlib
 ./install.sh
 ```
 
-If `unzip` is missing: `apt install unzip`. The script asks for the admin email address and the address.
+The script asks for the admin email address and the address, creates `.env` with random passwords and starts the ready-made image from ghcr.io. Detailed guide with backup, update and troubleshooting (German): [docs/09-installation.md](docs/09-installation.md).
+
+A release is created with `git tag v1.0.0 && git push github v1.0.0` (workflow `release.yml`).
 
 ### Configuration
 
@@ -259,6 +266,7 @@ The library includes the status service for the printer itself. Set `BAMBU_HOST`
 
 - `docs/07-projekte.md`: Projects (several files per model, folder structure, trash, ZIP). German.
 - `docs/08-sprachen.md`: Languages (German and English, texts in JSON, error codes from the server). German.
+- `docs/09-installation.md`: Installation from a release, settings, update, backup, troubleshooting. German.
 
 ### Development
 
