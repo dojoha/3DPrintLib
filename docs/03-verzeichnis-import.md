@@ -15,6 +15,7 @@ Mehrere Wurzeln: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_
 - Die Vorschau ist derselbe Lauf ohne Speichern.
 - Bekannte Pfade werden übersprungen. Gleicher Inhalt unter anderem Pfad ist ein Duplikat: nicht importiert
   (Standard) oder importiert mit dem Tag `Duplikat`.
+- Dateien, die im Dateisystem gelöscht wurden, werden beim nächsten Import (auch beim Rescan) aus der Bibliothek entfernt, nur für den importierten Ordner. Gefragt wird das Dateisystem selbst: Was nur ein Filter dieses Laufs überspringt, bleibt. Findet der Lauf im Ordner gar keine Datei, wird nichts entfernt (Schutz vor einem nicht verbundenen NAS) und ein Hinweis angezeigt. Die Vorschau zeigt, was entfernt würde. Notizen, Tags und Kategorien der Einträge gehen dabei verloren.
 - Ein Fehler bei einer Datei bricht den Lauf nicht ab; der Grund steht in der Liste und im Log.
 - Je Benutzer läuft höchstens ein Import; alle Läufe werden nacheinander abgearbeitet.
 - Symbolischen Links wird nur auf Wunsch gefolgt, und nur wenn das Ziel in derselben Wurzel liegt.

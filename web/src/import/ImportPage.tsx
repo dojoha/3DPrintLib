@@ -4,7 +4,7 @@ import { api } from '../api';
 import type { Category } from '../library/types';
 
 type JobState = 'Queued' | 'Running' | 'Completed' | 'Cancelled' | 'Failed';
-type Outcome = 'Imported' | 'Duplicate' | 'Skipped' | 'Failed';
+type Outcome = 'Imported' | 'Duplicate' | 'Skipped' | 'Failed' | 'Removed';
 
 interface Job {
   id: string;
@@ -16,6 +16,8 @@ interface Job {
   imported: number;
   duplicates: number;
   skipped: number;
+  removed: number;
+  notice: string | null;
   failed: number;
   currentPath: string | null;
   error: string | null;
@@ -54,6 +56,7 @@ const outcomeNames: Record<Outcome, string> = {
   Duplicate: 'Duplikat',
   Skipped: 'übersprungen',
   Failed: 'Fehler',
+  Removed: 'entfernt',
 };
 
 const isActive = (job: Job) => job.state === 'Queued' || job.state === 'Running';
@@ -317,13 +320,15 @@ export default function ImportPage() {
           <p role="status">
             Status: {stateNames[job.state]}. {job.found} gefunden, {job.imported}{' '}
             {job.dryRun ? 'würden importiert' : 'importiert'}, {job.duplicates} Duplikate,{' '}
-            {job.skipped} übersprungen, {job.failed} Fehler.
+            {job.skipped} übersprungen, {job.failed} Fehler, {job.removed}{' '}
+            {job.dryRun ? 'würden entfernt' : 'entfernt'} (Datei nicht mehr vorhanden).
           </p>
           {job.error && (
             <p role="alert" className="error">
               {job.error}
             </p>
           )}
+          {job.notice && <p role="status">{job.notice}</p>}
           {isActive(job) && (
             <>
               <progress

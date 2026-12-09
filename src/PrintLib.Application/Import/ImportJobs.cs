@@ -20,6 +20,9 @@ public enum ImportOutcome
     Duplicate,
     Skipped,
     Failed,
+
+    /// <summary>The file is gone from the file system; its entry was removed, or in a dry run: would be.</summary>
+    Removed,
 }
 
 public sealed record ImportEntry(string Path, ImportOutcome Outcome, string? Reason);
@@ -35,6 +38,8 @@ public sealed record ImportJobSnapshot(
     int Duplicates,
     int Skipped,
     int Failed,
+    int Removed,
+    string? Notice,
     string? CurrentPath,
     string? Error,
     DateTime CreatedAtUtc,
@@ -48,12 +53,13 @@ public sealed class ImportJob : IDisposable
 
     private readonly Lock _lock = new();
     private readonly List<ImportEntry> _entries = [];
-    private readonly int[] _counts = new int[4];
+    private readonly int[] _counts = new int[5];
     private readonly CancellationTokenSource _cancellation = new();
     private ImportJobState _state = ImportJobState.Queued;
     private int _found;
     private string? _currentPath;
     private string? _error;
+    private string? _notice;
 
     public Guid Id { get; } = Guid.CreateVersion7();
 
@@ -140,6 +146,15 @@ public sealed class ImportJob : IDisposable
         }
     }
 
+    /// <summary>A remark for the user that is no error, shown with the result.</summary>
+    public void SetNotice(string notice)
+    {
+        lock (_lock)
+        {
+            _notice = notice;
+        }
+    }
+
     public void Finish(ImportJobState state, string? error = null)
     {
         lock (_lock)
@@ -158,7 +173,7 @@ public sealed class ImportJob : IDisposable
                 Id, RootKey, Folder, DryRun, _state, _found,
                 _counts[(int)ImportOutcome.Imported], _counts[(int)ImportOutcome.Duplicate],
                 _counts[(int)ImportOutcome.Skipped], _counts[(int)ImportOutcome.Failed],
-                _currentPath, _error, CreatedAtUtc, withEntries ? [.. _entries] : []);
+                _counts[(int)ImportOutcome.Removed], _notice, _currentPath, _error, CreatedAtUtc, withEntries ? [.. _entries] : []);
         }
     }
 

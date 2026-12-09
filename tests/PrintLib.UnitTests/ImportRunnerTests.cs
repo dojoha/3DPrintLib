@@ -93,6 +93,50 @@ public sealed class ImportRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task RemovesEntriesOfFilesThatWereDeleted()
+    {
+        await Run();
+        File.Delete(Path.Combine(_base, "import", "z.3mf"));
+
+        var dry = await Run(dryRun: true);
+        _library.Files.Should().HaveCount(2, "a dry run changes nothing");
+        dry.Removed.Should().Be(1);
+
+        var result = await Run();
+
+        result.Removed.Should().Be(1);
+        result.Entries.Single(e => e.Outcome == ImportOutcome.Removed).Path.Should().Be("z.3mf");
+        _library.Files.Select(f => f.RelativePath).Should().Equal("a.stl");
+    }
+
+    [Fact]
+    public async Task KeepsEntriesOfFilesThatOnlyTheFiltersSkip()
+    {
+        await Run();
+
+        var result = await Run(settings: new ImportSettings { ExcludePatterns = ["*.3mf"] });
+
+        result.Removed.Should().Be(0);
+        _library.Files.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task RemovesNothingIfTheFolderLooksLikeAnUnconnectedDrive()
+    {
+        await Run();
+        foreach (var file in Directory.GetFiles(Path.Combine(_base, "import")))
+        {
+            File.Delete(file);
+        }
+
+        var result = await Run();
+
+        result.Removed.Should().Be(0);
+        result.Notice.Should().NotBeNullOrEmpty();
+        _library.Files.Should().HaveCount(2);
+    }
+
+    [Fact]
     public async Task CanImportDuplicatesWithAMark()
     {
         await Run(settings: new ImportSettings { Duplicates = DuplicateHandling.Mark, Tags = ["Import"] });
@@ -156,11 +200,15 @@ public sealed class ImportRunnerTests : IDisposable
         public Task<Page<LibraryFile>> SearchAsync(Guid ownerId, FileQuery query, string? folderPrefix, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Files.FirstOrDefault(f => f.Id == id));
+
+        public Task<IReadOnlyList<(Guid Id, string RelativePath)>> ListEntriesAsync(Guid ownerId, string rootKey, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<(Guid, string)>>([.. Files.Where(f => f.RootKey == rootKey).Select(f => (f.Id, f.RelativePath))]);
 
         public Task<IReadOnlyList<Guid>> ListIdsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-        public void Remove(LibraryFile file) => throw new NotSupportedException();
+        public void Remove(LibraryFile file) => Files.Remove(file);
 
         public Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 

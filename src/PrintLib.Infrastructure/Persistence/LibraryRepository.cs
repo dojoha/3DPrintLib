@@ -80,6 +80,15 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
     public async Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken) =>
         await db.Files.AsNoTracking().Where(f => f.OwnerId == ownerId && f.Sha256 == sha256).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<(Guid Id, string RelativePath)>> ListEntriesAsync(
+        Guid ownerId, string rootKey, CancellationToken cancellationToken)
+    {
+        var rows = await db.Files.Where(f => f.OwnerId == ownerId && f.RootKey == rootKey)
+            .Select(f => new { f.Id, f.RelativePath })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Select(r => (r.Id, r.RelativePath))];
+    }
+
     public async Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(
         Guid ownerId, CancellationToken cancellationToken)
     {

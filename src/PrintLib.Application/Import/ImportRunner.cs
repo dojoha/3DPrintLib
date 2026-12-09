@@ -64,6 +64,7 @@ public sealed partial class ImportRunner(
             var seen = new Dictionary<string, string>(StringComparer.Ordinal);
 
             await ImportAllAsync(job, items, known, seen, cancellationToken);
+            await RemoveMissingAsync(job, items, cancellationToken);
 
             if (!job.DryRun)
             {
@@ -136,6 +137,91 @@ public sealed partial class ImportRunner(
             // After a cancellation nothing may go on reading in the background.
             await Task.WhenAll((IEnumerable<Task>)reading).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
+    }
+
+    /// <summary>
+    /// Entries of this folder whose file is gone from the file system are removed from the library. The file system
+    /// is asked directly, so that files which only this run's filters skipped are kept. If the folder shows no file at
+    /// all it is more likely a drive that is not connected than a folder that was emptied, so nothing is removed then.
+    /// </summary>
+    private async Task RemoveMissingAsync(ImportJob job, IReadOnlyList<ScanItem> items, CancellationToken cancellationToken)
+    {
+        var prefix = job.Folder.Length == 0 ? string.Empty : job.Folder.TrimEnd('/') + "/";
+        var scanned = items.Select(i => i.RelativePath).ToHashSet(StringComparer.Ordinal);
+        var candidates = (await repository.ListEntriesAsync(job.OwnerId, job.RootKey, cancellationToken))
+            .Where(e => e.RelativePath.StartsWith(prefix, StringComparison.Ordinal) && !scanned.Contains(e.RelativePath))
+            .ToList();
+        if (candidates.Count == 0)
+        {
+            return;
+        }
+
+        if (!items.Any(i => i.Problem is null))
+        {
+            job.SetNotice(
+                $"Im Ordner wurde keine Datei gefunden. Die {candidates.Count} Einträge wurden nicht entfernt, "
+                + "falls das Laufwerk nur nicht verbunden ist.");
+            return;
+        }
+
+        foreach (var (id, path) in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (Exists(job.RootKey, path))
+            {
+                continue;
+            }
+
+            try
+            {
+                if (!job.DryRun)
+                {
+                    await RemoveAsync(job.OwnerId, id, cancellationToken);
+                }
+
+                job.Add(path, ImportOutcome.Removed, "Datei nicht mehr vorhanden");
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+#pragma warning disable CA1031 // One entry must not stop the others.
+            catch (Exception exception)
+            {
+                ReportFailure(job, path, exception);
+            }
+#pragma warning restore CA1031
+            finally
+            {
+                repository.DiscardTracked();
+            }
+        }
+    }
+
+    /// <summary>Whether the file is there. A file that cannot be read is not reported as gone.</summary>
+    private bool Exists(string rootKey, string path)
+    {
+        try
+        {
+            using var stream = storage.OpenRead(rootKey, path);
+            return stream is not null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private async Task RemoveAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
+    {
+        if (await repository.FindAsync(ownerId, id, cancellationToken) is not { } file)
+        {
+            return;
+        }
+
+        repository.Remove(file);
+        await repository.SaveAsync(cancellationToken);
+        thumbnails.Delete(file.Id);
     }
 
     /// <summary>The part that only reads; it must not touch the database.</summary>

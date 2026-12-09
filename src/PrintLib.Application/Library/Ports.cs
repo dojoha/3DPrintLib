@@ -31,6 +31,9 @@ public interface ILibraryRepository
 
     Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(Guid ownerId, CancellationToken cancellationToken);
 
+    /// <summary>The ids and paths of all files of one storage root.</summary>
+    Task<IReadOnlyList<(Guid Id, string RelativePath)>> ListEntriesAsync(Guid ownerId, string rootKey, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Guid>> ListIdsAsync(Guid ownerId, CancellationToken cancellationToken);
 
     void Add(LibraryFile file);
