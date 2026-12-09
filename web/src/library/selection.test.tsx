@@ -97,3 +97,43 @@ it('assigns a category and tags to the selected files', async () => {
   );
   expect(await screen.findByText('2 Dateien geändert.')).toBeInTheDocument();
 });
+
+it('deletes the selected files after a confirmation', async () => {
+  const requests: string[] = [];
+  vi.stubGlobal(
+    'confirm',
+    vi.fn(() => true),
+  );
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      requests.push(`${init?.method ?? 'GET'} ${path}`);
+      const body = path.startsWith('/api/files')
+        ? { items: [file('1', 'Halter'), { ...file('2', 'Vase'), root: 'import' }], total: 2 }
+        : path.endsWith('/tree')
+          ? []
+          : path.endsWith('/config')
+            ? { maximumUploadMegabytes: 50, previewWarningMegabytes: 50 }
+            : [];
+      return Promise.resolve(
+        new Response(init?.method === 'DELETE' ? null : JSON.stringify(body), {
+          status: init?.method === 'DELETE' ? 204 : 200,
+        }),
+      );
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <LibraryPage />
+    </MemoryRouter>,
+  );
+
+  expect(screen.queryByRole('button', { name: 'Löschen' })).not.toBeInTheDocument();
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Halter auswählen' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vase auswählen' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Löschen' }));
+
+  await vi.waitFor(() => expect(screen.getByText('2 Dateien gelöscht.')).toBeInTheDocument());
+  expect(requests).toContain('DELETE /api/files/1?deleteFile=true');
+  expect(requests).toContain('DELETE /api/files/2?deleteFile=false');
+});

@@ -174,6 +174,33 @@ export default function LibraryPage() {
     }
   }
 
+  async function deleteSelected() {
+    if (!window.confirm(t('library.confirmDelete', { count: selected.size }))) return;
+    setNotice('');
+    const failed: string[] = [];
+    let deleted = 0;
+    for (const id of [...selected]) {
+      // Only files of the library are removed from the disk; imported ones stay.
+      const inLibrary = files.find((f) => f.id === id)?.root === 'library';
+      try {
+        await api('DELETE', `/api/files/${id}?deleteFile=${inLibrary}`);
+        deleted++;
+        setSelected((current) => {
+          const next = new Set(current);
+          next.delete(id);
+          return next;
+        });
+      } catch (e) {
+        failed.push((e as Error).message);
+      }
+    }
+    setError(
+      failed.length ? t('library.deleteFailed', { count: failed.length, reason: failed[0] }) : '',
+    );
+    if (deleted) setNotice(t('library.deleted', { count: deleted }));
+    setRevision((r) => r + 1);
+  }
+
   /** The entries that belong to the tree: another way of grouping starts without any of them. */
   const treeParams = [
     'root',
@@ -331,6 +358,11 @@ export default function LibraryPage() {
           >
             {t('library.assign')}
           </button>
+          {selected.size > 0 && (
+            <button type="button" className="danger" onClick={() => void deleteSelected()}>
+              {t('library.delete')}
+            </button>
+          )}
           <span role="status">
             {selected.size ? t('library.selectedCount', { count: selected.size }) : ''}
           </span>

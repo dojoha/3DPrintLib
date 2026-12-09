@@ -335,7 +335,13 @@
       "Available": "Verfügbar",
       "Missing": "Nicht gefunden",
       "Changed": "Geändert"
-    }
+    },
+    "delete": "Löschen",
+    "confirmDelete_one": "{{count}} Datei löschen? Dateien der Bibliothek werden endgültig gelöscht, Dateien aus Importverzeichnissen bleiben auf dem Datenträger liegen.",
+    "confirmDelete_other": "{{count}} Dateien löschen? Dateien der Bibliothek werden endgültig gelöscht, Dateien aus Importverzeichnissen bleiben auf dem Datenträger liegen.",
+    "deleted_one": "{{count}} Datei gelöscht.",
+    "deleted_other": "{{count}} Dateien gelöscht.",
+    "deleteFailed": "{{count}} konnten nicht gelöscht werden: {{reason}}"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",

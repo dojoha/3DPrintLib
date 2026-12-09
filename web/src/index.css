@@ -337,3 +337,14 @@ main:has(.explorer) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+button.danger {
+  background: #b00020;
+  border-color: #b00020;
+  color: #fff;
+}
+
+button.danger:hover {
+  background: #8c0019;
+  border-color: #8c0019;
+}

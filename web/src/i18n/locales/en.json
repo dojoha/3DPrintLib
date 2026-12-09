@@ -335,7 +335,13 @@
       "Available": "Available",
       "Missing": "Not found",
       "Changed": "Changed"
-    }
+    },
+    "delete": "Delete",
+    "confirmDelete_one": "Delete {{count}} file? Files of the library are deleted permanently, files from import folders stay on the disk.",
+    "confirmDelete_other": "Delete {{count}} files? Files of the library are deleted permanently, files from import folders stay on the disk.",
+    "deleted_one": "{{count}} file deleted.",
+    "deleted_other": "{{count}} files deleted.",
+    "deleteFailed": "{{count}} could not be deleted: {{reason}}"
   },
   "assign": {
     "title": "Assign category and tags",
