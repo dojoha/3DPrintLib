@@ -12,7 +12,7 @@ internal struct Bounds
     {
         if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z))
         {
-            throw new InvalidModelException("Die Datei enthält ungültige Koordinaten.");
+            throw new InvalidModelException("coordinates", "Die Datei enthält ungültige Koordinaten.");
         }
 
         if (!_hasPoints)

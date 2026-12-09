@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using FluentValidation;
@@ -27,7 +28,7 @@ public sealed class AuthService(
     {
         if (!_options.RegistrationEnabled)
         {
-            throw new AppException(ErrorKind.Forbidden, "Die Registrierung ist abgeschaltet.");
+            throw new AppException(ErrorKind.Forbidden, "registrationDisabled", "Die Registrierung ist abgeschaltet.");
         }
 
         await registerValidator.ValidateAndThrowAsync(request, cancellationToken);
@@ -45,7 +46,7 @@ public sealed class AuthService(
             || !await users.CheckPasswordAsync(user.Id, request.Password ?? string.Empty, cancellationToken)
             || user.IsDisabled)
         {
-            throw new AppException(ErrorKind.Unauthorized, "Anmeldung fehlgeschlagen. Nach mehreren Fehlversuchen ist das Konto kurz gesperrt.");
+            throw new AppException(ErrorKind.Unauthorized, "loginFailed", "Anmeldung fehlgeschlagen. Nach mehreren Fehlversuchen ist das Konto kurz gesperrt.");
         }
 
         return await StartSessionAsync(user, Guid.CreateVersion7(), cancellationToken);
@@ -102,9 +103,11 @@ public sealed class AuthService(
 
         // The fragment is not sent to servers and therefore does not end up in access logs.
         var link = $"{_options.PublicUrl.TrimEnd('/')}/passwort-zuruecksetzen#email={Uri.EscapeDataString(user.Email)}&token={Uri.EscapeDataString(token)}";
-        await email.SendAsync(
-            new EmailMessage(user.Email, "Passwort zurücksetzen", $"Über diesen Link vergibst du ein neues Passwort:\n\n{link}\n\nFalls du das nicht angefordert hast, ignoriere diese Nachricht."),
-            cancellationToken);
+        // The language of the request decides; German is the default.
+        var message = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"
+            ? new EmailMessage(user.Email, "Reset password", $"Use this link to set a new password:\n\n{link}\n\nIf you did not request this, ignore this message.")
+            : new EmailMessage(user.Email, "Passwort zurücksetzen", $"Über diesen Link vergibst du ein neues Passwort:\n\n{link}\n\nFalls du das nicht angefordert hast, ignoriere diese Nachricht.");
+        await email.SendAsync(message, cancellationToken);
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
@@ -113,7 +116,7 @@ public sealed class AuthService(
         var user = await users.FindByEmailAsync(request.Email, cancellationToken);
         if (user is null || !await users.ResetPasswordAsync(user.Id, request.Token, request.Password, cancellationToken))
         {
-            throw new AppException(ErrorKind.Invalid, "Der Link ist ungültig oder abgelaufen.");
+            throw new AppException(ErrorKind.Invalid, "linkInvalid", "Der Link ist ungültig oder abgelaufen.");
         }
 
         await refreshTokens.RevokeAllAsync(user.Id, UtcNow, cancellationToken);
@@ -129,7 +132,7 @@ public sealed class AuthService(
         return await StartSessionAsync(user, Guid.CreateVersion7(), cancellationToken);
     }
 
-    private static AppException SessionExpired() => new(ErrorKind.Unauthorized, "Die Sitzung ist abgelaufen.");
+    private static AppException SessionExpired() => new(ErrorKind.Unauthorized, "sessionExpired", "Die Sitzung ist abgelaufen.");
 
     private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 

@@ -33,7 +33,7 @@ public sealed class FilamentDataValidator : AbstractValidator<FilamentData>
     {
         RuleFor(r => r.Material).NotEmpty().MaximumLength(50);
         RuleFor(r => r.ColorName).NotEmpty().MaximumLength(50);
-        RuleFor(r => r.ColorHex).NotNull().Matches("^#[0-9a-fA-F]{6}$").WithMessage("Farbwert in der Form #rrggbb.");
+        RuleFor(r => r.ColorHex).NotNull().Matches("^#[0-9a-fA-F]{6}$").WithMessage("Farbwert in der Form #rrggbb.").WithErrorCode("colorHex");
         RuleFor(r => r.LowStockGrams).InclusiveBetween(0, 1_000_000);
         RuleFor(r => r.Notes).MaximumLength(10_000);
     }
@@ -45,7 +45,7 @@ public sealed class SpoolDataValidator : AbstractValidator<SpoolData>
     {
         RuleFor(r => r.Manufacturer).MaximumLength(100);
         RuleFor(r => r.ProductType).MaximumLength(100);
-        RuleFor(r => r.DiameterMm).Must(d => d is 1.75m or 2.85m).WithMessage("Der Durchmesser ist 1,75 oder 2,85 mm.");
+        RuleFor(r => r.DiameterMm).Must(d => d is 1.75m or 2.85m).WithMessage("Der Durchmesser ist 1,75 oder 2,85 mm.").WithErrorCode("diameter");
         RuleFor(r => r.NozzleTemperature).InclusiveBetween(0, 500);
         RuleFor(r => r.BedTemperature).InclusiveBetween(0, 200);
         RuleFor(r => r.WeightGrams).InclusiveBetween(1, 100_000);

@@ -58,7 +58,7 @@ public static class LibraryPath
     }
 
     private static string Checked(string path) =>
-        path.Length <= MaximumLength ? path : throw new AppException(ErrorKind.Invalid, "Der Pfad ist zu lang.");
+        path.Length <= MaximumLength ? path : throw new AppException(ErrorKind.Invalid, "pathTooLong", "Der Pfad ist zu lang.");
 
-    private static AppException Invalid(string? name) => new(ErrorKind.Invalid, $"'{name}' ist kein erlaubter Name.");
+    private static AppException Invalid(string? name) => new(ErrorKind.Invalid, "nameNotAllowed", $"'{name}' ist kein erlaubter Name.", new { name });
 }

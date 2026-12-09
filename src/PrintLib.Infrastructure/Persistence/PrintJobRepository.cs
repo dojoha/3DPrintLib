@@ -57,7 +57,7 @@ internal sealed class PrintJobRepository(AppDbContext db) : IPrintJobRepository
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw new AppException(ErrorKind.Conflict, "Der Druckjob wurde gleichzeitig geändert. Bitte neu laden.");
+            throw new AppException(ErrorKind.Conflict, "jobChanged", "Der Druckjob wurde gleichzeitig geändert. Bitte neu laden.");
         }
     }
 }

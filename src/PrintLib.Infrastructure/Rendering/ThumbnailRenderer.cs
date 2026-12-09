@@ -53,7 +53,7 @@ public sealed class ThumbnailRenderer : IThumbnailRenderer
         var extent = Math.Max(maximum.X - minimum.X, maximum.Y - minimum.Y);
         if (!float.IsFinite(extent) || extent <= 0)
         {
-            throw new InvalidModelException("Das Modell hat keine darstellbare Fläche.");
+            throw new InvalidModelException("noSurface", "Das Modell hat keine darstellbare Fläche.");
         }
 
         var picture = new Picture(Canvas * (1 - (2 * Margin)) / extent, (minimum + maximum) / 2);

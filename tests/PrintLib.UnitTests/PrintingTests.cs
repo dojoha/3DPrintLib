@@ -116,7 +116,7 @@ public sealed class PrintingTests
 
         _spool.RemainingGrams.Should().Be(0);
         job.Slots[0].BookedGrams.Should().Be(100);
-        job.Warning.Should().Contain("nur 100 g");
+        job.Warning.Should().Contain("stockLow").And.Contain("100");
     }
 
     [Fact]

@@ -47,7 +47,7 @@ public sealed partial class ImportRunner(
             var root = layout.ImportRoots.FirstOrDefault(r => r.Key == job.RootKey);
             if (root is null || !(await store.ListGrantsAsync(job.OwnerId, cancellationToken)).Contains(job.RootKey))
             {
-                job.Finish(ImportJobState.Failed, "Für diese Import-Wurzel besteht keine Freigabe.");
+                job.Finish(ImportJobState.Failed, new Localized("rootNotShared", ErrorArgs.From(null)));
                 return;
             }
 
@@ -79,13 +79,13 @@ public sealed partial class ImportRunner(
         }
         catch (AppException exception)
         {
-            job.Finish(ImportJobState.Failed, exception.Message);
+            job.Finish(ImportJobState.Failed, new Localized(exception.Code, exception.Args));
         }
 #pragma warning disable CA1031 // The job reports the failure, the worker goes on with the next one.
         catch (Exception exception)
         {
             LogJobFailed(exception, job.Id);
-            job.Finish(ImportJobState.Failed, "Der Import ist unerwartet abgebrochen. Details stehen im Log.");
+            job.Finish(ImportJobState.Failed, new Localized("importAborted", ErrorArgs.From(null)));
         }
 #pragma warning restore CA1031
     }
@@ -108,13 +108,13 @@ public sealed partial class ImportRunner(
                 if (item.Problem is not null)
                 {
                     job.Add(item.RelativePath, ImportOutcome.Failed, item.Problem);
-                    LogFailed(item.RelativePath, item.Problem);
+                    LogFailed(item.RelativePath, item.Problem.Code);
                     continue;
                 }
 
                 if (known.Contains(item.RelativePath))
                 {
-                    job.Add(item.RelativePath, ImportOutcome.Skipped, "bereits in der Bibliothek");
+                    job.Add(item.RelativePath, ImportOutcome.Skipped, new Localized("alreadyInLibrary", ErrorArgs.From(null)));
                     continue;
                 }
 
@@ -158,9 +158,7 @@ public sealed partial class ImportRunner(
 
         if (!items.Any(i => i.Problem is null))
         {
-            job.SetNotice(
-                $"Im Ordner wurde keine Datei gefunden. Die {candidates.Count} Einträge wurden nicht entfernt, "
-                + "falls das Laufwerk nur nicht verbunden ist.");
+            job.SetNotice(new Localized("emptyFolderKept", ErrorArgs.From(new { count = candidates.Count })));
             return;
         }
 
@@ -179,7 +177,7 @@ public sealed partial class ImportRunner(
                     await RemoveAsync(job.OwnerId, id, cancellationToken);
                 }
 
-                job.Add(path, ImportOutcome.Removed, "Datei nicht mehr vorhanden");
+                job.Add(path, ImportOutcome.Removed, new Localized("fileGoneShort", ErrorArgs.From(null)));
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -231,17 +229,17 @@ public sealed partial class ImportRunner(
         {
             if (path.Length > MaximumPathLength)
             {
-                throw new AppException(ErrorKind.Invalid, "Der Pfad ist zu lang.");
+                throw new AppException(ErrorKind.Invalid, "pathTooLong", "Der Pfad ist zu lang.");
             }
 
             var extension = Path.GetExtension(path);
             var parser = parsers.First(p => string.Equals(p.Extension, extension, StringComparison.OrdinalIgnoreCase));
 
             await using var file = storage.OpenRead(rootKey, path)
-                ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+                ?? throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
             if (file.Length > options.Value.MaximumUploadBytes)
             {
-                throw new AppException(ErrorKind.Invalid, "Die Datei ist größer als erlaubt (MAX_UPLOAD_MB).");
+                throw new AppException(ErrorKind.Invalid, "fileTooLarge", "Die Datei ist größer als erlaubt (MAX_UPLOAD_MB).");
             }
 
             // Files are fetched once and then handled in memory, as far as the budget allows; only
@@ -293,7 +291,7 @@ public sealed partial class ImportRunner(
                     .Select(LibraryService.DisplayPath).FirstOrDefault();
             if (duplicateOf is not null && job.Settings.Duplicates == DuplicateHandling.Skip)
             {
-                job.Add(path, ImportOutcome.Duplicate, $"gleicher Inhalt wie {duplicateOf}, nicht importiert");
+                job.Add(path, ImportOutcome.Duplicate, new Localized("duplicateSkipped", ErrorArgs.From(new { path = duplicateOf })));
                 return;
             }
 
@@ -309,7 +307,7 @@ public sealed partial class ImportRunner(
             }
             else
             {
-                job.Add(path, ImportOutcome.Duplicate, $"gleicher Inhalt wie {duplicateOf}, als Duplikat markiert");
+                job.Add(path, ImportOutcome.Duplicate, new Localized("duplicateMarked", ErrorArgs.From(new { path = duplicateOf })));
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -332,10 +330,11 @@ public sealed partial class ImportRunner(
     {
         var reason = exception switch
         {
-            AppException or InvalidModelException => exception.Message,
-            UnauthorizedAccessException => "Keine Leseberechtigung.",
-            IOException => "Die Datei konnte nicht gelesen werden.",
-            _ => "Unerwarteter Fehler, Details im Log.",
+            AppException app => new Localized(app.Code, app.Args),
+            InvalidModelException model => model.Reason,
+            UnauthorizedAccessException => new Localized("noReadAccess", ErrorArgs.From(null)),
+            IOException => new Localized("unreadable", ErrorArgs.From(null)),
+            _ => new Localized("unexpected", ErrorArgs.From(null)),
         };
         job.Add(path, ImportOutcome.Failed, reason);
         LogFileError(exception, path);

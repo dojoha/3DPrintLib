@@ -45,7 +45,7 @@ public sealed partial class PrinterMonitor(
                 {
                     job.Status = PrintJobStatus.NeedsReview;
                     job.ProgressPercent = percent;
-                    job.Warning = "Der Druck wurde abgebrochen. Bitte den Verbrauch bestätigen.";
+                    job.Warning = JobWarning.Encode([JobWarning.Of("printAborted")]);
                 }
                 else
                 {
@@ -83,7 +83,7 @@ public sealed partial class PrinterMonitor(
         foreach (var other in (await jobs.ListPrintingAsync(cancellationToken)).Where(j => j.Id != current))
         {
             other.Status = PrintJobStatus.NeedsReview;
-            other.Warning = "Das Ende dieses Drucks wurde nicht empfangen. Bitte den Verbrauch bestätigen.";
+            other.Warning = JobWarning.Encode([JobWarning.Of("endMissing")]);
         }
     }
 

@@ -34,7 +34,7 @@ public sealed class StlParser : IModelFileParser
 
         if (!startsWithSolid)
         {
-            throw new InvalidModelException("Keine gültige oder eine abgeschnittene STL-Datei.");
+            throw new InvalidModelException("stlInvalid", "Keine gültige oder eine abgeschnittene STL-Datei.");
         }
 
         content.Position = 0;
@@ -89,7 +89,7 @@ public sealed class StlParser : IModelFileParser
 
         if (vertices == 0 || vertices % 3 != 0)
         {
-            throw new InvalidModelException("Die ASCII-STL enthält keine vollständigen Dreiecke.");
+            throw new InvalidModelException("asciiStlIncomplete", "Die ASCII-STL enthält keine vollständigen Dreiecke.");
         }
 
         return Result(vertices / 3, bounds, "ASCII");
@@ -98,7 +98,7 @@ public sealed class StlParser : IModelFileParser
     private static double Number(string text) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             ? value
-            : throw new InvalidModelException($"'{text}' ist keine Zahl.");
+            : throw new InvalidModelException("notANumber", $"'{text}' ist keine Zahl.", new { text });
 
     private static ModelInfo Result(long triangles, Bounds bounds, string variant) =>
         new(triangles, bounds.ToDimensions(), new Dictionary<string, string> { ["STL-Variante"] = variant }, new PrintSettings(), null);

@@ -10,10 +10,11 @@ public static class PasswordRules
 
     public static IRuleBuilderOptions<T, string> NewPassword<T>(this IRuleBuilder<T, string> rule) =>
         rule.NotEmpty().Length(MinimumLength, MaximumLength)
-            .WithMessage($"Das Passwort braucht {MinimumLength} bis {MaximumLength} Zeichen.");
+            .WithMessage($"Das Passwort braucht {MinimumLength} bis {MaximumLength} Zeichen.")
+            .WithErrorCode("passwordLength").WithState(_ => new { min = MinimumLength, max = MaximumLength });
 
     public static IRuleBuilderOptions<T, string> Email<T>(this IRuleBuilder<T, string> rule) =>
-        rule.NotEmpty().MaximumLength(254).EmailAddress().WithMessage("Bitte eine gültige E-Mail-Adresse angeben.");
+        rule.NotEmpty().MaximumLength(254).EmailAddress().WithMessage("Bitte eine gültige E-Mail-Adresse angeben.").WithErrorCode("emailInvalid");
 }
 
 public sealed class RegisterValidator : AbstractValidator<RegisterRequest>

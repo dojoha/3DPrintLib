@@ -95,6 +95,22 @@ public sealed class ProjectApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task ErrorsCarryACodeAndValuesForTheClient()
+    {
+        using var client = await NewUserAsync();
+
+        var missing = await client.GetAsync($"/api/projects/{Guid.NewGuid()}", Ct);
+        var problem = await missing.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        problem.GetProperty("code").GetString().Should().Be("projectNotFound");
+        problem.GetProperty("detail").GetString().Should().NotBeNullOrEmpty("the German text stays as fallback");
+
+        var tooLong = await client.PostAsJsonAsync("/api/projects", new { name = new string('x', 500) }, Ct);
+        var invalid = await tooLong.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        invalid.GetProperty("code").GetString().Should().Be("MaximumLengthValidator");
+        invalid.GetProperty("args").GetProperty("maxLength").GetInt32().Should().BePositive();
+    }
+
+    [Fact]
     public async Task ARelativePathAsFileNameIsReducedToTheName()
     {
         using var client = await NewUserAsync();

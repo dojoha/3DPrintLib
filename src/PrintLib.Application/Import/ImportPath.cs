@@ -30,5 +30,5 @@ public static class ImportPath
     }
 
     private static AppException Outside() =>
-        new(ErrorKind.Forbidden, "Das Verzeichnis liegt außerhalb der erlaubten Import-Wurzel.");
+        new(ErrorKind.Forbidden, "importOutside", "Das Verzeichnis liegt außerhalb der erlaubten Import-Wurzel.");
 }

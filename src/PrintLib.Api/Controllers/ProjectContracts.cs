@@ -1,3 +1,4 @@
+using PrintLib.Application.Common;
 using PrintLib.Application.Projects;
 using PrintLib.Domain.Library;
 using PrintLib.Domain.Projects;
@@ -44,6 +45,6 @@ public sealed record ProjectFileDto(
 public sealed record FolderListingDto(
     string Folder, IReadOnlyList<FolderEntry> Folders, IReadOnlyList<ProjectFileDto> Files);
 
-public sealed record UploadedProjectFileDto(ProjectFileDto File, FileDto? Model, string? Warning);
+public sealed record UploadedProjectFileDto(ProjectFileDto File, FileDto? Model, Localized? Warning);
 
 public sealed record RemovedDto(int Files);

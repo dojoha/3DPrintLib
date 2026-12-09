@@ -34,7 +34,7 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
                     length += read;
                     if (length > maximumBytes)
                     {
-                        throw new AppException(ErrorKind.Invalid, "Die Datei ist größer als erlaubt.");
+                        throw new AppException(ErrorKind.Invalid, "fileTooLarge", "Die Datei ist größer als erlaubt.");
                     }
 
                     hash.AppendData(buffer, 0, read);
@@ -67,7 +67,7 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
         var source = Resolve(rootKey, relativePath);
         if (!File.Exists(source))
         {
-            throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+            throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
         }
 
         return MoveWithoutOverwrite(rootKey, source, targetFolder, fileName);
@@ -106,14 +106,14 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
             }
         }
 
-        throw new AppException(ErrorKind.Conflict, "Es gibt zu viele Dateien mit diesem Namen.");
+        throw new AppException(ErrorKind.Conflict, "tooManySameName", "Es gibt zu viele Dateien mit diesem Namen.");
     }
 
     private StorageRoot Root(string rootKey) =>
         rootKey == StorageRoot.LibraryKey
             ? layout.Library
             : layout.ImportRoots.FirstOrDefault(r => r.Key == rootKey)
-                ?? throw new AppException(ErrorKind.NotFound, $"Das Verzeichnis '{rootKey}' ist nicht mehr konfiguriert.");
+                ?? throw new AppException(ErrorKind.NotFound, "rootGone", $"Das Verzeichnis '{rootKey}' ist nicht mehr konfiguriert.", new { root = rootKey });
 
     /// <summary>The only place that turns a relative path into a full one.</summary>
     private string Resolve(string rootKey, string relativePath)
@@ -123,7 +123,7 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
         var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
         if (full != root && !full.StartsWith(prefix, StringComparison.Ordinal))
         {
-            throw new AppException(ErrorKind.Forbidden, "Der Pfad liegt außerhalb des erlaubten Verzeichnisses.");
+            throw new AppException(ErrorKind.Forbidden, "outsideRoot", "Der Pfad liegt außerhalb des erlaubten Verzeichnisses.");
         }
 
         // A symbolic link below the root could point anywhere.
@@ -131,7 +131,7 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
         {
             if (new FileInfo(current).LinkTarget is not null)
             {
-                throw new AppException(ErrorKind.Forbidden, "Symbolische Links werden nicht verfolgt.");
+                throw new AppException(ErrorKind.Forbidden, "symlinksNotFollowed", "Symbolische Links werden nicht verfolgt.");
             }
         }
 

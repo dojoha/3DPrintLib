@@ -62,7 +62,7 @@ public sealed class ThreeMfParser : IModelFileParser
 
             if (triangles == 0)
             {
-                throw new InvalidModelException("Das 3MF enthält kein Modell.");
+                throw new InvalidModelException("threeMfNoModel", "Das 3MF enthält kein Modell.");
             }
 
             var settings = ReadProjectSettings(zip, model.Metadata);
@@ -76,7 +76,7 @@ public sealed class ThreeMfParser : IModelFileParser
         }
         catch (Exception exception) when (exception is InvalidDataException or XmlException or FormatException or OverflowException)
         {
-            throw new InvalidModelException("Das 3MF ist beschädigt.", exception);
+            throw new InvalidModelException("threeMfBroken", "Das 3MF ist beschädigt.", null, exception);
         }
     }
 
@@ -106,11 +106,11 @@ public sealed class ThreeMfParser : IModelFileParser
                 continue;
             }
 
-            var entry = zip.GetEntry(path) ?? throw new InvalidModelException($"Der Teil '{path}' fehlt.");
+            var entry = zip.GetEntry(path) ?? throw new InvalidModelException("threeMfPartMissing", $"Der Teil '{path}' fehlt.", new { path });
             budget -= entry.Length;
             if (budget < 0)
             {
-                throw new InvalidModelException("Das Modell ist entpackt zu groß.");
+                throw new InvalidModelException("modelTooLarge", "Das Modell ist entpackt zu groß.");
             }
 
             ReadPart(entry, path, path == rootPath, model, cancellationToken);
@@ -223,7 +223,7 @@ public sealed class ThreeMfParser : IModelFileParser
         // The limits protect against cycles and against components that multiply each other.
         if (depth > MaximumDepth || ++instances > MaximumInstances || !model.Objects.TryGetValue(key, out var item))
         {
-            throw new InvalidModelException("Die Objektstruktur des 3MF ist ungültig.");
+            throw new InvalidModelException("threeMfStructure", "Die Objektstruktur des 3MF ist ungültig.");
         }
 
         var bounds = item.Bounds;

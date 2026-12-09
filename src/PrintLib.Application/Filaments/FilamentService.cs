@@ -34,7 +34,7 @@ public sealed class FilamentService(
         ArgumentNullException.ThrowIfNull(request);
         if (request.LowStockGrams is < 0 or > 1_000_000)
         {
-            throw new AppException(ErrorKind.Invalid, "Die Warnschwelle ist ungültig.");
+            throw new AppException(ErrorKind.Invalid, "thresholdInvalid", "Die Warnschwelle ist ungültig.");
         }
 
         var settings = await repository.FindSettingsAsync(Owner, cancellationToken);
@@ -143,7 +143,7 @@ public sealed class FilamentService(
         ArgumentNullException.ThrowIfNull(jpeg);
         if (jpeg.Length is < 4 or > MaximumPhotoBytes || jpeg[0] != 0xFF || jpeg[1] != 0xD8 || jpeg[2] != 0xFF)
         {
-            throw new AppException(ErrorKind.Invalid, "Das Foto muss ein JPEG bis 2 MB sein.");
+            throw new AppException(ErrorKind.Invalid, "photoInvalid", "Das Foto muss ein JPEG bis 2 MB sein.");
         }
 
         var spool = await GetSpoolAsync(spoolId, cancellationToken);
@@ -165,7 +165,7 @@ public sealed class FilamentService(
     {
         await GetSpoolAsync(spoolId, cancellationToken);
         return (await repository.FindPhotoAsync(spoolId, cancellationToken))?.Jpeg
-            ?? throw new AppException(ErrorKind.NotFound, "Zu dieser Spule gibt es kein Foto.");
+            ?? throw new AppException(ErrorKind.NotFound, "photoMissing", "Zu dieser Spule gibt es kein Foto.");
     }
 
     public async Task DeletePhotoAsync(Guid spoolId, CancellationToken cancellationToken)
@@ -219,15 +219,15 @@ public sealed class FilamentService(
             && string.Equals(f.Material, data.Material.Trim(), StringComparison.OrdinalIgnoreCase)
             && string.Equals(f.ColorName, data.ColorName.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AppException(ErrorKind.Conflict, "Diese Sorte gibt es schon. Füge ihr eine Spule hinzu.");
+            throw new AppException(ErrorKind.Conflict, "filamentExists", "Diese Sorte gibt es schon. Füge ihr eine Spule hinzu.");
         }
     }
 
     private async Task<Filament> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await repository.FindAsync(Owner, id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Sorte nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "filamentNotFound", "Sorte nicht gefunden.");
 
     private async Task<Spool> GetSpoolAsync(Guid id, CancellationToken cancellationToken) =>
         await repository.FindSpoolAsync(Owner, id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Spule nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "spoolNotFound", "Spule nicht gefunden.");
 }

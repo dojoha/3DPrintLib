@@ -38,7 +38,7 @@ public sealed class PrintJobService(
     {
         var file = await GetProjectAsync(owner, fileId, cancellationToken);
         await using var content = storage.OpenRead(file.RootKey, file.RelativePath)
-            ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+            ?? throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
 
         var job = new PrintJob
         {
@@ -70,10 +70,10 @@ public sealed class PrintJobService(
     public async Task<LibraryFile> GetProjectAsync(Guid owner, Guid fileId, CancellationToken cancellationToken)
     {
         var file = await library.FindAsync(owner, fileId, cancellationToken)
-            ?? throw new AppException(ErrorKind.NotFound, "Datei nicht gefunden.");
+            ?? throw new AppException(ErrorKind.NotFound, "fileNotFound", "Datei nicht gefunden.");
         return file.Format == ModelFormat.ThreeMf
             ? file
-            : throw new AppException(ErrorKind.Invalid, "In OrcaSlicer öffnen geht nur mit 3MF-Projekten.");
+            : throw new AppException(ErrorKind.Invalid, "orcaOnly3mf", "In OrcaSlicer öffnen geht nur mit 3MF-Projekten.");
     }
 
     public async Task AssignAsync(Guid owner, Guid jobId, int number, Guid? spoolId, CancellationToken cancellationToken)
@@ -81,14 +81,14 @@ public sealed class PrintJobService(
         var job = await GetAsync(owner, jobId, cancellationToken);
         if (job.IsBooked)
         {
-            throw new AppException(ErrorKind.Conflict, "Der Job ist gebucht. Nimm zuerst die Buchung zurück.");
+            throw new AppException(ErrorKind.Conflict, "jobBooked", "Der Job ist gebucht. Nimm zuerst die Buchung zurück.");
         }
 
         var slot = job.Slots.FirstOrDefault(s => s.Slot == number)
-            ?? throw new AppException(ErrorKind.NotFound, "Diesen Slot gibt es nicht.");
+            ?? throw new AppException(ErrorKind.NotFound, "slotUnknown", "Diesen Slot gibt es nicht.");
         if (spoolId is { } id && await filaments.FindSpoolAsync(owner, id, cancellationToken) is null)
         {
-            throw new AppException(ErrorKind.NotFound, "Spule nicht gefunden.");
+            throw new AppException(ErrorKind.NotFound, "spoolNotFound", "Spule nicht gefunden.");
         }
 
         slot.SpoolId = spoolId;
@@ -100,18 +100,18 @@ public sealed class PrintJobService(
     {
         if (percent is < 0 or > 100)
         {
-            throw new AppException(ErrorKind.Invalid, "Der Anteil muss zwischen 0 und 100 liegen.");
+            throw new AppException(ErrorKind.Invalid, "shareRange", "Der Anteil muss zwischen 0 und 100 liegen.");
         }
 
         var job = await GetAsync(owner, jobId, cancellationToken);
         if (job.IsBooked)
         {
-            throw new AppException(ErrorKind.Conflict, "Der Job ist schon gebucht.");
+            throw new AppException(ErrorKind.Conflict, "jobAlreadyBooked", "Der Job ist schon gebucht.");
         }
 
         if (!job.HasPlan)
         {
-            throw new AppException(ErrorKind.Invalid, "Für den Job ist noch kein Verbrauch gemeldet.");
+            throw new AppException(ErrorKind.Invalid, "noUsage", "Für den Job ist noch kein Verbrauch gemeldet.");
         }
 
         await booker.BookAsync(job, percent, percent == 100 ? PrintJobStatus.Printed : PrintJobStatus.Aborted, cancellationToken);
@@ -140,14 +140,14 @@ public sealed class PrintJobService(
             || report.Filaments.Any(f => f.Slot is < 1 or > MaximumSlots || f.Grams is < 0 or > 100_000
                 || f.Millimetres is < 0 or > 100_000_000))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Meldung ist ungültig.");
+            throw new AppException(ErrorKind.Invalid, "reportInvalid", "Die Meldung ist ungültig.");
         }
 
         var code = JobCode.Find(report.JobName, options.Value.NamePattern);
         var job = (code is null
                 ? await jobs.FindByNameAsync(owner, JobCode.ProjectName(report.JobName), cancellationToken)
                 : await jobs.FindByCodeAsync(owner, code, cancellationToken))
-            ?? throw new AppException(ErrorKind.NotFound, $"Kein Druckjob passt zu '{report.JobName}'.");
+            ?? throw new AppException(ErrorKind.NotFound, "noJobMatches", $"Kein Druckjob passt zu '{report.JobName}'.", new { name = report.JobName });
 
         if (job.IsBooked || job.Status == PrintJobStatus.Reverted)
         {
@@ -186,7 +186,7 @@ public sealed class PrintJobService(
             job.Status = PrintJobStatus.Sliced;
         }
 
-        job.Warning = job.HasPlan ? string.Empty : "Im G-Code stand kein Verbrauch in Gramm.";
+        job.Warning = job.HasPlan ? string.Empty : JobWarning.Encode([JobWarning.Of("noGrams")]);
         await jobs.SaveAsync(cancellationToken);
         return job;
     }
@@ -238,5 +238,5 @@ public sealed class PrintJobService(
 
     private async Task<PrintJob> GetAsync(Guid owner, Guid id, CancellationToken cancellationToken) =>
         await jobs.FindAsync(owner, id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Druckjob nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "jobNotFound", "Druckjob nicht gefunden.");
 }

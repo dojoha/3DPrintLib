@@ -22,9 +22,9 @@ public sealed class StartImportValidator : AbstractValidator<StartImportRequest>
         {
             RuleFor(r => r.Settings!.MaximumDepth).InclusiveBetween(0, 100);
             RuleFor(r => r.Settings!.ExcludePatterns).NotNull().Must(p => p is null || p.Count <= 50)
-                .WithMessage("Höchstens 50 Ausschlussmuster.");
+                .WithMessage("Höchstens 50 Ausschlussmuster.").WithErrorCode("maxPatterns").WithState(_ => new { max = 50 });
             RuleForEach(r => r.Settings!.ExcludePatterns).NotEmpty().MaximumLength(100);
-            RuleFor(r => r.Settings!.Tags).NotNull().Must(t => t is null || t.Count <= 29).WithMessage("Höchstens 29 Tags.");
+            RuleFor(r => r.Settings!.Tags).NotNull().Must(t => t is null || t.Count <= 29).WithMessage("Höchstens 29 Tags.").WithErrorCode("maxTags").WithState(_ => new { max = 29 });
             RuleForEach(r => r.Settings!.Tags).NotEmpty().MaximumLength(50);
             RuleFor(r => r.Settings!.Duplicates).IsInEnum();
         });
@@ -63,7 +63,7 @@ public sealed class ImportService(
         if (settings.CategoryId is { } category
             && (await repository.ListCategoriesAsync(currentUser.Id, cancellationToken)).All(c => c.Id != category))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+            throw new AppException(ErrorKind.Invalid, "categoryUnknown", "Die Kategorie gibt es nicht.");
         }
 
         var job = new ImportJob
@@ -86,7 +86,7 @@ public sealed class ImportService(
     public IReadOnlyList<ImportJob> ListJobs() => jobs.List(currentUser.Id);
 
     public ImportJob GetJob(Guid id) =>
-        jobs.Find(currentUser.Id, id) ?? throw new AppException(ErrorKind.NotFound, "Import nicht gefunden.");
+        jobs.Find(currentUser.Id, id) ?? throw new AppException(ErrorKind.NotFound, "importNotFound", "Import nicht gefunden.");
 
     public void CancelJob(Guid id) => GetJob(id).Cancel();
 
@@ -96,7 +96,7 @@ public sealed class ImportService(
     public async Task SetRescanAsync(Guid id, bool enabled, CancellationToken cancellationToken)
     {
         var source = (await ListSourcesAsync(cancellationToken)).FirstOrDefault(s => s.Id == id)
-            ?? throw new AppException(ErrorKind.NotFound, "Verzeichnis nicht gefunden.");
+            ?? throw new AppException(ErrorKind.NotFound, "directoryNotFound", "Verzeichnis nicht gefunden.");
         source.RescanEnabled = enabled;
         await store.SaveSourceAsync(source, cancellationToken);
     }
@@ -119,7 +119,7 @@ public sealed class ImportService(
         await EnsureUserAsync(userId, cancellationToken);
         if (rootKeys.Any(key => layout.ImportRoots.All(r => r.Key != key)))
         {
-            throw new AppException(ErrorKind.Invalid, "Diese Import-Wurzel ist nicht konfiguriert.");
+            throw new AppException(ErrorKind.Invalid, "rootNotConfigured", "Diese Import-Wurzel ist nicht konfiguriert.");
         }
 
         await store.SetGrantsAsync(userId, [.. rootKeys.Distinct(StringComparer.Ordinal)], cancellationToken);
@@ -127,13 +127,13 @@ public sealed class ImportService(
 
     private async Task<StorageRoot> RootAsync(string rootKey, CancellationToken cancellationToken) =>
         (await ListRootsAsync(cancellationToken)).FirstOrDefault(r => r.Key == rootKey)
-        ?? throw new AppException(ErrorKind.Forbidden, "Für diese Import-Wurzel besteht keine Freigabe.");
+        ?? throw new AppException(ErrorKind.Forbidden, "rootNotShared", "Für diese Import-Wurzel besteht keine Freigabe.");
 
     private async Task EnsureUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (await users.FindByIdAsync(userId, cancellationToken) is null)
         {
-            throw new AppException(ErrorKind.NotFound, "Benutzer nicht gefunden.");
+            throw new AppException(ErrorKind.NotFound, "userNotFound", "Benutzer nicht gefunden.");
         }
     }
 }

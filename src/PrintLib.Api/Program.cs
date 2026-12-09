@@ -84,6 +84,12 @@ if (app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value.MigrateOn
 }
 
 app.UseForwardedHeaders();
+
+// The language of the client (Accept-Language) is used for e-mails; messages are translated by the client.
+app.UseRequestLocalization(options => options
+    .SetDefaultCulture("de")
+    .AddSupportedCultures("de")
+    .AddSupportedUICultures("de", "en"));
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

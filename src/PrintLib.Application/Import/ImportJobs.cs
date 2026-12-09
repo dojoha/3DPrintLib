@@ -25,7 +25,7 @@ public enum ImportOutcome
     Removed,
 }
 
-public sealed record ImportEntry(string Path, ImportOutcome Outcome, string? Reason);
+public sealed record ImportEntry(string Path, ImportOutcome Outcome, Localized? Reason);
 
 public sealed record ImportJobSnapshot(
     Guid Id,
@@ -39,9 +39,9 @@ public sealed record ImportJobSnapshot(
     int Skipped,
     int Failed,
     int Removed,
-    string? Notice,
+    Localized? Notice,
     string? CurrentPath,
-    string? Error,
+    Localized? Error,
     DateTime CreatedAtUtc,
     IReadOnlyList<ImportEntry> Entries);
 
@@ -58,8 +58,8 @@ public sealed class ImportJob : IDisposable
     private ImportJobState _state = ImportJobState.Queued;
     private int _found;
     private string? _currentPath;
-    private string? _error;
-    private string? _notice;
+    private Localized? _error;
+    private Localized? _notice;
 
     public Guid Id { get; } = Guid.CreateVersion7();
 
@@ -134,7 +134,7 @@ public sealed class ImportJob : IDisposable
         }
     }
 
-    public void Add(string path, ImportOutcome outcome, string? reason = null)
+    public void Add(string path, ImportOutcome outcome, Localized? reason = null)
     {
         lock (_lock)
         {
@@ -147,7 +147,7 @@ public sealed class ImportJob : IDisposable
     }
 
     /// <summary>A remark for the user that is no error, shown with the result.</summary>
-    public void SetNotice(string notice)
+    public void SetNotice(Localized notice)
     {
         lock (_lock)
         {
@@ -155,7 +155,7 @@ public sealed class ImportJob : IDisposable
         }
     }
 
-    public void Finish(ImportJobState state, string? error = null)
+    public void Finish(ImportJobState state, Localized? error = null)
     {
         lock (_lock)
         {
@@ -202,7 +202,7 @@ public sealed class ImportJobs
         {
             if (_jobs.Any(j => j.OwnerId == job.OwnerId && j.IsActive))
             {
-                throw new AppException(ErrorKind.Conflict, "Es läuft bereits ein Import.");
+                throw new AppException(ErrorKind.Conflict, "importRunning", "Es läuft bereits ein Import.");
             }
 
             foreach (var old in _jobs.Where(j => j.OwnerId == job.OwnerId)

@@ -1,3 +1,4 @@
+using PrintLib.Application.Common;
 using PrintLib.Application.Storage;
 using PrintLib.Domain.Import;
 
@@ -5,7 +6,7 @@ namespace PrintLib.Application.Import;
 
 /// <summary>A found model file, or a place that could not be read.</summary>
 /// <param name="RelativePath">Relative to the root, separated by '/'.</param>
-public sealed record ScanItem(string RelativePath, string? Problem = null);
+public sealed record ScanItem(string RelativePath, Localized? Problem = null);
 
 public interface IDirectoryScanner
 {

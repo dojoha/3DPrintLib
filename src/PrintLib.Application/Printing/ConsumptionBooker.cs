@@ -1,4 +1,5 @@
 using System.Globalization;
+using PrintLib.Application.Common;
 using PrintLib.Application.Filaments;
 using PrintLib.Domain.Printing;
 
@@ -7,8 +8,6 @@ namespace PrintLib.Application.Printing;
 /// <summary>The only place that moves filament between stock and jobs. The caller saves.</summary>
 public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvider time)
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-
     /// <summary>Does nothing if the job is already booked, so every consumption is booked once.</summary>
     public async Task BookAsync(PrintJob job, int percent, PrintJobStatus result, CancellationToken cancellationToken)
     {
@@ -20,7 +19,7 @@ public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvide
 
         var now = time.GetUtcNow().UtcDateTime;
         var share = Math.Clamp(percent, 0, 100);
-        var warnings = new List<string>();
+        var warnings = new List<Localized>();
         foreach (var slot in job.Slots.Where(s => s.PlannedGrams > 0).OrderBy(s => s.Slot))
         {
             var wanted = Math.Round(slot.PlannedGrams!.Value * share / 100, 1, MidpointRounding.AwayFromZero);
@@ -32,7 +31,7 @@ public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvide
             var spool = slot.SpoolId is { } id ? await filaments.FindSpoolAsync(job.OwnerId, id, cancellationToken) : null;
             if (spool is null)
             {
-                warnings.Add(Text($"Slot {slot.Slot}: keine Spule zugeordnet, {wanted:0.#} g nicht abgebucht."));
+                warnings.Add(JobWarning.Of("noSpool", new { slot = slot.Slot, grams = wanted }));
                 continue;
             }
 
@@ -40,7 +39,7 @@ public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvide
             var taken = Math.Min(wanted, spool.RemainingGrams);
             if (taken < wanted)
             {
-                warnings.Add(Text($"Slot {slot.Slot}: Die Spule hatte nur {spool.RemainingGrams:0.#} g, gebraucht wurden {wanted:0.#} g."));
+                warnings.Add(JobWarning.Of("stockLow", new { slot = slot.Slot, available = spool.RemainingGrams, needed = wanted }));
             }
 
             var reason = $"Druck {job.ProjectName}" + (share < 100 ? $" ({share} %)" : string.Empty);
@@ -52,7 +51,7 @@ public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvide
         job.Status = result;
         job.ProgressPercent = share;
         job.FinishedAtUtc = now;
-        job.Warning = string.Join(" ", warnings);
+        job.Warning = JobWarning.Encode(warnings);
         job.Version = Guid.NewGuid();
     }
 
@@ -83,5 +82,4 @@ public sealed class ConsumptionBooker(IFilamentRepository filaments, TimeProvide
         job.Version = Guid.NewGuid();
     }
 
-    private static string Text(FormattableString text) => text.ToString(German);
 }

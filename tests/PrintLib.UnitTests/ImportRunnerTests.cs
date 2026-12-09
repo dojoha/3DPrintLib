@@ -67,7 +67,7 @@ public sealed class ImportRunnerTests : IDisposable
         result.State.Should().Be(ImportJobState.Completed);
         (result.Found, result.Imported, result.Duplicates, result.Failed).Should().Be((4, 2, 1, 1));
         _library.Files.Select(f => (f.RootKey, f.RelativePath)).Should().Equal(("daten", "a.stl"), ("daten", "z.3mf"));
-        result.Entries.Single(e => e.Outcome == ImportOutcome.Failed).Reason.Should().NotBeNullOrEmpty();
+        result.Entries.Single(e => e.Outcome == ImportOutcome.Failed).Reason.Should().NotBeNull();
         Directory.Exists(Path.Combine(_base, "library")).Should().BeFalse("nothing is copied");
     }
 
@@ -132,7 +132,7 @@ public sealed class ImportRunnerTests : IDisposable
         var result = await Run();
 
         result.Removed.Should().Be(0);
-        result.Notice.Should().NotBeNullOrEmpty();
+        result.Notice.Should().NotBeNull();
         _library.Files.Should().HaveCount(2);
     }
 

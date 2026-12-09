@@ -1,3 +1,4 @@
+using PrintLib.Application.Common;
 using PrintLib.Domain.Library;
 
 namespace PrintLib.Application.Library;
@@ -24,13 +25,17 @@ public interface IModelFileParser
 
 public sealed class InvalidModelException : Exception
 {
-    public InvalidModelException(string message)
-        : base(message)
-    {
-    }
+    private readonly object? _args;
 
-    public InvalidModelException(string message, Exception inner)
+    public InvalidModelException(string code, string message, object? args = null, Exception? inner = null)
         : base(message, inner)
     {
+        Code = code;
+        _args = args;
     }
+
+    public string Code { get; }
+
+    /// <summary>What the client translates; the message is the German fallback.</summary>
+    public Localized Reason => new(Code, ErrorArgs.From(_args));
 }

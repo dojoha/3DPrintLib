@@ -19,7 +19,7 @@ public sealed class UploadLimitAttribute : Attribute, IResourceFilter
         var limit = http.RequestServices.GetRequiredService<IOptions<LibraryOptions>>().Value.MaximumUploadBytes + FormOverhead;
         if (http.Request.ContentLength > limit)
         {
-            throw new AppException(ErrorKind.Invalid, "Die Datei ist größer als erlaubt.");
+            throw new AppException(ErrorKind.Invalid, "fileTooLarge", "Die Datei ist größer als erlaubt.");
         }
 
         if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)

@@ -49,7 +49,7 @@ internal sealed class StlMesh(MemoryStream content) : IMesh
         }
         else
         {
-            throw new InvalidModelException("Keine gültige STL-Datei.");
+            throw new InvalidModelException("stlInvalid", "Keine gültige STL-Datei.");
         }
     }
 
@@ -84,7 +84,7 @@ internal sealed class StlMesh(MemoryStream content) : IMesh
     private static float Number(string text) =>
         float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             ? value
-            : throw new InvalidModelException($"'{text}' ist keine Zahl.");
+            : throw new InvalidModelException("notANumber", $"'{text}' ist keine Zahl.", new { text });
 }
 
 /// <summary>The build of a 3MF with all objects, components and transforms.</summary>
@@ -106,7 +106,7 @@ internal sealed class ThreeMfMesh : IMesh
         }
         catch (Exception exception) when (exception is InvalidDataException or XmlException or FormatException or OverflowException)
         {
-            throw new InvalidModelException("Das 3MF ist beschädigt.", exception);
+            throw new InvalidModelException("threeMfBroken", "Das 3MF ist beschädigt.", null, exception);
         }
     }
 
@@ -126,7 +126,7 @@ internal sealed class ThreeMfMesh : IMesh
         cancellationToken.ThrowIfCancellationRequested();
         if (depth > MaximumDepth || ++instances > MaximumInstances || !_objects.TryGetValue(reference.Key, out var part))
         {
-            throw new InvalidModelException("Die Objektstruktur des 3MF ist ungültig.");
+            throw new InvalidModelException("threeMfStructure", "Die Objektstruktur des 3MF ist ungültig.");
         }
 
         // Row vectors: first the own transform, then that of the parents.
@@ -138,7 +138,7 @@ internal sealed class ThreeMfMesh : IMesh
             var count = (uint)part.Vertices.Count;
             if ((uint)a >= count || (uint)b >= count || (uint)c >= count)
             {
-                throw new InvalidModelException("Das 3MF verweist auf fehlende Punkte.");
+                throw new InvalidModelException("threeMfPoints", "Das 3MF verweist auf fehlende Punkte.");
             }
 
             visitor(
@@ -158,7 +158,7 @@ internal sealed class ThreeMfMesh : IMesh
         using var zip = new ZipArchive(content, ZipArchiveMode.Read, leaveOpen: true);
         var root = zip.GetEntry("3D/3dmodel.model")?.FullName
             ?? zip.Entries.FirstOrDefault(e => e.FullName.EndsWith(".model", StringComparison.OrdinalIgnoreCase))?.FullName
-            ?? throw new InvalidModelException("Das 3MF enthält kein Modell.");
+            ?? throw new InvalidModelException("threeMfNoModel", "Das 3MF enthält kein Modell.");
 
         var pending = new Queue<string>([root]);
         var read = new HashSet<string>();
@@ -170,11 +170,11 @@ internal sealed class ThreeMfMesh : IMesh
                 continue;
             }
 
-            var entry = zip.GetEntry(path) ?? throw new InvalidModelException($"Der Teil '{path}' fehlt.");
+            var entry = zip.GetEntry(path) ?? throw new InvalidModelException("threeMfPartMissing", $"Der Teil '{path}' fehlt.", new { path });
             budget -= entry.Length;
             if (budget < 0)
             {
-                throw new InvalidModelException("Das Modell ist entpackt zu groß.");
+                throw new InvalidModelException("modelTooLarge", "Das Modell ist entpackt zu groß.");
             }
 
             ReadPart(entry, path, path == root, pending, cancellationToken);

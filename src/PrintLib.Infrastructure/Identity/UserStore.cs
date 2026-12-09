@@ -30,7 +30,7 @@ internal sealed class UserStore(UserManager<AppUser> manager, AppDbContext db) :
     {
         if (await manager.FindByEmailAsync(email) is not null)
         {
-            throw new AppException(ErrorKind.Conflict, "Für diese E-Mail-Adresse gibt es schon ein Konto.");
+            throw new AppException(ErrorKind.Conflict, "emailTaken", "Für diese E-Mail-Adresse gibt es schon ein Konto.");
         }
 
         var user = new AppUser { Id = Guid.CreateVersion7(), UserName = email, Email = email, LockoutEnabled = true };
@@ -118,6 +118,7 @@ internal sealed class UserStore(UserManager<AppUser> manager, AppDbContext db) :
             var wrongPassword = result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch));
             throw new AppException(
                 ErrorKind.Invalid,
+                wrongPassword ? "wrongPassword" : "identityFailed",
                 wrongPassword ? "Das aktuelle Passwort ist falsch." : string.Join(" ", result.Errors.Select(e => e.Description)));
         }
     }
@@ -126,5 +127,5 @@ internal sealed class UserStore(UserManager<AppUser> manager, AppDbContext db) :
         user is null ? null : ToAccount(user, await manager.IsInRoleAsync(user, Roles.Admin));
 
     private async Task<AppUser> GetAsync(Guid id) =>
-        await manager.FindByIdAsync(id.ToString()) ?? throw new AppException(ErrorKind.NotFound, "Benutzer nicht gefunden.");
+        await manager.FindByIdAsync(id.ToString()) ?? throw new AppException(ErrorKind.NotFound, "userNotFound", "Benutzer nicht gefunden.");
 }

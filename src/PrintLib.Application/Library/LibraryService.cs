@@ -50,7 +50,7 @@ public sealed class LibraryService(
         var targetFolder = LibraryPath.Folder(folder);
         var extension = Path.GetExtension(name).ToLowerInvariant();
         var parser = parsers.FirstOrDefault(p => p.Extension == extension)
-            ?? throw new AppException(ErrorKind.Invalid, $"Das Format '{extension}' wird nicht unterstützt.");
+            ?? throw new AppException(ErrorKind.Invalid, "formatUnsupported", $"Das Format '{extension}' wird nicht unterstützt.", new { extension });
 
         await using var staged = await storage.StageAsync(
             StorageRoot.LibraryKey, UserFolder, content, options.Value.MaximumUploadBytes, cancellationToken);
@@ -70,7 +70,7 @@ public sealed class LibraryService(
             }
             catch (InvalidModelException exception)
             {
-                throw new AppException(ErrorKind.Invalid, $"{name}: {exception.Message}");
+                throw new AppException(ErrorKind.Invalid, "modelInvalid", $"{name}: {exception.Message}", new { name, reason = exception.Reason });
             }
         }
 
@@ -137,7 +137,7 @@ public sealed class LibraryService(
 
     public async Task<LibraryFile> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await repository.FindAsync(Owner, id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Datei nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "fileNotFound", "Datei nicht gefunden.");
 
     /// <summary>All folders of one root that contain own files, including their parents.</summary>
     public async Task<IReadOnlyList<string>> ListFoldersAsync(string? root, CancellationToken cancellationToken)
@@ -166,7 +166,7 @@ public sealed class LibraryService(
         if (request.CategoryId is { } categoryId
             && (await repository.ListCategoriesAsync(Owner, cancellationToken)).All(c => c.Id != categoryId))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+            throw new AppException(ErrorKind.Invalid, "categoryUnknown", "Die Kategorie gibt es nicht.");
         }
 
         var tagNames = (request.Tags ?? [])
@@ -196,7 +196,7 @@ public sealed class LibraryService(
         var ids = request.Ids.Distinct().ToList();
         if (ids.Count is 0 or > Archive.MaximumFiles)
         {
-            throw new AppException(ErrorKind.Invalid, $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.");
+            throw new AppException(ErrorKind.Invalid, "selectionSize", $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.", new { max = Archive.MaximumFiles });
         }
 
         var tagNames = (request.AddTags ?? [])
@@ -206,18 +206,18 @@ public sealed class LibraryService(
             .ToList();
         if (tagNames.Any(t => t.Length > MaximumTagLength))
         {
-            throw new AppException(ErrorKind.Invalid, $"Ein Tag darf höchstens {MaximumTagLength} Zeichen haben.");
+            throw new AppException(ErrorKind.Invalid, "tagTooLong", $"Ein Tag darf höchstens {MaximumTagLength} Zeichen haben.", new { max = MaximumTagLength });
         }
 
         if (!request.SetCategory && tagNames.Count == 0)
         {
-            throw new AppException(ErrorKind.Invalid, "Bitte eine Kategorie oder Tags angeben.");
+            throw new AppException(ErrorKind.Invalid, "assignNothing", "Bitte eine Kategorie oder Tags angeben.");
         }
 
         if (request.SetCategory && request.CategoryId is { } category
             && (await repository.ListCategoriesAsync(Owner, cancellationToken)).All(c => c.Id != category))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+            throw new AppException(ErrorKind.Invalid, "categoryUnknown", "Die Kategorie gibt es nicht.");
         }
 
         var files = new List<LibraryFile>();
@@ -232,7 +232,7 @@ public sealed class LibraryService(
             var missing = tags.Where(t => file.Tags.All(x => x.Id != t.Id)).ToList();
             if (file.Tags.Count + missing.Count > MaximumTagsPerFile)
             {
-                throw new AppException(ErrorKind.Invalid, $"\"{file.Name}\" bekäme mehr als {MaximumTagsPerFile} Tags.");
+                throw new AppException(ErrorKind.Invalid, "tooManyTags", $"\"{file.Name}\" bekäme mehr als {MaximumTagsPerFile} Tags.", new { name = file.Name, max = MaximumTagsPerFile });
             }
         }
 
@@ -259,13 +259,13 @@ public sealed class LibraryService(
         EnsureNotInProject(file);
         if (!storage.IsWritable(file.RootKey))
         {
-            throw new AppException(ErrorKind.Forbidden, "Dieses Verzeichnis ist nur lesbar.");
+            throw new AppException(ErrorKind.Forbidden, "readOnlyRoot", "Dieses Verzeichnis ist nur lesbar.");
         }
 
         if (file.RootKey != StorageRoot.LibraryKey
             && !(await imports.ListGrantsAsync(Owner, cancellationToken)).Contains(file.RootKey))
         {
-            throw new AppException(ErrorKind.Forbidden, "Für diese Import-Wurzel besteht keine Freigabe mehr.");
+            throw new AppException(ErrorKind.Forbidden, "rootNoLongerShared", "Für diese Import-Wurzel besteht keine Freigabe mehr.");
         }
 
         var name = LibraryPath.FileName(WithExtension(request.FileName, Path.GetExtension(file.RelativePath)));
@@ -315,7 +315,7 @@ public sealed class LibraryService(
         EnsureNotInProject(file);
         if (deleteFile && file.RootKey != StorageRoot.LibraryKey)
         {
-            throw new AppException(ErrorKind.Forbidden, "Dateien außerhalb der Bibliothek werden nicht gelöscht.");
+            throw new AppException(ErrorKind.Forbidden, "deleteOutsideLibrary", "Dateien außerhalb der Bibliothek werden nicht gelöscht.");
         }
 
         repository.Remove(file);
@@ -335,7 +335,7 @@ public sealed class LibraryService(
         var wanted = ids.Distinct().ToList();
         if (wanted.Count == 0 || wanted.Count > Archive.MaximumFiles)
         {
-            throw new AppException(ErrorKind.Invalid, $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.");
+            throw new AppException(ErrorKind.Invalid, "selectionSize", $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.", new { max = Archive.MaximumFiles });
         }
 
         var files = new List<LibraryFile>();
@@ -352,7 +352,7 @@ public sealed class LibraryService(
     {
         var file = await GetAsync(id, cancellationToken);
         var stream = storage.OpenRead(file.RootKey, file.RelativePath)
-            ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+            ?? throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
         return (stream, file.RelativePath[(file.RelativePath.LastIndexOf('/') + 1)..]);
     }
 
@@ -370,7 +370,7 @@ public sealed class LibraryService(
         ArgumentNullException.ThrowIfNull(png);
         if (!IsAcceptableThumbnail(png))
         {
-            throw new AppException(ErrorKind.Invalid, "Das Vorschaubild muss ein PNG bis 2 MB und 2048 Pixel sein.");
+            throw new AppException(ErrorKind.Invalid, "thumbnailInvalid", "Das Vorschaubild muss ein PNG bis 2 MB und 2048 Pixel sein.");
         }
 
         var file = await GetAsync(id, cancellationToken);
@@ -399,11 +399,11 @@ public sealed class LibraryService(
         newName = (newName ?? string.Empty).Trim();
         if (newName.Length is 0 or > MaximumTagLength)
         {
-            throw new AppException(ErrorKind.Invalid, $"Der Tag braucht einen Namen mit höchstens {MaximumTagLength} Zeichen.");
+            throw new AppException(ErrorKind.Invalid, "tagNameInvalid", $"Der Tag braucht einen Namen mit höchstens {MaximumTagLength} Zeichen.", new { max = MaximumTagLength });
         }
 
         var tag = await repository.FindTagAsync(Owner, name, cancellationToken)
-            ?? throw new AppException(ErrorKind.NotFound, "Tag nicht gefunden.");
+            ?? throw new AppException(ErrorKind.NotFound, "tagNotFound", "Tag nicht gefunden.");
         var target = await repository.FindTagAsync(Owner, newName, cancellationToken);
         if (target is null || target.Id == tag.Id)
         {
@@ -429,7 +429,7 @@ public sealed class LibraryService(
     public async Task DeleteTagAsync(string name, CancellationToken cancellationToken)
     {
         var tag = await repository.FindTagAsync(Owner, name, cancellationToken)
-            ?? throw new AppException(ErrorKind.NotFound, "Tag nicht gefunden.");
+            ?? throw new AppException(ErrorKind.NotFound, "tagNotFound", "Tag nicht gefunden.");
         repository.Remove(tag);
         await repository.SaveAsync(cancellationToken);
     }
@@ -444,7 +444,7 @@ public sealed class LibraryService(
         var existing = await repository.ListCategoriesAsync(Owner, cancellationToken);
         if (existing.Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AppException(ErrorKind.Conflict, "Diese Kategorie gibt es schon.");
+            throw new AppException(ErrorKind.Conflict, "categoryExists", "Diese Kategorie gibt es schon.");
         }
 
         var category = new Category { OwnerId = Owner, Name = name };
@@ -456,7 +456,7 @@ public sealed class LibraryService(
     public async Task DeleteCategoryAsync(Guid id, CancellationToken cancellationToken)
     {
         var category = (await repository.ListCategoriesAsync(Owner, cancellationToken)).FirstOrDefault(c => c.Id == id)
-            ?? throw new AppException(ErrorKind.NotFound, "Kategorie nicht gefunden.");
+            ?? throw new AppException(ErrorKind.NotFound, "categoryNotFound", "Kategorie nicht gefunden.");
         repository.Remove(category);
         await repository.SaveAsync(cancellationToken);
     }
@@ -465,7 +465,7 @@ public sealed class LibraryService(
     {
         if (file.ProjectFileId is not null)
         {
-            throw new AppException(ErrorKind.Forbidden, "Diese Datei gehört zu einem Projekt und wird dort verwaltet.");
+            throw new AppException(ErrorKind.Forbidden, "belongsToProject", "Diese Datei gehört zu einem Projekt und wird dort verwaltet.");
         }
     }
 
@@ -515,7 +515,7 @@ public sealed class LibraryService(
 
         if (parsers.Any(p => string.Equals(p.Extension, typed, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Dateiendung darf sich nicht ändern.");
+            throw new AppException(ErrorKind.Invalid, "extensionChange", "Die Dateiendung darf sich nicht ändern.");
         }
 
         return name + extension;

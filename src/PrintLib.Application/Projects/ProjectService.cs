@@ -59,7 +59,7 @@ public sealed class ProjectService(
 
     public async Task<Project> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await repository.FindAsync(Owner, id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Projekt nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "projectNotFound", "Projekt nicht gefunden.");
 
     public async Task<Project> CreateAsync(CreateProjectRequest request, CancellationToken cancellationToken)
     {
@@ -83,13 +83,13 @@ public sealed class ProjectService(
         if (request.CategoryId is { } category
             && (await library.ListCategoriesAsync(Owner, cancellationToken)).All(c => c.Id != category))
         {
-            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+            throw new AppException(ErrorKind.Invalid, "categoryUnknown", "Die Kategorie gibt es nicht.");
         }
 
         if (request.CoverFileId is { } cover
             && (await repository.FindFileAsync(project.Id, cover, cancellationToken)) is not { DeletedAtUtc: null })
         {
-            throw new AppException(ErrorKind.Invalid, "Das Titelbild muss eine Datei des Projekts sein.");
+            throw new AppException(ErrorKind.Invalid, "coverInvalid", "Das Titelbild muss eine Datei des Projekts sein.");
         }
 
         var tagNames = (request.Tags ?? [])
@@ -140,7 +140,7 @@ public sealed class ProjectService(
         var folders = await repository.ListFoldersAsync(project.Id, cancellationToken);
         if (path.Length > 0 && !folders.Any(f => Same(f.Path, path)))
         {
-            throw new AppException(ErrorKind.NotFound, "Ordner nicht gefunden.");
+            throw new AppException(ErrorKind.NotFound, "folderNotFound", "Ordner nicht gefunden.");
         }
 
         var files = await repository.ListFilesAsync(project.Id, trashed: false, cancellationToken);
@@ -171,13 +171,13 @@ public sealed class ProjectService(
         var path = LibraryPath.Folder(request.Path);
         if (path.Length == 0)
         {
-            throw new AppException(ErrorKind.Invalid, "Bitte einen Ordnernamen angeben.");
+            throw new AppException(ErrorKind.Invalid, "folderNameRequired", "Bitte einen Ordnernamen angeben.");
         }
 
         var folders = await repository.ListFoldersAsync(project.Id, cancellationToken);
         if (folders.Any(f => Same(f.Path, path)))
         {
-            throw new AppException(ErrorKind.Conflict, "Diesen Ordner gibt es schon.");
+            throw new AppException(ErrorKind.Conflict, "folderExists", "Diesen Ordner gibt es schon.");
         }
 
         EnsureFolders(project.Id, folders, path);
@@ -194,22 +194,22 @@ public sealed class ProjectService(
         var folders = (await repository.ListFoldersAsync(project.Id, cancellationToken)).ToList();
         if (path.Length == 0 || target.Length == 0)
         {
-            throw new AppException(ErrorKind.Invalid, "Bitte einen Ordnernamen angeben.");
+            throw new AppException(ErrorKind.Invalid, "folderNameRequired", "Bitte einen Ordnernamen angeben.");
         }
 
         if (!folders.Any(f => Same(f.Path, path)))
         {
-            throw new AppException(ErrorKind.NotFound, "Ordner nicht gefunden.");
+            throw new AppException(ErrorKind.NotFound, "folderNotFound", "Ordner nicht gefunden.");
         }
 
         if (Same(path, target) || IsInside(target, path))
         {
-            throw new AppException(ErrorKind.Invalid, "Ein Ordner kann nicht in sich selbst liegen.");
+            throw new AppException(ErrorKind.Invalid, "folderIntoItself", "Ein Ordner kann nicht in sich selbst liegen.");
         }
 
         if (folders.Any(f => Same(f.Path, target)))
         {
-            throw new AppException(ErrorKind.Conflict, "Diesen Ordner gibt es schon.");
+            throw new AppException(ErrorKind.Conflict, "folderExists", "Diesen Ordner gibt es schon.");
         }
 
         var inside = folders.Where(f => Same(f.Path, path) || IsInside(f.Path, path)).ToList();
@@ -238,7 +238,7 @@ public sealed class ProjectService(
         var folders = await repository.ListFoldersAsync(project.Id, cancellationToken);
         if (folder.Length == 0 || !folders.Any(f => Same(f.Path, folder)))
         {
-            throw new AppException(ErrorKind.NotFound, "Ordner nicht gefunden.");
+            throw new AppException(ErrorKind.NotFound, "folderNotFound", "Ordner nicht gefunden.");
         }
 
         var files = (await repository.ListFilesAsync(project.Id, trashed: false, cancellationToken))
@@ -267,7 +267,7 @@ public sealed class ProjectService(
 
         var parser = parsers.FirstOrDefault(p => p.Extension == extension);
         ModelInfo? info = null;
-        string? warning = null;
+        Localized? warning = null;
         if (parser is not null)
         {
             await using var stream = staged.OpenRead();
@@ -277,7 +277,7 @@ public sealed class ProjectService(
             }
             catch (InvalidModelException exception)
             {
-                warning = $"{name}: {exception.Message} Die Datei ist gespeichert, aber ohne Vorschau.";
+                warning = new Localized("modelStoredWithoutPreview", ErrorArgs.From(new { name, reason = exception.Reason }));
             }
         }
 
@@ -351,7 +351,7 @@ public sealed class ProjectService(
         var others = await repository.ListFilesAsync(project.Id, trashed: false, cancellationToken);
         if (others.Any(f => f.Id != file.Id && Same(f.Folder, folder) && string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AppException(ErrorKind.Conflict, "In diesem Ordner gibt es schon eine Datei mit diesem Namen.");
+            throw new AppException(ErrorKind.Conflict, "fileNameTaken", "In diesem Ordner gibt es schon eine Datei mit diesem Namen.");
         }
 
         EnsureFolders(project.Id, await repository.ListFoldersAsync(project.Id, cancellationToken), folder);
@@ -386,7 +386,7 @@ public sealed class ProjectService(
         var file = await repository.FindFileAsync(project.Id, fileId, cancellationToken);
         if (file is not { DeletedAtUtc: not null })
         {
-            throw new AppException(ErrorKind.NotFound, "Die Datei liegt nicht im Papierkorb.");
+            throw new AppException(ErrorKind.NotFound, "notInTrash", "Die Datei liegt nicht im Papierkorb.");
         }
 
         var folders = await repository.ListFoldersAsync(project.Id, cancellationToken);
@@ -424,7 +424,7 @@ public sealed class ProjectService(
         var file = await repository.FindFileAsync(project.Id, fileId, cancellationToken);
         if (file is not { DeletedAtUtc: not null })
         {
-            throw new AppException(ErrorKind.NotFound, "Die Datei liegt nicht im Papierkorb.");
+            throw new AppException(ErrorKind.NotFound, "notInTrash", "Die Datei liegt nicht im Papierkorb.");
         }
 
         repository.Remove(file);
@@ -457,7 +457,7 @@ public sealed class ProjectService(
         var project = await GetAsync(id, cancellationToken);
         var file = await FindActiveFileAsync(project.Id, fileId, cancellationToken);
         var stream = storage.OpenRead(StorageRoot.LibraryKey, file.StoredPath)
-            ?? throw new AppException(ErrorKind.NotFound, "Die Datei ist nicht mehr vorhanden.");
+            ?? throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
         return (stream, file.Name);
     }
 
@@ -476,7 +476,7 @@ public sealed class ProjectService(
             .ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
         if (list.Count == 0 || list.Count > MaximumArchiveFiles)
         {
-            throw new AppException(ErrorKind.Invalid, $"Bitte 1 bis {MaximumArchiveFiles} Dateien wählen.");
+            throw new AppException(ErrorKind.Invalid, "selectionSize", $"Bitte 1 bis {MaximumArchiveFiles} Dateien wählen.", new { max = MaximumArchiveFiles });
         }
 
         // Inside a folder the names start at that folder, so that the ZIP has no empty top levels.
@@ -588,7 +588,7 @@ public sealed class ProjectService(
         if ((await repository.ListAsync(Owner, cancellationToken))
             .Any(p => p.Id != except && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AppException(ErrorKind.Conflict, "Ein Projekt mit diesem Namen gibt es schon.");
+            throw new AppException(ErrorKind.Conflict, "projectNameTaken", "Ein Projekt mit diesem Namen gibt es schon.");
         }
     }
 
@@ -599,7 +599,7 @@ public sealed class ProjectService(
     private async Task<ProjectFile> FindActiveFileAsync(Guid projectId, Guid fileId, CancellationToken cancellationToken) =>
         await repository.FindFileAsync(projectId, fileId, cancellationToken) is { DeletedAtUtc: null } file
             ? file
-            : throw new AppException(ErrorKind.NotFound, "Datei nicht gefunden.");
+            : throw new AppException(ErrorKind.NotFound, "fileNotFound", "Datei nicht gefunden.");
 
     private static IEnumerable<ProjectFileInfo> Describe(IEnumerable<ProjectFile> files, Dictionary<Guid, ModelLink> models) =>
         files.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(f =>

@@ -40,7 +40,7 @@ public sealed class DirectoryScanner : IDirectoryScanner
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                Add(found, root, next.Directory, "Das Verzeichnis konnte nicht gelesen werden.");
+                Add(found, root, next.Directory, new Localized("directoryUnreadable", ErrorArgs.From(null)));
                 continue;
             }
 
@@ -61,7 +61,7 @@ public sealed class DirectoryScanner : IDirectoryScanner
 
                     if (Follow(root, entry) is not { } resolved)
                     {
-                        Add(found, root, entry, "Der symbolische Link zeigt aus der Import-Wurzel heraus oder ins Leere.");
+                        Add(found, root, entry, new Localized("symlinkOutside", ErrorArgs.From(null)));
                         continue;
                     }
 
@@ -80,7 +80,7 @@ public sealed class DirectoryScanner : IDirectoryScanner
                     // A backslash is a valid character on Linux but would be read as a separator elsewhere.
                     var bad = OperatingSystem.IsWindows() || !target.Name.Contains('\\', StringComparison.Ordinal)
                         ? null
-                        : "Der Dateiname enthält einen Backslash.";
+                        : new Localized("backslashInName", ErrorArgs.From(null));
                     Add(found, root, target, bad);
                 }
             }
@@ -101,7 +101,7 @@ public sealed class DirectoryScanner : IDirectoryScanner
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new AppException(ErrorKind.Invalid, "Das Verzeichnis konnte nicht gelesen werden.");
+            throw new AppException(ErrorKind.Invalid, "directoryUnreadable", "Das Verzeichnis konnte nicht gelesen werden.");
         }
     }
 
@@ -111,11 +111,11 @@ public sealed class DirectoryScanner : IDirectoryScanner
             Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(root.FullPath, ImportPath.Folder(root, folder)))));
         if (!directory.Exists)
         {
-            throw new AppException(ErrorKind.NotFound, "Das Verzeichnis gibt es nicht.");
+            throw new AppException(ErrorKind.NotFound, "directoryMissing", "Das Verzeichnis gibt es nicht.");
         }
 
         return PassesLink(root, directory.FullName)
-            ? throw new AppException(ErrorKind.Forbidden, "Das Verzeichnis ist über einen symbolischen Link erreichbar.")
+            ? throw new AppException(ErrorKind.Forbidden, "directorySymlink", "Das Verzeichnis ist über einen symbolischen Link erreichbar.")
             : directory;
     }
 
@@ -166,7 +166,7 @@ public sealed class DirectoryScanner : IDirectoryScanner
         (settings.ExcludeHidden && IsHidden(entry))
         || settings.ExcludePatterns.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, entry.Name));
 
-    private static void Add(SortedDictionary<string, ScanItem> found, StorageRoot root, FileSystemInfo entry, string? problem)
+    private static void Add(SortedDictionary<string, ScanItem> found, StorageRoot root, FileSystemInfo entry, Localized? problem)
     {
         var relative = Path.GetRelativePath(root.FullPath, entry.FullName).Replace(Path.DirectorySeparatorChar, '/');
         found[relative] = new ScanItem(relative, problem);

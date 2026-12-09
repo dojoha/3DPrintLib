@@ -34,7 +34,7 @@ public sealed class UserAdminService(
         var user = await GetAsync(id, cancellationToken);
         if (id == currentUser.Id && (!request.IsAdmin || request.IsDisabled))
         {
-            throw new AppException(ErrorKind.Conflict, "Du kannst dir nicht selbst die Admin-Rechte entziehen oder dich sperren.");
+            throw new AppException(ErrorKind.Conflict, "selfLockout", "Du kannst dir nicht selbst die Admin-Rechte entziehen oder dich sperren.");
         }
 
         await EnsureAdminRemainsAsync(user, request.IsAdmin && !request.IsDisabled, cancellationToken);
@@ -55,7 +55,7 @@ public sealed class UserAdminService(
         var user = await GetAsync(id, cancellationToken);
         if (id == currentUser.Id)
         {
-            throw new AppException(ErrorKind.Conflict, "Du kannst dein eigenes Konto nicht löschen.");
+            throw new AppException(ErrorKind.Conflict, "selfDelete", "Du kannst dein eigenes Konto nicht löschen.");
         }
 
         await EnsureAdminRemainsAsync(user, staysActiveAdmin: false, cancellationToken);
@@ -71,7 +71,7 @@ public sealed class UserAdminService(
 
     private async Task<UserAccount> GetAsync(Guid id, CancellationToken cancellationToken) =>
         await users.FindByIdAsync(id, cancellationToken)
-        ?? throw new AppException(ErrorKind.NotFound, "Benutzer nicht gefunden.");
+        ?? throw new AppException(ErrorKind.NotFound, "userNotFound", "Benutzer nicht gefunden.");
 
     private async Task EnsureAdminRemainsAsync(UserAccount user, bool staysActiveAdmin, CancellationToken cancellationToken)
     {
@@ -79,7 +79,7 @@ public sealed class UserAdminService(
             && !staysActiveAdmin
             && await users.CountActiveAdminsAsync(cancellationToken) <= 1)
         {
-            throw new AppException(ErrorKind.Conflict, "Mindestens ein aktiver Admin muss bleiben.");
+            throw new AppException(ErrorKind.Conflict, "lastAdmin", "Mindestens ein aktiver Admin muss bleiben.");
         }
     }
 }
