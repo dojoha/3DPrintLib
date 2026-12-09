@@ -48,8 +48,8 @@ export default function App() {
         <nav aria-label="Hauptnavigation">
           <span className="brand">3DPrintLib</span>
           <NavLink to="/">Bibliothek</NavLink>
-          <NavLink to="/import">Import</NavLink>
           <NavLink to="/filamente">Filamente</NavLink>
+          <NavLink to="/import">Import</NavLink>
           <NavLink to="/drucke">Drucke</NavLink>
           <NavLink to="/einstellungen">Einstellungen</NavLink>
           {user.isAdmin && <NavLink to="/benutzer">Benutzer</NavLink>}
