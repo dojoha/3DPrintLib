@@ -26,3 +26,5 @@ Datenbankmigrationen laufen beim Start automatisch.
 Die Daten liegen in den Docker-Volumes `db-data`, `library-data`, `thumbnail-data` und `key-data` (oder im Verzeichnis `LIBRARY_HOST_PATH`). Alles zusammen sichern; ohne `key-data` sind bestehende Anmeldungen ungültig.
 
 Dokumentation: <https://github.com/OWNER/REPOSITORY/tree/master/docs>
+
+Ausführliche Anleitung: docs/09-installation.md im Repository.

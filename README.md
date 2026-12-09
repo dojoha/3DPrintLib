@@ -7,7 +7,7 @@ und Druckhistorie folgen.
 
 ## Installation aus einem Release
 
-Für Anwender ohne Quelltext: Auf der Seite *Releases* das Archiv `printlib-<version>.zip` laden, entpacken und `./install.sh` ausführen. Das Skript richtet `.env` mit zufälligen Passwörtern ein und startet das fertige Image von ghcr.io. Einzelheiten: [deploy/README.md](deploy/README.md). Ein Release entsteht mit `git tag v1.0.0 && git push origin v1.0.0` (Workflow `release.yml`).
+Für Anwender ohne Quelltext: Auf der Seite *Releases* das Archiv `printlib-<version>.zip` laden, entpacken und `./install.sh` ausführen. Das Skript richtet `.env` mit zufälligen Passwörtern ein und startet das fertige Image von ghcr.io. Schritt-für-Schritt-Anleitung mit Sicherung, Update und Fehlersuche: [docs/09-installation.md](docs/09-installation.md). Ein Release entsteht mit `git tag v1.0.0 && git push origin v1.0.0` (Workflow `release.yml`).
 
 ## Betrieb mit Docker (aus dem Quelltext)
 
