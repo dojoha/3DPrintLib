@@ -95,6 +95,19 @@ public sealed class ProjectApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task ARelativePathAsFileNameIsReducedToTheName()
+    {
+        using var client = await NewUserAsync();
+        var project = await CreateAsync(client, "Ordnerupload");
+
+        // Browsers send the relative path of a folder upload as the file name.
+        var uploaded = await UploadAsync(client, project.Id, Encoding.UTF8.GetBytes("x"), "Artemis II - Orion/files/Info.txt", "files");
+
+        uploaded.File.Name.Should().Be("Info.txt");
+        (await ListAsync(client, project.Id, "files")).Files.Select(f => f.Name).Should().Equal("Info.txt");
+    }
+
+    [Fact]
     public async Task ModelsAppearInTheLibraryButNotInItsFolders()
     {
         using var client = await NewUserAsync();

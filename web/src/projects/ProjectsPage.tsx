@@ -193,7 +193,11 @@ export default function ProjectsPage() {
 
   function chosen(list: FileList | null) {
     if (!project || !list?.length) return;
-    const entries: Entry[] = [...list].map((file) => ({
+    // Hidden and system files (.DS_Store, Thumbs.db, …) are not part of a project.
+    const usable = [...list].filter(
+      (file) => !file.name.startsWith('.') && !/^(thumbs\.db|desktop\.ini)$/i.test(file.name),
+    );
+    const entries: Entry[] = usable.map((file) => ({
       file,
       folder: [folder, ...parentsOf(file)].filter(Boolean).join('/'),
       projectId: project.id,

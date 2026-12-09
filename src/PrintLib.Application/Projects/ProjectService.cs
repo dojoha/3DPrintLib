@@ -257,7 +257,8 @@ public sealed class ProjectService(
         Guid id, Stream content, string fileName, string? folder, CancellationToken cancellationToken)
     {
         var project = await GetAsync(id, cancellationToken);
-        var name = LibraryPath.FileName(fileName);
+        // Browsers may send the relative path of a folder upload as the file name.
+        var name = LibraryPath.FileName(fileName.Split('/', '\\')[^1]);
         var target = LibraryPath.Folder(folder);
         var extension = StoredExtension(name);
 
