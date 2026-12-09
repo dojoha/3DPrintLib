@@ -12,6 +12,7 @@ import {
   type LibraryConfig,
   statusNames,
 } from './types';
+import AssignDialog from './AssignDialog';
 import FolderTree, { type Selection, type Source } from './FolderTree';
 import GroupTree, { type Groups, none } from './GroupTree';
 import LoadMore from './LoadMore';
@@ -38,6 +39,8 @@ export default function LibraryPage() {
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [downloading, setDownloading] = useState(false);
+  const [assigning, setAssigning] = useState(false);
+  const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
   const [treeMode, setTreeMode] = useState<TreeMode>(() => {
     const saved = localStorage.getItem('treeMode');
@@ -320,6 +323,16 @@ export default function LibraryPage() {
           >
             Auswahl herunterladen
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setNotice('');
+              setAssigning(true);
+            }}
+            disabled={!selected.size}
+          >
+            Kategorie / Tags zuweisen
+          </button>
           <span role="status">{selected.size ? `${selected.size} ausgewählt` : ''}</span>
         </div>
 
@@ -362,6 +375,7 @@ export default function LibraryPage() {
           </p>
         )}
         <p role="status">{total} Dateien</p>
+        {notice && <p role="status">{notice}</p>}
 
         <ul ref={list} className={layout === 'tiles' ? 'tiles' : 'list'}>
           {files.map((file) => (
@@ -396,6 +410,20 @@ export default function LibraryPage() {
 
         {hasMore && <LoadMore key={files.length} onLoad={loadMore} />}
       </SplitPane>
+
+      {assigning && (
+        <AssignDialog
+          ids={[...selected]}
+          categories={categories}
+          tags={tags}
+          onClose={() => setAssigning(false)}
+          onDone={(count) => {
+            setAssigning(false);
+            setNotice(`${count.toLocaleString('de-DE')} Dateien geändert.`);
+            setRevision((r) => r + 1);
+          }}
+        />
+      )}
 
       {uploading && (
         <UploadDialog

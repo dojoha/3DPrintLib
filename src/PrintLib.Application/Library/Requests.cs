@@ -12,6 +12,11 @@ public sealed record UpdateFileRequest(
     IReadOnlyList<ExternalLink>? Links,
     PrintSettings? PrintSettings);
 
+/// <summary>Changes several files at once. Tags are added to the ones a file has; a category replaces the old one.</summary>
+/// <param name="SetCategory">Whether the category is changed at all; with a null CategoryId it removes it.</param>
+public sealed record AssignRequest(
+    IReadOnlyList<Guid> Ids, bool SetCategory, Guid? CategoryId, IReadOnlyList<string>? AddTags);
+
 public sealed record MoveFileRequest(string? Folder, string FileName);
 
 public sealed record CategoryRequest(string Name);

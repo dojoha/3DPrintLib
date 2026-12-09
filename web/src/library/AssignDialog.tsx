@@ -1,0 +1,103 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { api } from '../api';
+import type { Category } from './types';
+
+/** Gives all selected files a category and/or more tags. */
+export default function AssignDialog({
+  ids,
+  categories,
+  tags,
+  onClose,
+  onDone,
+}: {
+  ids: string[];
+  categories: Category[];
+  tags: string[];
+  onClose: () => void;
+  onDone: (count: number) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const listId = useId();
+  const [category, setCategory] = useState('');
+  const [tagText, setTagText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    dialog.current?.showModal?.();
+  }, []);
+
+  const addTags = tagText
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  async function assign() {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await api<{ files: number }>('POST', '/api/files/assign', {
+        ids,
+        setCategory: category !== '',
+        categoryId: category === '' || category === 'none' ? null : category,
+        addTags,
+      });
+      onDone(result.files);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <dialog ref={dialog} aria-labelledby="assign-title" onClose={onClose}>
+      <h2 id="assign-title">Kategorie und Tags zuweisen</h2>
+      <p>{ids.length.toLocaleString('de-DE')} Dateien ausgewählt.</p>
+      <div className="field">
+        <label htmlFor="assign-category">Kategorie</label>
+        <select id="assign-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">nicht ändern</option>
+          <option value="none">keine Kategorie</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <small>Eine Datei hat eine Kategorie; die bisherige wird ersetzt.</small>
+      </div>
+      <div className="field">
+        <label htmlFor="assign-tags">Tags hinzufügen (durch Komma getrennt)</label>
+        <input
+          id="assign-tags"
+          list={listId}
+          value={tagText}
+          onChange={(e) => setTagText(e.target.value)}
+        />
+        <datalist id={listId}>
+          {tags.map((t) => (
+            <option key={t} value={t} />
+          ))}
+        </datalist>
+        <small>Vorhandene Tags der Dateien bleiben erhalten.</small>
+      </div>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <div className="toolbar">
+        <button
+          type="button"
+          disabled={busy || (category === '' && addTags.length === 0)}
+          onClick={() => void assign()}
+        >
+          Zuweisen
+        </button>
+        <button type="button" disabled={busy} onClick={onClose}>
+          Abbrechen
+        </button>
+      </div>
+    </dialog>
+  );
+}

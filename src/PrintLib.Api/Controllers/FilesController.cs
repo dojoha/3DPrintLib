@@ -17,6 +17,11 @@ public sealed class FilesController(LibraryService library, IFileStorage storage
 
     /// <summary>Prepares a ZIP of several files. The browser cannot send its token with a plain download, so the
     /// result is a short-lived, unguessable address.</summary>
+    /// <summary>Gives several files a category and/or more tags.</summary>
+    [HttpPost("assign")]
+    public async Task<AssignedDto> Assign(AssignRequest request, CancellationToken cancellationToken) =>
+        new(await library.AssignAsync(request, cancellationToken));
+
     [HttpPost("archive")]
     public async Task<ArchiveDto> PrepareArchive(ArchiveRequest request, CancellationToken cancellationToken)
     {

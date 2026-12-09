@@ -85,6 +85,37 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task SeveralFilesGetACategoryAndMoreTagsAtOnce()
+    {
+        using var client = await NewUserAsync();
+        var (_, first) = await UploadAsync(client, TestModels.BinaryStl(), "a.stl");
+        var (_, second) = await UploadAsync(client, TestModels.BinaryStl("zwei"), "b.stl");
+        var created = await client.PostAsJsonAsync("/api/library/categories", new { name = "Haushalt" }, Ct);
+        var category = (await created.Content.ReadFromJsonAsync<CategoryDto>(Ct))!;
+        var ids = new[] { first.File!.Id, second.File!.Id };
+        (await client.PutAsJsonAsync($"/api/files/{ids[0]}", new { name = "a", description = "", notes = "", tags = new[] { "Alt" }, links = Array.Empty<string>(), printSettings = new { } }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var response = await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = true, categoryId = category.Id, addTags = new[] { "Neu", "alt", "Wand" } }, Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<AssignedDto>(Ct))!.Files.Should().Be(2);
+        var groups = (await client.GetFromJsonAsync<FileGroupsDto>("/api/library/groups", Json, Ct))!;
+        groups.Categories.Single().Files.Should().Be(2);
+        groups.Tags.Select(t => (t.Name, t.Files)).Should().Equal(("Alt", 2), ("Neu", 2), ("Wand", 2));
+
+        // Only tags: the category stays. Removing the category works as well.
+        (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = false, addTags = new[] { "Mehr" } }, Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SearchAsync(client, $"categoryId={category.Id}")).Total.Should().Be(2);
+        (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = true, categoryId = (Guid?)null }, Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SearchAsync(client, "withoutCategory=true")).Total.Should().Be(2);
+
+        (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = false }, Ct)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = true, categoryId = Guid.NewGuid() }, Ct)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/files/assign", new { ids = new[] { Guid.NewGuid() }, setCategory = false, addTags = new[] { "x" } }, Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task SeveralFilesCanBeDownloadedAsOneArchive()
     {
         using var client = await NewUserAsync();

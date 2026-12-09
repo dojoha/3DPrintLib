@@ -26,6 +26,7 @@ public sealed class LibraryService(
     public const int MaximumThumbnailBytes = 2 * 1024 * 1024;
     private const int MaximumThumbnailEdge = 2048;
     private const int MaximumTagLength = 50;
+    private const int MaximumTagsPerFile = 30;
 
     private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -186,6 +187,69 @@ public sealed class LibraryService(
         file.UpdatedAtUtc = UtcNow;
         await repository.SaveAsync(cancellationToken);
         return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>Gives all the given files a category and/or more tags. Returns the number of changed files.</summary>
+    public async Task<int> AssignAsync(AssignRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var ids = request.Ids.Distinct().ToList();
+        if (ids.Count is 0 or > Archive.MaximumFiles)
+        {
+            throw new AppException(ErrorKind.Invalid, $"Bitte 1 bis {Archive.MaximumFiles} Dateien auswählen.");
+        }
+
+        var tagNames = (request.AddTags ?? [])
+            .Select(t => t.Trim())
+            .Where(t => t.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (tagNames.Any(t => t.Length > MaximumTagLength))
+        {
+            throw new AppException(ErrorKind.Invalid, $"Ein Tag darf höchstens {MaximumTagLength} Zeichen haben.");
+        }
+
+        if (!request.SetCategory && tagNames.Count == 0)
+        {
+            throw new AppException(ErrorKind.Invalid, "Bitte eine Kategorie oder Tags angeben.");
+        }
+
+        if (request.SetCategory && request.CategoryId is { } category
+            && (await repository.ListCategoriesAsync(Owner, cancellationToken)).All(c => c.Id != category))
+        {
+            throw new AppException(ErrorKind.Invalid, "Die Kategorie gibt es nicht.");
+        }
+
+        var files = new List<LibraryFile>();
+        foreach (var id in ids)
+        {
+            files.Add(await GetAsync(id, cancellationToken));
+        }
+
+        var tags = await repository.GetOrCreateTagsAsync(Owner, tagNames, cancellationToken);
+        foreach (var file in files)
+        {
+            var missing = tags.Where(t => file.Tags.All(x => x.Id != t.Id)).ToList();
+            if (file.Tags.Count + missing.Count > MaximumTagsPerFile)
+            {
+                throw new AppException(ErrorKind.Invalid, $"\"{file.Name}\" bekäme mehr als {MaximumTagsPerFile} Tags.");
+            }
+        }
+
+        var now = UtcNow;
+        foreach (var file in files)
+        {
+            if (request.SetCategory)
+            {
+                file.CategoryId = request.CategoryId;
+            }
+
+            file.Tags.AddRange(tags.Where(t => file.Tags.All(x => x.Id != t.Id)));
+            file.UpdatedAtUtc = now;
+        }
+
+        await repository.SaveAsync(cancellationToken);
+        return files.Count;
     }
 
     public async Task<LibraryFile> MoveAsync(Guid id, MoveFileRequest request, CancellationToken cancellationToken)

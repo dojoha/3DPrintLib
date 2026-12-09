@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -53,4 +53,47 @@ it('downloads the selected files together', async () => {
   await vi.waitFor(() => expect(requests).toContain('POST /api/files/archive {"ids":["1","2"]}'));
   await userEvent.click(screen.getByRole('button', { name: 'Auswahl aufheben' }));
   expect(screen.queryByText('2 ausgewählt')).not.toBeInTheDocument();
+});
+
+it('assigns a category and tags to the selected files', async () => {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  const requests: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      requests.push(`${init?.method ?? 'GET'} ${path} ${(init?.body as string) ?? ''}`.trim());
+      const body = path.startsWith('/api/files/assign')
+        ? { files: 2 }
+        : path.startsWith('/api/files')
+          ? { items: [file('1', 'Halter'), file('2', 'Vase')], total: 2 }
+          : path.endsWith('/categories')
+            ? [{ id: 'c1', name: 'Haushalt' }]
+            : path.endsWith('/config')
+              ? { maximumUploadMegabytes: 50, previewWarningMegabytes: 50 }
+              : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <LibraryPage />
+    </MemoryRouter>,
+  );
+
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Halter auswählen' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vase auswählen' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Kategorie / Tags zuweisen' }));
+  const dialog = within(await screen.findByRole('dialog', { name: /zuweisen/ }));
+  await userEvent.selectOptions(dialog.getByLabelText('Kategorie'), 'Haushalt');
+  await userEvent.type(dialog.getByLabelText(/Tags hinzufügen/), 'Wand, Halter');
+  await userEvent.click(dialog.getByRole('button', { name: 'Zuweisen' }));
+
+  await vi.waitFor(() =>
+    expect(requests).toContain(
+      'POST /api/files/assign {"ids":["1","2"],"setCategory":true,"categoryId":"c1","addTags":["Wand","Halter"]}',
+    ),
+  );
+  expect(await screen.findByText('2 Dateien geändert.')).toBeInTheDocument();
 });
