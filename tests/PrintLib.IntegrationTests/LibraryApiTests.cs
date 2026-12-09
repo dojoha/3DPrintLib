@@ -109,6 +109,33 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task FilesAreGroupedByCategoryAndTagAndCanBeFilteredByNone()
+    {
+        using var client = await NewUserAsync();
+        var (_, first) = await UploadAsync(client, TestModels.BinaryStl(), "a.stl");
+        var (_, second) = await UploadAsync(client, TestModels.BinaryStl("zwei"), "b.stl");
+        await UploadAsync(client, TestModels.ThreeMf(), "c.3mf");
+        var created = await client.PostAsJsonAsync("/api/library/categories", new { name = "Haushalt" }, Ct);
+        var category = (await created.Content.ReadFromJsonAsync<CategoryDto>(Ct))!;
+        async Task EditAsync(Guid id, Guid? categoryId, params string[] tags) =>
+            (await client.PutAsJsonAsync($"/api/files/{id}", new { name = "x", description = "", notes = "", categoryId, tags, links = Array.Empty<string>(), printSettings = new { } }, Ct))
+                .StatusCode.Should().Be(HttpStatusCode.OK);
+        await EditAsync(first.File!.Id, category.Id, "Wand", "Halter");
+        await EditAsync(second.File!.Id, null, "Wand");
+
+        var groups = (await client.GetFromJsonAsync<FileGroupsDto>("/api/library/groups", Json, Ct))!;
+
+        groups.Categories.Select(c => (c.Name, c.Files)).Should().Equal(("Haushalt", 1));
+        groups.WithoutCategory.Should().Be(2);
+        groups.Tags.Select(t => (t.Name, t.Files)).Should().Equal(("Halter", 1), ("Wand", 2));
+        groups.WithoutTags.Should().Be(1);
+        (await SearchAsync(client, "withoutCategory=true")).Total.Should().Be(2);
+        (await SearchAsync(client, "withoutTags=true")).Total.Should().Be(1);
+        (await SearchAsync(client, "tags=Wand")).Total.Should().Be(2);
+        (await SearchAsync(client, "tags=Halter")).Items.Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task TagsCanBeRenamedMergedAndDeleted()
     {
         using var client = await NewUserAsync();

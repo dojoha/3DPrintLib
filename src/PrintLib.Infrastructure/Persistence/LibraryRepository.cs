@@ -30,6 +30,16 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             files = files.Where(f => f.CategoryId == category);
         }
 
+        if (query.WithoutCategory)
+        {
+            files = files.Where(f => f.CategoryId == null);
+        }
+
+        if (query.WithoutTags)
+        {
+            files = files.Where(f => !f.Tags.Any());
+        }
+
         if (query.Format is { } format)
         {
             files = files.Where(f => f.Format == format);
@@ -124,6 +134,22 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             .Distinct()
             .OrderBy(n => n)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<(Guid Id, string Name, int Files)>> ListCategoryUsageAsync(
+        Guid ownerId, CancellationToken cancellationToken)
+    {
+        var usage = await db.Categories.Where(c => c.OwnerId == ownerId)
+            .Select(c => new { c.Id, c.Name, Files = db.Files.Count(f => f.CategoryId == c.Id) })
+            .OrderBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+        return [.. usage.Select(c => (c.Id, c.Name, c.Files))];
+    }
+
+    public Task<int> CountWithoutCategoryAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        db.Files.CountAsync(f => f.OwnerId == ownerId && f.CategoryId == null, cancellationToken);
+
+    public Task<int> CountWithoutTagsAsync(Guid ownerId, CancellationToken cancellationToken) =>
+        db.Files.CountAsync(f => f.OwnerId == ownerId && !f.Tags.Any(), cancellationToken);
 
     public async Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(
         Guid ownerId, CancellationToken cancellationToken)

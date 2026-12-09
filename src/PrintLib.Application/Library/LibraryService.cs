@@ -317,6 +317,13 @@ public sealed class LibraryService(
     public Task<IReadOnlyList<string>> ListTagsAsync(CancellationToken cancellationToken) =>
         repository.ListTagsAsync(Owner, cancellationToken);
 
+    /// <summary>The groups of the tree view by category and by tag, with the number of files in each.</summary>
+    public async Task<FileGroups> ListGroupsAsync(CancellationToken cancellationToken) => new(
+        await repository.ListCategoryUsageAsync(Owner, cancellationToken),
+        await repository.CountWithoutCategoryAsync(Owner, cancellationToken),
+        await repository.ListTagUsageAsync(Owner, cancellationToken),
+        await repository.CountWithoutTagsAsync(Owner, cancellationToken));
+
     public Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(CancellationToken cancellationToken) =>
         repository.ListTagUsageAsync(Owner, cancellationToken);
 

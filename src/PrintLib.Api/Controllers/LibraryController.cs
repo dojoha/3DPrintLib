@@ -22,6 +22,17 @@ public sealed class LibraryController(LibraryService library, IOptions<LibraryOp
     [HttpGet("tags")]
     public Task<IReadOnlyList<string>> Tags(CancellationToken cancellationToken) => library.ListTagsAsync(cancellationToken);
 
+    [HttpGet("groups")]
+    public async Task<FileGroupsDto> Groups(CancellationToken cancellationToken)
+    {
+        var groups = await library.ListGroupsAsync(cancellationToken);
+        return new FileGroupsDto(
+            groups.Categories.Select(c => new CategoryGroupDto(c.Id, c.Name, c.Files)),
+            groups.WithoutCategory,
+            groups.Tags.Select(t => new TagDto(t.Name, t.Files)),
+            groups.WithoutTags);
+    }
+
     [HttpGet("tags/usage")]
     public async Task<IEnumerable<TagDto>> TagUsage(CancellationToken cancellationToken) =>
         (await library.ListTagUsageAsync(cancellationToken)).Select(t => new TagDto(t.Name, t.Files));

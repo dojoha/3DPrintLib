@@ -11,8 +11,17 @@ public sealed record FileQuery(
     string? Folder = null,
     string? Root = null,
     bool Direct = false,
+    bool WithoutCategory = false,
+    bool WithoutTags = false,
     int Page = 1,
     int PageSize = 48);
+
+/// <summary>Counts for the tree view. A file with several tags is counted in each of them.</summary>
+public sealed record FileGroups(
+    IReadOnlyList<(Guid Id, string Name, int Files)> Categories,
+    int WithoutCategory,
+    IReadOnlyList<(string Name, int Files)> Tags,
+    int WithoutTags);
 
 /// <summary>A root with the folders that contain own files, including their parents.</summary>
 public sealed record FolderSource(string Root, IReadOnlyList<string> Folders);
@@ -44,6 +53,13 @@ public interface ILibraryRepository
     Task<IReadOnlyList<Tag>> GetOrCreateTagsAsync(Guid ownerId, IReadOnlyList<string> names, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    /// <summary>All categories of the user with the number of files in them.</summary>
+    Task<IReadOnlyList<(Guid Id, string Name, int Files)>> ListCategoryUsageAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    Task<int> CountWithoutCategoryAsync(Guid ownerId, CancellationToken cancellationToken);
+
+    Task<int> CountWithoutTagsAsync(Guid ownerId, CancellationToken cancellationToken);
 
     /// <summary>All tags of the user with the number of files that carry them.</summary>
     Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(Guid ownerId, CancellationToken cancellationToken);

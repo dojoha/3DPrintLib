@@ -13,9 +13,18 @@ import {
   statusNames,
 } from './types';
 import FolderTree, { type Selection, type Source } from './FolderTree';
+import GroupTree, { type Groups, none } from './GroupTree';
 import LoadMore from './LoadMore';
 import UploadDialog from './UploadDialog';
 import { lastView, useFiles } from './useFiles';
+
+type TreeMode = 'folders' | 'categories' | 'tags';
+
+const treeModes: [TreeMode, string][] = [
+  ['folders', 'Verzeichnisse'],
+  ['categories', 'Kategorien'],
+  ['tags', 'Tags'],
+];
 
 export default function LibraryPage() {
   // Filters live in the address, so that "back" from a file keeps them.
@@ -29,6 +38,11 @@ export default function LibraryPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [downloading, setDownloading] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [treeMode, setTreeMode] = useState<TreeMode>(() => {
+    const saved = localStorage.getItem('treeMode');
+    return saved === 'categories' || saved === 'tags' ? saved : 'folders';
+  });
+  const [groups, setGroups] = useState<Groups | null>(null);
   const [layout, setLayout] = useState(() => localStorage.getItem('layout') ?? 'tiles');
 
   const root = params.get('root') ?? '';
@@ -102,8 +116,10 @@ export default function LibraryPage() {
       api<string[]>('GET', '/api/library/tags'),
       api<Category[]>('GET', '/api/library/categories'),
       api<LibraryConfig>('GET', '/api/library/config'),
+      api<Groups>('GET', '/api/library/groups'),
     ])
-      .then(([f, t, c, config]) => {
+      .then(([f, t, c, config, g]) => {
+        setGroups(g);
         setSources(f);
         setTags(t);
         setCategories(c);
@@ -151,6 +167,68 @@ export default function LibraryPage() {
     }
   }
 
+  /** The entries that belong to the tree: another way of grouping starts without any of them. */
+  const treeParams = [
+    'root',
+    'folder',
+    'subfolders',
+    'categoryId',
+    'tags',
+    'withoutCategory',
+    'withoutTags',
+  ];
+
+  function changeTreeMode(next: TreeMode) {
+    localStorage.setItem('treeMode', next);
+    setTreeMode(next);
+    toTop();
+    setParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        for (const name of treeParams) params.delete(name);
+        return params;
+      },
+      { replace: true },
+    );
+  }
+
+  function openGroup(id: string) {
+    toTop();
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const name of treeParams) next.delete(name);
+        if (id === none) next.set(treeMode === 'tags' ? 'withoutTags' : 'withoutCategory', 'true');
+        else if (id) next.set(treeMode === 'tags' ? 'tags' : 'categoryId', id);
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  const groupTree = (() => {
+    if (!groups || treeMode === 'folders') return null;
+    const byTag = treeMode === 'tags';
+    const selectedId = params.get(byTag ? 'withoutTags' : 'withoutCategory')
+      ? none
+      : (params.get(byTag ? 'tags' : 'categoryId') ?? '');
+    return (
+      <GroupTree
+        key={treeMode}
+        label={byTag ? 'Tags' : 'Kategorien'}
+        all={groups.categories.reduce((sum, c) => sum + c.files, groups.withoutCategory)}
+        groups={
+          byTag
+            ? groups.tags.map((t) => ({ key: t.name, name: t.name, files: t.files }))
+            : groups.categories.map((c) => ({ key: c.id, name: c.name, files: c.files }))
+        }
+        withoutCount={byTag ? groups.withoutTags : groups.withoutCategory}
+        selectedId={selectedId}
+        onSelect={openGroup}
+      />
+    );
+  })();
+
   function changeLayout(next: string) {
     localStorage.setItem('layout', next);
     setLayout(next);
@@ -176,7 +254,25 @@ export default function LibraryPage() {
       <SplitPane
         storageKey="treeWidth"
         initial={20}
-        side={<FolderTree sources={sources} selected={{ root, folder }} onSelect={openFolder} />}
+        side={
+          <>
+            <div className="toolbar" role="group" aria-label="Baum gruppieren nach">
+              {treeModes.map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={treeMode === mode}
+                  onClick={() => changeTreeMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {groupTree ?? (
+              <FolderTree sources={sources} selected={{ root, folder }} onSelect={openFolder} />
+            )}
+          </>
+        }
       >
         <div className="toolbar">
           <button type="button" onClick={() => setUploading(true)}>

@@ -49,6 +49,11 @@ public sealed record ArchiveRequest(IReadOnlyList<Guid> Ids);
 
 public sealed record ArchiveDto(string Path, int Files);
 
+public sealed record CategoryGroupDto(Guid Id, string Name, int Files);
+
+public sealed record FileGroupsDto(
+    IEnumerable<CategoryGroupDto> Categories, int WithoutCategory, IEnumerable<TagDto> Tags, int WithoutTags);
+
 public sealed record TagDto(string Name, int Files);
 
 public sealed record RenameTagRequest(string Name, string NewName);

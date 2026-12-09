@@ -212,6 +212,13 @@ public sealed class ImportRunnerTests : IDisposable
 
         public Task<IReadOnlyList<string>> ListTagsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<(Guid Id, string Name, int Files)>> ListCategoryUsageAsync(Guid ownerId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<int> CountWithoutCategoryAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<int> CountWithoutTagsAsync(Guid ownerId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(Guid ownerId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
