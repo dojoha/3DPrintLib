@@ -6,14 +6,18 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Net.Http.Headers;
 using PrintLib.Api.Infrastructure;
 using PrintLib.Application.Library;
+using PrintLib.Application.Projects;
+using PrintLib.Domain.Library;
 
 namespace PrintLib.Api.Controllers;
 
 [ApiController]
 [Route("api/files")]
-public sealed class FilesController(LibraryService library, IFileStorage storage, IMemoryCache cache) : ControllerBase
+public sealed class FilesController(
+    LibraryService library, ProjectService projects, IFileStorage storage, IMemoryCache cache) : ControllerBase
 {
     private static readonly TimeSpan ArchiveLifetime = TimeSpan.FromMinutes(15);
+    private static readonly System.Text.RegularExpressions.Regex ArchiveName = new(@"^[A-Za-z0-9_-]{1,40}.zip$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
 
     /// <summary>Prepares a ZIP of several files. The browser cannot send its token with a plain download, so the
     /// result is a short-lived, unguessable address.</summary>
@@ -46,7 +50,7 @@ public sealed class FilesController(LibraryService library, IFileStorage storage
         Response.ContentType = "application/zip";
         Response.Headers.XContentTypeOptions = "nosniff";
         Response.Headers.CacheControl = "private, no-store";
-        Response.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileName = "bibliothek.zip" }.ToString();
+        Response.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileName = ArchiveName.IsMatch(fileName) ? fileName : "bibliothek.zip" }.ToString();
         await PrintLib.Application.Library.Archive.WriteAsync(Response.Body, entries, storage, cancellationToken);
     }
 
@@ -54,7 +58,15 @@ public sealed class FilesController(LibraryService library, IFileStorage storage
     public async Task<FileListDto> Search([FromQuery] FileQuery query, CancellationToken cancellationToken)
     {
         var page = await library.SearchAsync(query, cancellationToken);
-        return new FileListDto([.. page.Items.Select(FileDto.From)], page.Total);
+        // Models of projects show the project instead of a path.
+        var names = page.Items.Any(f => f.ProjectId is not null)
+            ? (await projects.ListAsync(cancellationToken)).ToDictionary(p => p.Project.Id, p => p.Project.Name)
+            : [];
+        return new FileListDto(
+            [.. page.Items.Select(f => f.ProjectId is { } id && names.TryGetValue(id, out var name)
+                ? FileDto.From(f) with { Path = $"Projekt: {name}" }
+                : FileDto.From(f))],
+            page.Total);
     }
 
     /// <summary>One file per request. 409 lists existing files with the same content.</summary>
@@ -75,11 +87,11 @@ public sealed class FilesController(LibraryService library, IFileStorage storage
 
     [HttpGet("{id:guid}")]
     public async Task<FileDetailDto> Get(Guid id, CancellationToken cancellationToken) =>
-        FileDetailDto.From(await library.GetAsync(id, cancellationToken));
+        await DetailAsync(await library.GetAsync(id, cancellationToken), cancellationToken);
 
     [HttpPut("{id:guid}")]
     public async Task<FileDetailDto> Update(Guid id, UpdateFileRequest request, CancellationToken cancellationToken) =>
-        FileDetailDto.From(await library.UpdateAsync(id, request, cancellationToken));
+        await DetailAsync(await library.UpdateAsync(id, request, cancellationToken), cancellationToken);
 
     [HttpPost("{id:guid}/move")]
     public async Task<FileDetailDto> Move(Guid id, MoveFileRequest request, CancellationToken cancellationToken) =>
@@ -113,6 +125,14 @@ public sealed class FilesController(LibraryService library, IFileStorage storage
         Response.Headers.CacheControl = v == version ? "private, max-age=31536000, immutable" : "private, no-cache";
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(content, "image/png", null, new EntityTagHeaderValue($"\"{version}\""));
+    }
+
+    private async Task<FileDetailDto> DetailAsync(LibraryFile file, CancellationToken cancellationToken)
+    {
+        var detail = FileDetailDto.From(file);
+        return await projects.DescribeModelAsync(file, cancellationToken) is var (projectId, name, folder, fileName)
+            ? detail with { Project = new ModelProjectDto(projectId, name, folder, fileName) }
+            : detail;
     }
 
     [HttpPut("{id:guid}/thumbnail")]

@@ -15,11 +15,12 @@ public sealed record FileDto(
     string? CategoryName,
     IReadOnlyList<string> Tags,
     string? ThumbnailVersion,
-    DateTime CreatedAtUtc)
+    DateTime CreatedAtUtc,
+    Guid? ProjectId = null)
 {
     public static FileDto From(LibraryFile f) => new(
-        f.Id, f.Name, LibraryService.DisplayPath(f), f.RootKey, f.Format, f.Status, f.SizeBytes,
-        f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc);
+        f.Id, f.Name, f.ProjectId is null ? LibraryService.DisplayPath(f) : "Projekt", f.RootKey, f.Format, f.Status, f.SizeBytes,
+        f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc, f.ProjectId);
 }
 
 public sealed record FileDetailDto(
@@ -31,7 +32,8 @@ public sealed record FileDetailDto(
     long TriangleCount,
     Dimensions? Dimensions,
     IReadOnlyDictionary<string, string> Metadata,
-    string Sha256)
+    string Sha256,
+    ModelProjectDto? Project = null)
 {
     public static FileDetailDto From(LibraryFile f) => new(
         FileDto.From(f), f.Description, f.Notes, f.Links, f.PrintSettings, f.TriangleCount, f.Dimensions, f.Metadata, f.Sha256);
@@ -63,3 +65,6 @@ public sealed record RenameTagRequest(string Name, string NewName);
 public sealed record LibraryConfigDto(int MaximumUploadMegabytes, int PreviewWarningMegabytes);
 
 public sealed record ThumbnailDto(string Version);
+
+/// <summary>Where a model lives if it belongs to a project.</summary>
+public sealed record ModelProjectDto(Guid ProjectId, string ProjectName, string Folder, string FileName);

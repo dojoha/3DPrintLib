@@ -52,7 +52,8 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
 
         if (query.Root is { } root)
         {
-            files = files.Where(f => f.RootKey == root);
+            // Browsing a folder: the models of projects are managed in their project.
+            files = files.Where(f => f.RootKey == root && f.ProjectFileId == null);
         }
 
         if (folderPrefix is not null)
@@ -102,7 +103,7 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
     public async Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(
         Guid ownerId, CancellationToken cancellationToken)
     {
-        var rows = await db.Files.Where(f => f.OwnerId == ownerId)
+        var rows = await db.Files.Where(f => f.OwnerId == ownerId && f.ProjectFileId == null)
             .Select(f => new { f.RootKey, f.RelativePath })
             .ToListAsync(cancellationToken);
         return [.. rows.Select(r => (r.RootKey, r.RelativePath))];

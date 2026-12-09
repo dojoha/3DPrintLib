@@ -102,6 +102,11 @@ public sealed class LibraryFile
     /// <summary>The content could not be drawn, so the background worker does not try again.</summary>
     public bool ThumbnailFailed { get; set; }
 
+    /// <summary>Set for the models of a project; they are managed there and not in a library folder.</summary>
+    public Guid? ProjectId { get; set; }
+
+    public Guid? ProjectFileId { get; set; }
+
     public required DateTime CreatedAtUtc { get; init; }
 
     public required DateTime UpdatedAtUtc { get; set; }

@@ -5,6 +5,7 @@ using PrintLib.Domain.Filaments;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
 using PrintLib.Domain.Printing;
+using PrintLib.Domain.Projects;
 using PrintLib.Domain.Users;
 using PrintLib.Infrastructure.Identity;
 
@@ -41,6 +42,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<SlicerToken> SlicerTokens => Set<SlicerToken>();
 
+    public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<ProjectFolder> ProjectFolders => Set<ProjectFolder>();
+
+    public DbSet<ProjectFile> ProjectFiles => Set<ProjectFile>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -49,6 +56,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         ImportModel.Configure(builder);
         FilamentModel.Configure(builder);
         PrintingModel.Configure(builder);
+        ProjectModel.Configure(builder);
 
         builder.Entity<RefreshToken>(token =>
         {

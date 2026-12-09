@@ -256,6 +256,7 @@ public sealed class LibraryService(
     {
         ArgumentNullException.ThrowIfNull(request);
         var file = await GetAsync(id, cancellationToken);
+        EnsureNotInProject(file);
         if (!storage.IsWritable(file.RootKey))
         {
             throw new AppException(ErrorKind.Forbidden, "Dieses Verzeichnis ist nur lesbar.");
@@ -311,6 +312,7 @@ public sealed class LibraryService(
     public async Task DeleteAsync(Guid id, bool deleteFile, CancellationToken cancellationToken)
     {
         var file = await GetAsync(id, cancellationToken);
+        EnsureNotInProject(file);
         if (deleteFile && file.RootKey != StorageRoot.LibraryKey)
         {
             throw new AppException(ErrorKind.Forbidden, "Dateien außerhalb der Bibliothek werden nicht gelöscht.");
@@ -457,6 +459,14 @@ public sealed class LibraryService(
             ?? throw new AppException(ErrorKind.NotFound, "Kategorie nicht gefunden.");
         repository.Remove(category);
         await repository.SaveAsync(cancellationToken);
+    }
+
+    private static void EnsureNotInProject(LibraryFile file)
+    {
+        if (file.ProjectFileId is not null)
+        {
+            throw new AppException(ErrorKind.Forbidden, "Diese Datei gehört zu einem Projekt und wird dort verwaltet.");
+        }
     }
 
     private static string DisplayPath(Guid ownerId, string rootKey, string path)
