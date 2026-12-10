@@ -350,6 +350,8 @@ button.danger:hover {
 }
 
 .import-tree {
+  width: min(48rem, 100%);
+  box-sizing: border-box;
   max-height: 18rem;
   overflow: auto;
   border: 1px solid ButtonBorder;
@@ -360,6 +362,7 @@ button.danger:hover {
 
 /* Options: a frame when open, label on the left and value on the right. */
 details.option-box[open] {
+  box-sizing: border-box;
   width: min(48rem, 100%);
   border: 1px solid ButtonBorder;
   border-radius: 0.25rem;
