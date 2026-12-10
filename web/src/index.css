@@ -429,8 +429,29 @@ form div.options > label {
   align-items: stretch;
 }
 
+/* 40 / 20 / 40: the main form dissolves so its two groups share the grid with the operations. */
 .edit-columns.with-move {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.edit-columns.with-move .edit-main,
+.edit-columns.with-move .edit-main .edit-layout {
+  display: contents;
+}
+
+.edit-columns.with-move .edit-main > :not(.edit-layout) {
+  grid-column: 1 / span 2;
+  justify-self: start;
+}
+
+.edit-columns.with-move .edit-move {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.edit-columns fieldset {
+  width: 100%;
+  margin: 0;
 }
 
 .edit-columns > form {
@@ -467,6 +488,12 @@ form div.options > label {
 
   .edit-columns.with-move {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edit-columns.with-move .edit-main > :not(.edit-layout),
+  .edit-columns.with-move .edit-move {
+    grid-column: auto;
+    grid-row: auto;
   }
 }
 
