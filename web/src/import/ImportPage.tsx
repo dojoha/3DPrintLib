@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../i18n/format';
+import ImportFolderTree from './ImportFolderTree';
 import { describeReason, type Localized } from '../i18n/problem';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -60,7 +61,6 @@ export default function ImportPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [root, setRoot] = useState('');
   const [folder, setFolder] = useState('');
-  const [subfolders, setSubfolders] = useState<string[]>([]);
   const [job, setJob] = useState<Job | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [error, setError] = useState('');
@@ -101,20 +101,6 @@ export default function ImportPage() {
       .catch(fail);
     void loadSources();
   }, [loadSources]);
-
-  useEffect(() => {
-    if (!root) return;
-    let active = true;
-    api<string[]>(
-      'GET',
-      `/api/import/roots/${encodeURIComponent(root)}/folders?path=${encodeURIComponent(folder)}`,
-    )
-      .then((names) => active && setSubfolders(names))
-      .catch(fail);
-    return () => {
-      active = false;
-    };
-  }, [root, folder]);
 
   // Progress by polling while the job is not finished.
   useEffect(() => {
@@ -206,28 +192,9 @@ export default function ImportPage() {
           </label>
 
           <p>
-            {t('import.directory')} <strong>{[root, ...segments].join(' / ')}</strong>{' '}
-            {folder && (
-              <button type="button" onClick={() => setFolder(segments.slice(0, -1).join('/'))}>
-                {t('import.up')}
-              </button>
-            )}
+            {t('import.directory')} <strong>{[root, ...segments].join(' / ')}</strong>
           </p>
-          <label>
-            {t('import.openSub')}
-            <select
-              value=""
-              disabled={subfolders.length === 0}
-              onChange={(e) => setFolder([...segments, e.target.value].join('/'))}
-            >
-              <option value="">
-                {subfolders.length ? t('import.choose') : t('import.noSubs')}
-              </option>
-              {subfolders.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <ImportFolderTree key={root} root={root} selected={folder} onSelect={setFolder} />
 
           <details>
             <summary>{t('import.options')}</summary>

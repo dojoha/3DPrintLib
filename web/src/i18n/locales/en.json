@@ -489,10 +489,6 @@
     "noRoots": "No model folder has been released for your account yet. An admin can do that under \"Users\".",
     "root": "Model folder",
     "directory": "Folder:",
-    "up": "One level up",
-    "openSub": "Open subfolder",
-    "choose": "choose …",
-    "noSubs": "no subfolders",
     "options": "Options",
     "depth": "Recursion depth (empty = unlimited)",
     "patterns": "Exclusion patterns (separated by commas, * and ? allowed)",
@@ -534,7 +530,8 @@
       "Skipped": "skipped",
       "Failed": "error",
       "Removed": "removed"
-    }
+    },
+    "folderTree": "Folder tree"
   },
   "viewer": {
     "iso": "Angled",

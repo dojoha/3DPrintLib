@@ -4,6 +4,8 @@ export interface TreeNode<T> {
   id: string;
   label: string;
   icon?: ReactNode;
+  /** Shows the triangle although the children are not known yet (they are loaded by onOpen). */
+  expandable?: boolean;
   children: T[];
 }
 
@@ -13,6 +15,7 @@ export default function Tree<T extends TreeNode<T>>({
   top,
   selectedId,
   openByDefault,
+  onOpen,
   onSelect,
 }: {
   label: string;
@@ -20,12 +23,17 @@ export default function Tree<T extends TreeNode<T>>({
   selectedId: string;
   openByDefault: (node: T) => boolean;
   onSelect: (node: T) => void;
+  /** Called when a node is opened. */
+  onOpen?: (node: T) => void;
 }) {
   // Only what the user opened or closed; the rest follows from the selection.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const isOpen = (node: T) => toggled[node.id] ?? openByDefault(node);
-  const setOpen = (node: T, open: boolean) =>
+  const canOpen = (node: T) => node.children.length > 0 || !!node.expandable;
+  const setOpen = (node: T, open: boolean) => {
     setToggled((current) => ({ ...current, [node.id]: open }));
+    if (open) onOpen?.(node);
+  };
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>, node: T) {
     const row = event.currentTarget;
@@ -38,11 +46,11 @@ export default function Tree<T extends TreeNode<T>>({
     else if (event.key === 'ArrowUp') rows[index - 1]?.focus();
     else if (event.key === 'Home') rows[0]?.focus();
     else if (event.key === 'End') rows.at(-1)?.focus();
-    else if (event.key === 'ArrowRight' && node.children.length) {
-      if (open) rows[index + 1]?.focus();
+    else if (event.key === 'ArrowRight' && canOpen(node)) {
+      if (open && node.children.length) rows[index + 1]?.focus();
       else setOpen(node, true);
     } else if (event.key === 'ArrowLeft') {
-      if (open && node.children.length) setOpen(node, false);
+      if (open && canOpen(node)) setOpen(node, false);
       else
         rows
           .slice(0, index)
@@ -56,7 +64,7 @@ export default function Tree<T extends TreeNode<T>>({
 
   function render(node: T, level: number) {
     const open = isOpen(node);
-    const parent = node.children.length > 0;
+    const parent = canOpen(node);
     return (
       <li key={node.id} role="none">
         <div

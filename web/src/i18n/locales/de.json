@@ -489,10 +489,6 @@
     "noRoots": "Für dein Konto ist noch kein Modell-Verzeichnis freigegeben. Ein Admin kann das unter „Benutzer“ tun.",
     "root": "Modell-Verzeichnis",
     "directory": "Verzeichnis:",
-    "up": "Eine Ebene höher",
-    "openSub": "Unterordner öffnen",
-    "choose": "wählen …",
-    "noSubs": "keine Unterordner",
     "options": "Optionen",
     "depth": "Rekursionstiefe (leer = unbegrenzt)",
     "patterns": "Ausschlussmuster (durch Komma getrennt, * und ? erlaubt)",
@@ -534,7 +530,8 @@
       "Skipped": "übersprungen",
       "Failed": "Fehler",
       "Removed": "entfernt"
-    }
+    },
+    "folderTree": "Ordnerbaum"
   },
   "viewer": {
     "iso": "Schräg",

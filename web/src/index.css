@@ -348,3 +348,12 @@ button.danger:hover {
   background: #8c0019;
   border-color: #8c0019;
 }
+
+.import-tree {
+  max-height: 18rem;
+  overflow: auto;
+  border: 1px solid ButtonBorder;
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+}

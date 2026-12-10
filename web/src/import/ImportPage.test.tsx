@@ -63,3 +63,47 @@ describe('ImportPage', () => {
     expect(posted).toMatchObject([{ rootKey: 'daten', dryRun: true }]);
   });
 });
+
+describe('ImportPage folder tree', () => {
+  it('loads the subfolders when a folder is opened and imports the chosen one', async () => {
+    const requests: string[] = [];
+    const posted: unknown[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((path: string, init?: RequestInit) => {
+        requests.push(path);
+        if (init?.method === 'POST') {
+          posted.push(JSON.parse(init.body as string));
+          return Promise.resolve(
+            json({
+              id: '1',
+              rootKey: 'daten',
+              folder: 'Drachen',
+              dryRun: true,
+              state: 'Completed',
+              found: 0,
+              imported: 0,
+              duplicates: 0,
+              skipped: 0,
+              failed: 0,
+              removed: 0,
+              entries: [],
+            }),
+          );
+        }
+        if (path === '/api/import/roots') return Promise.resolve(json([{ key: 'daten' }]));
+        if (path.includes('/folders?path=Drachen')) return Promise.resolve(json(['Klein']));
+        if (path.includes('/folders?path=')) return Promise.resolve(json(['Drachen', 'Vasen']));
+        return Promise.resolve(json([]));
+      }),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('treeitem', { name: /Drachen/ }));
+
+    expect(await screen.findByRole('treeitem', { name: /Klein/ })).toBeInTheDocument();
+    expect(requests).toContain('/api/import/roots/daten/folders?path=Drachen');
+    await userEvent.click(screen.getByRole('button', { name: 'Vorschau' }));
+    await vi.waitFor(() => expect(posted).toMatchObject([{ rootKey: 'daten', folder: 'Drachen' }]));
+  });
+});

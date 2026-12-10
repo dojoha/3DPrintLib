@@ -6,7 +6,7 @@ Vorhandene Sammlungen werden **an ihrem Platz referenziert**. Es wird nichts kop
 1. In `.env` bei `IMPORT_HOST_PATH` das Verzeichnis auf dem Docker-Host angeben, dann `docker compose up -d`.
    Es muss für UID 1654 lesbar sein.
 2. Als Admin unter **Benutzer** bei jedem Konto (auch dem eigenen) das Modell-Verzeichnis ankreuzen.
-3. Unter **Import** Verzeichnis wählen, **Vorschau** prüfen, dann **Importieren**.
+3. Unter **Import** im Ordnerbaum den Ordner anklicken, der importiert werden soll (samt Unterordnern; die Unterordner werden beim Aufklappen geladen), **Vorschau** prüfen, dann **Importieren**. Ohne Auswahl wird das ganze Modell-Verzeichnis durchsucht.
 
 Mehrere Modell-Verzeichnisse: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B.
 `default=/import/default;nas=/import/nas`. Die Verzeichnisse dürfen sich nicht überlappen. Der Name vor dem `=` (hier `default`) ist frei wählbar; er wird in der Oberfläche angezeigt und bei jeder importierten Datei gespeichert.
