@@ -49,5 +49,5 @@ dotnet ef migrations add <Name> -p src/PrintLib.Infrastructure -s src/PrintLib.I
 ```
 
 ## Noch offen
-Die Freigabe von Import-Wurzeln je Benutzer ([ADR 0003](adr/0003-datei-speicherkonzept.md)) folgt mit dem
+Die Freigabe von Modell-Verzeichnissen je Benutzer ([ADR 0003](adr/0003-datei-speicherkonzept.md)) folgt mit dem
 Verzeichnis-Import.

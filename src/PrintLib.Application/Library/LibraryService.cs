@@ -265,7 +265,7 @@ public sealed class LibraryService(
         if (file.RootKey != StorageRoot.LibraryKey
             && !(await imports.ListGrantsAsync(Owner, cancellationToken)).Contains(file.RootKey))
         {
-            throw new AppException(ErrorKind.Forbidden, "rootNoLongerShared", "Für diese Import-Wurzel besteht keine Freigabe mehr.");
+            throw new AppException(ErrorKind.Forbidden, "rootNoLongerShared", "Für dieses Modell-Verzeichnis besteht keine Freigabe mehr.");
         }
 
         var name = LibraryPath.FileName(WithExtension(request.FileName, Path.GetExtension(file.RelativePath)));

@@ -7,7 +7,7 @@ interface Roots {
   granted: string[];
 }
 
-/** Which import roots a user may import from. */
+/** Which model folders a user may import from. */
 export default function UserRoots({
   userId,
   email,

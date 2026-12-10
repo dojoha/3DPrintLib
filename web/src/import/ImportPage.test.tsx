@@ -50,7 +50,7 @@ describe('ImportPage', () => {
 
     renderPage();
 
-    expect(await screen.findByText(/noch keine Import-Wurzel freigegeben/)).toBeInTheDocument();
+    expect(await screen.findByText(/noch kein Modell-Verzeichnis freigegeben/)).toBeInTheDocument();
   });
 
   it('starts a preview as a dry run and shows the result', async () => {

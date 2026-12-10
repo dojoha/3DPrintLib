@@ -84,7 +84,7 @@ Werte in `.env` (Docker):
 | `THUMBNAIL_PARALLELISM` | automatisch | Gleichzeitig erzeugte Vorschaubilder (Kerne + 2) |
 | `THUMBNAIL_MAX_MB` | `256` | Größere Dateien bekommen kein Vorschaubild |
 | `WORKER_MEMORY_PERCENT` | `70` | Anteil des Arbeitsspeichers für die Hintergrunddienste |
-| `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Wurzeln, siehe ADR 0003 |
+| `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Modell-Verzeichnisse, siehe ADR 0003 |
 | `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |
 | `REGISTRATION_ENABLED` | `false` | Offene Registrierung |
@@ -238,7 +238,7 @@ Values in `.env` (Docker):
 | `THUMBNAIL_PARALLELISM` | automatic | Thumbnails generated concurrently (cores + 2) |
 | `THUMBNAIL_MAX_MB` | `256` | Larger files get no thumbnail |
 | `WORKER_MEMORY_PERCENT` | `70` | Share of memory for background services |
-| `IMPORT_ROOTS` | `default=/import/default` | Shared roots, see ADR 0003 |
+| `IMPORT_ROOTS` | `default=/import/default` | Shared model folders, see ADR 0003 |
 | `JWT_SIGNING_KEY` | – (required) | Signing key, at least 32 characters |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | empty | First admin |
 | `REGISTRATION_ENABLED` | `false` | Open registration |

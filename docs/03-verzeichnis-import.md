@@ -5,11 +5,11 @@ Vorhandene Sammlungen werden **an ihrem Platz referenziert**. Es wird nichts kop
 ## Einrichten
 1. In `.env` bei `IMPORT_HOST_PATH` das Verzeichnis auf dem Docker-Host angeben, dann `docker compose up -d`.
    Es muss für UID 1654 lesbar sein.
-2. Als Admin unter **Benutzer** bei jedem Konto (auch dem eigenen) die Import-Wurzel ankreuzen.
+2. Als Admin unter **Benutzer** bei jedem Konto (auch dem eigenen) das Modell-Verzeichnis ankreuzen.
 3. Unter **Import** Verzeichnis wählen, **Vorschau** prüfen, dann **Importieren**.
 
-Mehrere Wurzeln: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B.
-`default=/import/default;nas=/import/nas`. Die Verzeichnisse dürfen sich nicht überlappen.
+Mehrere Modell-Verzeichnisse: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B.
+`default=/import/default;nas=/import/nas`. Die Verzeichnisse dürfen sich nicht überlappen. Der Name vor dem `=` (hier `default`) ist frei wählbar; er wird in der Oberfläche angezeigt und bei jeder importierten Datei gespeichert.
 
 ## Verhalten
 - Die Vorschau ist derselbe Lauf ohne Speichern.
@@ -18,7 +18,7 @@ Mehrere Wurzeln: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_
 - Dateien, die im Dateisystem gelöscht wurden, werden beim nächsten Import (auch beim Rescan) aus der Bibliothek entfernt, nur für den importierten Ordner. Gefragt wird das Dateisystem selbst: Was nur ein Filter dieses Laufs überspringt, bleibt. Findet der Lauf im Ordner gar keine Datei, wird nichts entfernt (Schutz vor einem nicht verbundenen NAS) und ein Hinweis angezeigt. Die Vorschau zeigt, was entfernt würde. Notizen, Tags und Kategorien der Einträge gehen dabei verloren.
 - Ein Fehler bei einer Datei bricht den Lauf nicht ab; der Grund steht in der Liste und im Log.
 - Je Benutzer läuft höchstens ein Import; alle Läufe werden nacheinander abgearbeitet.
-- Symbolischen Links wird nur auf Wunsch gefolgt, und nur wenn das Ziel in derselben Wurzel liegt.
+- Symbolischen Links wird nur auf Wunsch gefolgt, und nur wenn das Ziel im selben Modell-Verzeichnis liegt.
   Referenziert wird dann der Pfad des Ziels.
 - Es werden mehrere Dateien gleichzeitig gelesen und analysiert (`IMPORT_PARALLELISM`), gespeichert wird
   nacheinander. Dateien werden nur einmal vom Laufwerk geholt, soweit der Arbeitsspeicher reicht.

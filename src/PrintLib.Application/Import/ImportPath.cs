@@ -3,7 +3,7 @@ using PrintLib.Application.Storage;
 
 namespace PrintLib.Application.Import;
 
-/// <summary>Makes sure that a requested directory lies inside an import root.</summary>
+/// <summary>Makes sure that a requested directory lies inside a model folder.</summary>
 public static class ImportPath
 {
     /// <summary>Returns the folder relative to the root with '/' separators; empty is the root itself.</summary>
@@ -30,5 +30,5 @@ public static class ImportPath
     }
 
     private static AppException Outside() =>
-        new(ErrorKind.Forbidden, "importOutside", "Das Verzeichnis liegt außerhalb der erlaubten Import-Wurzel.");
+        new(ErrorKind.Forbidden, "importOutside", "Das Verzeichnis liegt außerhalb des erlaubten Modell-Verzeichnisses.");
 }

@@ -119,7 +119,7 @@ public sealed class ImportService(
         await EnsureUserAsync(userId, cancellationToken);
         if (rootKeys.Any(key => layout.ImportRoots.All(r => r.Key != key)))
         {
-            throw new AppException(ErrorKind.Invalid, "rootNotConfigured", "Diese Import-Wurzel ist nicht konfiguriert.");
+            throw new AppException(ErrorKind.Invalid, "rootNotConfigured", "Dieses Modell-Verzeichnis ist nicht konfiguriert.");
         }
 
         await store.SetGrantsAsync(userId, [.. rootKeys.Distinct(StringComparer.Ordinal)], cancellationToken);
@@ -127,7 +127,7 @@ public sealed class ImportService(
 
     private async Task<StorageRoot> RootAsync(string rootKey, CancellationToken cancellationToken) =>
         (await ListRootsAsync(cancellationToken)).FirstOrDefault(r => r.Key == rootKey)
-        ?? throw new AppException(ErrorKind.Forbidden, "rootNotShared", "Für diese Import-Wurzel besteht keine Freigabe.");
+        ?? throw new AppException(ErrorKind.Forbidden, "rootNotShared", "Für dieses Modell-Verzeichnis besteht keine Freigabe.");
 
     private async Task EnsureUserAsync(Guid userId, CancellationToken cancellationToken)
     {
