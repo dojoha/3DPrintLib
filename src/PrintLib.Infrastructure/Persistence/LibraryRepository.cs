@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using PrintLib.Application.Library;
 using PrintLib.Domain.Library;
@@ -50,6 +51,12 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             files = files.Where(f => f.Status == status);
         }
 
+        if (query.Root is null)
+        {
+            // A file that also lies in a project is shown once, as the model of the project.
+            files = files.Where(NotAlsoInProject(ownerId));
+        }
+
         if (query.Root is { } root)
         {
             // Browsing a folder: the models of projects are managed in their project.
@@ -78,6 +85,14 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             .ToListAsync(cancellationToken);
         return new Page<LibraryFile>(items, total);
     }
+
+    /// <summary>
+    /// A model that was copied into a project (same content) is listed once: the entry of the project counts,
+    /// not the one of the import folder it came from.
+    /// </summary>
+    private Expression<Func<LibraryFile, bool>> NotAlsoInProject(Guid ownerId) =>
+        f => f.ProjectFileId != null
+            || !db.Files.Any(p => p.OwnerId == ownerId && p.ProjectFileId != null && p.Sha256 == f.Sha256);
 
     private static string EscapeLike(string value) => value
         .Replace("\\", "\\\\", StringComparison.Ordinal)
@@ -140,23 +155,23 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
         Guid ownerId, CancellationToken cancellationToken)
     {
         var usage = await db.Categories.Where(c => c.OwnerId == ownerId)
-            .Select(c => new { c.Id, c.Name, Files = db.Files.Count(f => f.CategoryId == c.Id) })
+            .Select(c => new { c.Id, c.Name, Files = db.Files.Where(NotAlsoInProject(ownerId)).Count(f => f.CategoryId == c.Id) })
             .OrderBy(c => c.Name)
             .ToListAsync(cancellationToken);
         return [.. usage.Select(c => (c.Id, c.Name, c.Files))];
     }
 
     public Task<int> CountWithoutCategoryAsync(Guid ownerId, CancellationToken cancellationToken) =>
-        db.Files.CountAsync(f => f.OwnerId == ownerId && f.CategoryId == null, cancellationToken);
+        db.Files.Where(NotAlsoInProject(ownerId)).CountAsync(f => f.OwnerId == ownerId && f.CategoryId == null, cancellationToken);
 
     public Task<int> CountWithoutTagsAsync(Guid ownerId, CancellationToken cancellationToken) =>
-        db.Files.CountAsync(f => f.OwnerId == ownerId && !f.Tags.Any(), cancellationToken);
+        db.Files.Where(NotAlsoInProject(ownerId)).CountAsync(f => f.OwnerId == ownerId && !f.Tags.Any(), cancellationToken);
 
     public async Task<IReadOnlyList<(string Name, int Files)>> ListTagUsageAsync(
         Guid ownerId, CancellationToken cancellationToken)
     {
         var usage = await db.Tags.Where(t => t.OwnerId == ownerId)
-            .Select(t => new { t.Name, Files = db.Files.Count(f => f.Tags.Contains(t)) })
+            .Select(t => new { t.Name, Files = db.Files.Where(NotAlsoInProject(ownerId)).Count(f => f.Tags.Contains(t)) })
             .OrderBy(t => t.Name)
             .ToListAsync(cancellationToken);
         return [.. usage.Select(t => (t.Name, t.Files))];
