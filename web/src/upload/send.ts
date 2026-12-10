@@ -9,10 +9,13 @@ import type { Entry } from './context';
 export type Outcome =
   { kind: 'saved'; message: string } | { kind: 'duplicate' | 'failed'; message: string };
 
+/** Dropped folders can hand out names with their path; only the plain name is sent. `folder` carries the path. */
+const plainName = (file: File) => file.name.split(/[\\/]/).pop() ?? file.name;
+
 /** Sends a file into a project. Models get their preview image like in the library. */
 async function sendToProject(entry: Entry, projectId: string): Promise<Outcome> {
   const form = new FormData();
-  form.set('file', entry.file);
+  form.set('file', entry.file, plainName(entry.file));
   form.set('folder', entry.folder);
   const response = await authorized(`/api/projects/${projectId}/files`, {
     method: 'POST',
@@ -49,7 +52,7 @@ export async function send(
       return { kind: 'failed', message: i18n.t('upload.tooLarge', { max: maximumMegabytes }) };
     }
     const form = new FormData();
-    form.set('file', entry.file);
+    form.set('file', entry.file, plainName(entry.file));
     form.set('folder', entry.folder);
     form.set('allowDuplicate', String(allowDuplicate));
     const response = await authorized('/api/files', { method: 'POST', body: form });

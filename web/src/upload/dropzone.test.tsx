@@ -85,8 +85,8 @@ it('uploads files dropped on the window to the top level and shows the overlay w
 
   fire('dragenter');
   expect(screen.getByText(/hier ablassen/)).toBeInTheDocument();
-  fire('drop', [file('a.stl', '/a.stl')]);
+  fire('drop', [file('Ordner/a.stl', '/Ordner/a.stl')]);
   expect(screen.queryByText(/hier ablassen/)).not.toBeInTheDocument();
   expect(await screen.findByText(/abgeschlossen/)).toBeInTheDocument();
-  expect(sent).toEqual(['|a.stl']);
+  expect(sent).toEqual(['Ordner|a.stl']);
 });
