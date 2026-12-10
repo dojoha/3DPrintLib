@@ -387,6 +387,7 @@
     "category": "Kategorie",
     "tags": "Tags (durch Komma getrennt)",
     "linkLines": "Links (je Zeile: Titel | https://…)",
+    "general": "Allgemein",
     "printSettings": "Druckeinstellungen",
     "layerHeight": "Schichthöhe (mm)",
     "infill": "Infill (%)",
