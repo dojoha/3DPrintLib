@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { type ReactNode, useState } from 'react';
-import { Link } from 'react-router';
 import { api } from '../api';
 import type { Stock } from '../filaments/types';
 import JobCard from './JobCard';
@@ -9,17 +8,11 @@ import { type Job, type JobList, openLinks } from './types';
 /** Creates the print job, starts the slicer and shows the assignment of the spools. */
 export default function OpenInOrca({
   fileId,
-  orca = true,
-  leading,
-  trailing,
+  children,
 }: {
   fileId: string;
-  /** Show the OrcaSlicer button (3MF projects only). */
-  orca?: boolean;
-  /** Buttons before the OrcaSlicer button. */
-  leading?: ReactNode;
-  /** Buttons aligned to the right of the same row. */
-  trailing?: ReactNode;
+  /** Receives the button and the job card, so the caller decides where each goes. */
+  children: (parts: { button: ReactNode; card: ReactNode }) => ReactNode;
 }) {
   const { t } = useTranslation();
   const [job, setJob] = useState<Job | null>(null);
@@ -47,20 +40,13 @@ export default function OpenInOrca({
     setJob(list.jobs.find((j) => j.id === job?.id) ?? null);
   }
 
-  return (
+  const button = (
+    <button type="button" onClick={() => void open()}>
+      {t('printing.openInOrca')}
+    </button>
+  );
+  const card = (
     <>
-      <div className="toolbar">
-        {leading}
-        {orca && (
-          <>
-            <button type="button" onClick={() => void open()}>
-              {t('printing.openInOrca')}
-            </button>
-            <Link to="/drucke">{t('printing.allPrints')}</Link>
-          </>
-        )}
-        {trailing && <div className="toolbar-end">{trailing}</div>}
-      </div>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -69,4 +55,6 @@ export default function OpenInOrca({
       {job && <JobCard job={job} stock={stock?.filaments ?? []} onChanged={() => void reload()} />}
     </>
   );
+
+  return <>{children({ button, card })}</>;
 }

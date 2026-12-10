@@ -355,10 +355,26 @@ button.warn:hover {
   border-color: #b45f0a;
 }
 
-.toolbar-end {
+.toolbar-right {
+  justify-content: flex-end;
+}
+
+.thumb-row {
   display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.thumb-row .thumbnail {
+  width: 5rem;
+  flex: none;
+}
+
+.thumb-actions {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  margin-left: auto;
 }
 
 button.danger:hover {

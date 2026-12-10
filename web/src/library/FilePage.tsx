@@ -114,114 +114,124 @@ export default function FilePage() {
             id: 'model',
             label: t('file.tab.model'),
             content: (
-              <>
-                <div className="model-layout">
-                  <div>
-                    {config && (
-                      <ModelViewer
-                        file={file}
-                        warningMegabytes={config.previewWarningMegabytes}
-                        onReady={addThumbnail}
-                      />
-                    )}
-                  </div>
-                  <section aria-labelledby="properties">
-                    <h2 id="properties">{t('file.properties')}</h2>
-                    <Thumbnail id={file.id} version={file.thumbnailVersion} />
-                    <dl>
-                      {detail.project ? (
-                        <>
-                          <dt>{t('file.project')}</dt>
-                          <dd>
-                            <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
-                            {[detail.project.folder, detail.project.fileName]
-                              .filter(Boolean)
-                              .join('/')}
-                          </dd>
-                        </>
-                      ) : (
-                        <>
-                          <dt>{t('file.path')}</dt>
-                          <dd>{file.path}</dd>
-                        </>
-                      )}
-                      <dt>{t('file.typeSize')}</dt>
-                      <dd>
-                        {formatNames[file.format]}, {formatSize(file.sizeBytes)}
-                      </dd>
-                      <dt>{t('file.status')}</dt>
-                      <dd>{t(`library.fileStatus.${file.status}`)}</dd>
-                      <dt>{t('file.triangles')}</dt>
-                      <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
-                      {detail.dimensions && (
-                        <>
-                          <dt>{t('file.dimensions')}</dt>
-                          <dd>
-                            {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
-                          </dd>
-                        </>
-                      )}
-                      {Object.entries(detail.metadata).map(([key, value]) => (
-                        <div key={key} className="contents">
-                          <dt>{key}</dt>
-                          <dd>
-                            {/description$/i.test(key) ? (
-                              <details>
-                                <summary>{t('file.show')}</summary>
-                                <p className="description">{readableText(value)}</p>
-                              </details>
-                            ) : (
-                              value
-                            )}
-                          </dd>
-                        </div>
-                      ))}
-                      <dt>SHA-256</dt>
-                      <dd className="hash">{detail.sha256}</dd>
-                    </dl>
-                  </section>
-                </div>
-
-                <OpenInOrca
-                  key={file.id}
-                  fileId={file.id}
-                  orca={file.format === 'ThreeMf'}
-                  leading={
-                    <button type="button" onClick={() => void download()}>
-                      {t('file.download')}
-                    </button>
-                  }
-                  trailing={
-                    <>
-                      {!detail.project && (
-                        <button type="button" className="warn" onClick={() => void remove(false)}>
-                          {t('file.removeEntry')}
-                        </button>
-                      )}
-                      {!detail.project && file.root === 'library' && (
-                        <button type="button" className="danger" onClick={() => void remove(true)}>
-                          {t('file.deleteBoth')}
-                        </button>
-                      )}
-                    </>
-                  }
-                />
-
-                {detail.links.length > 0 && (
+              <OpenInOrca key={file.id} fileId={file.id}>
+                {({ button, card }) => (
                   <>
-                    <h2>{t('file.links')}</h2>
-                    <ul>
-                      {detail.links.map((link) => (
-                        <li key={link.url}>
-                          <a href={link.url} target="_blank" rel="noreferrer noopener">
-                            {link.title || link.url}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="model-layout">
+                      <div>
+                        {config && (
+                          <ModelViewer
+                            file={file}
+                            warningMegabytes={config.previewWarningMegabytes}
+                            onReady={addThumbnail}
+                          />
+                        )}
+                      </div>
+                      <section aria-labelledby="properties">
+                        <h2 id="properties">{t('file.properties')}</h2>
+                        <div className="thumb-row">
+                          <Thumbnail id={file.id} version={file.thumbnailVersion} />
+                          <div className="thumb-actions">
+                            <button type="button" onClick={() => void download()}>
+                              {t('file.download')}
+                            </button>
+                            {file.format === 'ThreeMf' && button}
+                          </div>
+                        </div>
+                        <dl>
+                          {detail.project ? (
+                            <>
+                              <dt>{t('file.project')}</dt>
+                              <dd>
+                                <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
+                                {[detail.project.folder, detail.project.fileName]
+                                  .filter(Boolean)
+                                  .join('/')}
+                              </dd>
+                            </>
+                          ) : (
+                            <>
+                              <dt>{t('file.path')}</dt>
+                              <dd>{file.path}</dd>
+                            </>
+                          )}
+                          <dt>{t('file.typeSize')}</dt>
+                          <dd>
+                            {formatNames[file.format]}, {formatSize(file.sizeBytes)}
+                          </dd>
+                          <dt>{t('file.status')}</dt>
+                          <dd>{t(`library.fileStatus.${file.status}`)}</dd>
+                          <dt>{t('file.triangles')}</dt>
+                          <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
+                          {detail.dimensions && (
+                            <>
+                              <dt>{t('file.dimensions')}</dt>
+                              <dd>
+                                {detail.dimensions.x} × {detail.dimensions.y} ×{' '}
+                                {detail.dimensions.z}
+                              </dd>
+                            </>
+                          )}
+                          {Object.entries(detail.metadata).map(([key, value]) => (
+                            <div key={key} className="contents">
+                              <dt>{key}</dt>
+                              <dd>
+                                {/description$/i.test(key) ? (
+                                  <details>
+                                    <summary>{t('file.show')}</summary>
+                                    <p className="description">{readableText(value)}</p>
+                                  </details>
+                                ) : (
+                                  value
+                                )}
+                              </dd>
+                            </div>
+                          ))}
+                          <dt>SHA-256</dt>
+                          <dd className="hash">{detail.sha256}</dd>
+                        </dl>
+                        <div className="toolbar toolbar-right">
+                          {!detail.project && (
+                            <button
+                              type="button"
+                              className="warn"
+                              onClick={() => void remove(false)}
+                            >
+                              {t('file.removeEntry')}
+                            </button>
+                          )}
+                          {!detail.project && file.root === 'library' && (
+                            <button
+                              type="button"
+                              className="danger"
+                              onClick={() => void remove(true)}
+                            >
+                              {t('file.deleteBoth')}
+                            </button>
+                          )}
+                        </div>
+                      </section>
+                    </div>
+
+                    {file.format === 'ThreeMf' && card}
+
+                    {detail.links.length > 0 && (
+                      <>
+                        <h2>{t('file.links')}</h2>
+                        <ul>
+                          {detail.links.map((link) => (
+                            <li key={link.url}>
+                              <a href={link.url} target="_blank" rel="noreferrer noopener">
+                                {link.title || link.url}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
                   </>
                 )}
-              </>
+              </OpenInOrca>
             ),
           },
           {
