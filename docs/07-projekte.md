@@ -9,6 +9,7 @@ Menüpunkt **Projekte**. Links ein Baum wie im Datei-Explorer (Projekte als Wurz
 ## Funktionen
 
 - Ordner anlegen, umbenennen, verschieben und löschen.
+- Ein **Archiv** (zip, rar, 7z) mit anderen Dateien als STL und 3MF, das du in der Bibliothek hochlädst oder auf das Fenster ziehst, wird zu einem neuen Projekt mit dem Namen des Archivs; Ordnerstruktur und alle Dateien werden übernommen (siehe [02-bibliothek.md](02-bibliothek.md)).
 - Dateien jeder Art hochladen, auch ganze Ordner vom PC (die Struktur wird übernommen). Der Upload läuft wie in der Bibliothek im Hintergrund. Gleiche Namen werden nummeriert.
 - Dateien umbenennen (Endung bleibt), verschieben, herunterladen.
 - ZIP: ganzes Projekt, ein Ordner oder die Auswahl, mit Ordnerstruktur.

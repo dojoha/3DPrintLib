@@ -18,7 +18,7 @@ import FolderTree, { type Selection, type Source } from './FolderTree';
 import GroupTree, { type Groups, none } from './GroupTree';
 import LoadMore from './LoadMore';
 import AddToProjectDialog from '../projects/AddToProjectDialog';
-import { useUpload } from '../upload/context';
+import { archiveActive, useUpload } from '../upload/context';
 import UploadDialog from './UploadDialog';
 import { lastView, useFiles } from './useFiles';
 
@@ -66,7 +66,10 @@ export default function LibraryPage() {
   // Files that were uploaded in the meantime show up as well.
   const upload = useUpload().state;
   // Not after every file, but every tenth and at the end.
-  const uploaded = upload ? (upload.running ? Math.floor(upload.saved / 10) : upload.saved + 1) : 0;
+  // Unpacked archives count as well.
+  const stored = upload ? upload.saved + upload.archives.reduce((n, a) => n + a.imported, 0) : 0;
+  const busy = upload ? upload.running || upload.archives.some(archiveActive) : false;
+  const uploaded = upload ? (busy ? Math.floor(stored / 10) : stored + 1) : 0;
   const changes = backgroundChanges + uploaded;
   const {
     files,

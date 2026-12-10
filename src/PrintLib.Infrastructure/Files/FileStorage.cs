@@ -54,6 +54,17 @@ public sealed class FileStorage(StorageLayout layout) : IFileStorage
         }
     }
 
+    public bool FolderExists(string rootKey, string relativePath) => Directory.Exists(Resolve(rootKey, relativePath));
+
+    public void DeleteFolder(string rootKey, string relativePath)
+    {
+        var path = Resolve(rootKey, relativePath);
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
+        }
+    }
+
     public Stream? OpenRead(string rootKey, string relativePath)
     {
         var path = Resolve(rootKey, relativePath);

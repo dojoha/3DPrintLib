@@ -117,7 +117,17 @@
     "maxPatterns": "Höchstens {{max}} Ausschlussmuster.",
     "maxTags": "Höchstens {{max}} Tags.",
     "maxLinks": "Höchstens {{max}} Links.",
-    "linkScheme": "Links müssen mit http:// oder https:// beginnen."
+    "linkScheme": "Links müssen mit http:// oder https:// beginnen.",
+    "archiveUnsupported": "Es werden nur Archive vom Typ zip, rar und 7z unterstützt.",
+    "archiveEncrypted": "Das Archiv ist passwortgeschützt.",
+    "archiveMultipart": "Mehrteilige Archive werden nicht unterstützt.",
+    "archiveUnreadable": "Das Archiv lässt sich nicht lesen.",
+    "archiveEmpty": "Das Archiv enthält keine Dateien.",
+    "archiveTooManyFiles": "Das Archiv enthält mehr als {{max}} Dateien.",
+    "archiveTooLarge": "Das Archiv wäre entpackt größer als {{max}} GB.",
+    "archiveUnsafePath": "Pfad außerhalb des Zielordners, nicht entpackt",
+    "archiveFailed": "Das Archiv konnte nicht entpackt werden.",
+    "archiveJobNotFound": "Dieser Auftrag ist unbekannt."
   },
   "common": {
     "language": "Sprache",
@@ -295,7 +305,14 @@
     "saved": "gespeichert",
     "noThumbnail": "ohne Vorschaubild: {{reason}}",
     "tooLarge": "größer als {{max}} MB",
-    "duplicateOf": "gleicher Inhalt wie {{paths}}"
+    "duplicateOf": "gleicher Inhalt wie {{paths}}",
+    "archiveQueued": "{{name}}: wartet auf das Entpacken",
+    "archiveRunning": "{{name}}: wird entpackt ({{done}} von {{found}})",
+    "archiveFolder_one": "{{name}}: {{count}} Datei in den Ordner „{{target}}“ übernommen",
+    "archiveFolder_other": "{{name}}: {{count}} Dateien in den Ordner „{{target}}“ übernommen",
+    "archiveProject_one": "{{name}}: {{count}} Datei in das Projekt „{{target}}“ übernommen",
+    "archiveProject_other": "{{name}}: {{count}} Dateien in das Projekt „{{target}}“ übernommen",
+    "archiveFailed": "{{name}}: {{reason}}"
   },
   "preview": {
     "noWebgl": "Dein Browser stellt kein WebGL 2 bereit. Prüfe, ob die Hardwarebeschleunigung eingeschaltet ist."
@@ -362,7 +379,7 @@
   "uploadDialog": {
     "title": "Hochladen",
     "target": "Zielordner (leer = oberste Ebene)",
-    "files": "Dateien (STL, 3MF)",
+    "files": "Dateien (STL, 3MF, ZIP, RAR, 7Z)",
     "orFolder": "oder ein ganzer Ordner",
     "ignored_one": "{{count}} Datei mit anderem Format wird ausgelassen.",
     "ignored_other": "{{count}} Dateien mit anderem Format werden ausgelassen.",

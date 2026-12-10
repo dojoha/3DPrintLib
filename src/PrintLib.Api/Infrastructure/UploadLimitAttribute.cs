@@ -6,17 +6,20 @@ using PrintLib.Application.Library;
 
 namespace PrintLib.Api.Infrastructure;
 
-/// <summary>Applies MAX_UPLOAD_MB to an endpoint before the body is read.</summary>
+/// <summary>Applies MAX_UPLOAD_MB (MAX_ARCHIVE_MB for archives) to an endpoint before the body is read.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class UploadLimitAttribute : Attribute, IResourceFilter
 {
     private const long FormOverhead = 1024 * 1024;
 
+    public bool Archive { get; init; }
+
     public void OnResourceExecuting(ResourceExecutingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var http = context.HttpContext;
-        var limit = http.RequestServices.GetRequiredService<IOptions<LibraryOptions>>().Value.MaximumUploadBytes + FormOverhead;
+        var options = http.RequestServices.GetRequiredService<IOptions<LibraryOptions>>().Value;
+        var limit = (Archive ? options.MaximumArchiveBytes : options.MaximumUploadBytes) + FormOverhead;
         if (http.Request.ContentLength > limit)
         {
             throw new AppException(ErrorKind.Invalid, "fileTooLarge", "Die Datei ist größer als erlaubt.");

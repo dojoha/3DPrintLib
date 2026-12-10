@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { Localized } from '../i18n/problem';
 
 export interface Entry {
   file: File;
@@ -14,7 +15,27 @@ export interface Problem {
   message: string;
 }
 
+/** An archive that the server unpacks in the background. */
+export interface ArchiveProgress {
+  id: string;
+  name: string;
+  state: 'Queued' | 'Running' | 'Completed' | 'Cancelled' | 'Failed';
+  target: 'Unknown' | 'Folder' | 'Project';
+  targetName: string | null;
+  found: number;
+  imported: number;
+  duplicates: number;
+  skipped: number;
+  failed: number;
+  error: Localized | null;
+  entries: { path: string; outcome: string; reason: Localized | null }[];
+}
+
+export const archiveActive = (archive: ArchiveProgress) =>
+  archive.state === 'Queued' || archive.state === 'Running';
+
 export interface UploadState {
+  archives: ArchiveProgress[];
   total: number;
   done: number;
   saved: number;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import type { LibraryConfig } from '../library/types';
 import { type Entry, useUpload } from './context';
+import { isArchive } from './send';
 
 const supported = /\.(stl|3mf)$/i;
 
@@ -33,7 +34,7 @@ export async function collect(entries: FileSystemEntry[]) {
       return;
     }
     const file = await readFile(entry as FileSystemFileEntry);
-    if (!supported.test(file.name)) {
+    if (!supported.test(file.name) && !isArchive(file.name)) {
       ignored += 1;
       return;
     }

@@ -69,6 +69,7 @@ Die wichtigsten:
 | `SMTP_*` | Mailserver für „Passwort vergessen“; ohne SMTP steht der Link im Protokoll |
 | `TRUSTED_PROXIES` | Adresse des Reverse-Proxys |
 | `MAX_UPLOAD_MB` | Größter Upload pro Datei |
+| `MAX_ARCHIVE_MB` | Größtes Archiv (zip, rar, 7z) |
 
 ### Das Modell-Verzeichnis
 
@@ -108,7 +109,7 @@ PUBLIC_URL=https://druck.example.org
 TRUSTED_PROXIES=<IP-Adresse des Proxys>
 ```
 
-Der Proxy muss `X-Forwarded-For` und `X-Forwarded-Proto` weitergeben und Uploads bis `MAX_UPLOAD_MB` zulassen. Ein Beispiel mit Caddy:
+Der Proxy muss `X-Forwarded-For` und `X-Forwarded-Proto` weitergeben und Uploads bis `MAX_ARCHIVE_MB` (Archive) bzw. `MAX_UPLOAD_MB` zulassen. Ein Beispiel mit Caddy:
 
 ```
 druck.example.org {

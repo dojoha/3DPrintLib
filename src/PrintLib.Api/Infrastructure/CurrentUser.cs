@@ -3,10 +3,11 @@ using PrintLib.Application.Common;
 
 namespace PrintLib.Api.Infrastructure;
 
-internal sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
+/// <summary>The signed-in user of the request, or the owner of the job that a worker runs.</summary>
+internal sealed class CurrentUser(IHttpContextAccessor accessor, UserContext background) : ICurrentUser
 {
     public Guid Id =>
-        Guid.TryParse(accessor.HttpContext?.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var id)
+        background.Id ?? (Guid.TryParse(accessor.HttpContext?.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var id)
             ? id
-            : throw new AppException(ErrorKind.Unauthorized, "notSignedIn", "Nicht angemeldet.");
+            : throw new AppException(ErrorKind.Unauthorized, "notSignedIn", "Nicht angemeldet."));
 }

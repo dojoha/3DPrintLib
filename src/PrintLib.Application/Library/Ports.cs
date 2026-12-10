@@ -109,6 +109,11 @@ public interface IFileStorage
     void Delete(string rootKey, string relativePath);
 
     bool IsWritable(string rootKey);
+
+    bool FolderExists(string rootKey, string relativePath);
+
+    /// <summary>Removes the folder with everything in it; a folder that does not exist is ignored.</summary>
+    void DeleteFolder(string rootKey, string relativePath);
 }
 
 public interface IThumbnailStore

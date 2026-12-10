@@ -59,5 +59,9 @@ public sealed class ArchiveTests
         public void Delete(string rootKey, string relativePath) => throw new NotSupportedException();
 
         public bool IsWritable(string rootKey) => throw new NotSupportedException();
+
+        public bool FolderExists(string rootKey, string relativePath) => throw new NotSupportedException();
+
+        public void DeleteFolder(string rootKey, string relativePath) => throw new NotSupportedException();
     }
 }

@@ -17,9 +17,11 @@ internal static class LibraryRegistration
             .Configure<IConfiguration>((options, config) =>
             {
                 options.MaximumUploadMegabytes = int.TryParse(config["MAX_UPLOAD_MB"], out var upload) ? upload : options.MaximumUploadMegabytes;
+                options.MaximumArchiveMegabytes = int.TryParse(config["MAX_ARCHIVE_MB"], out var archive) ? archive : options.MaximumArchiveMegabytes;
                 options.PreviewWarningMegabytes = int.TryParse(config["PREVIEW_WARN_MB"], out var preview) ? preview : options.PreviewWarningMegabytes;
             })
             .Validate(o => o.MaximumUploadMegabytes is > 0 and <= 4096, "MAX_UPLOAD_MB must be between 1 and 4096.")
+            .Validate(o => o.MaximumArchiveMegabytes is > 0 and <= 16384, "MAX_ARCHIVE_MB must be between 1 and 16384.")
             .Validate(o => o.PreviewWarningMegabytes > 0, "PREVIEW_WARN_MB must be positive.")
             .ValidateOnStart();
 
@@ -33,6 +35,7 @@ internal static class LibraryRegistration
         services.AddScoped<LibraryService>();
         services.AddScoped<IUserDataCleanup, ThumbnailCleanup>();
         services.AddImport();
+        services.AddArchives();
         services.AddProcessing();
         services.AddPrinting();
         services.AddProjects();

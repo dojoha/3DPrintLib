@@ -4,10 +4,14 @@ import { describeProblem } from '../preview/problem';
 import { createThumbnail } from '../preview/thumbnails';
 import i18n from '../i18n';
 import { describeReason, type Localized } from '../i18n/problem';
-import type { Entry } from './context';
+import type { ArchiveProgress, Entry } from './context';
 
 export type Outcome =
-  { kind: 'saved'; message: string } | { kind: 'duplicate' | 'failed'; message: string };
+  | { kind: 'saved'; message: string }
+  | { kind: 'duplicate' | 'failed'; message: string }
+  | { kind: 'archive'; message: string; job: ArchiveProgress };
+
+export const isArchive = (name: string) => /\.(zip|rar|7z)$/i.test(name);
 
 /** Dropped folders can hand out names with their path; only the plain name is sent. `folder` carries the path. */
 const plainName = (file: File) => file.name.split(/[\\/]/).pop() ?? file.name;
@@ -40,6 +44,15 @@ async function sendToProject(entry: Entry, projectId: string): Promise<Outcome> 
   return { kind: 'saved', message: i18n.t('upload.saved') };
 }
 
+/** The server only stores the archive and unpacks it in the background; the answer is the job. */
+async function sendArchive(entry: Entry): Promise<Outcome> {
+  const form = new FormData();
+  form.set('file', entry.file, plainName(entry.file));
+  const response = await authorized('/api/archives', { method: 'POST', body: form });
+  if (!response.ok) throw await failure(response);
+  return { kind: 'archive', message: '', job: (await response.json()) as ArchiveProgress };
+}
+
 /** Sends one file. Never throws; the outcome says what happened. */
 export async function send(
   entry: Entry,
@@ -48,6 +61,7 @@ export async function send(
 ): Promise<Outcome> {
   try {
     if (entry.projectId) return await sendToProject(entry, entry.projectId);
+    if (isArchive(entry.file.name)) return await sendArchive(entry);
     if (maximumMegabytes && entry.file.size > maximumMegabytes * 1024 * 1024) {
       return { kind: 'failed', message: i18n.t('upload.tooLarge', { max: maximumMegabytes }) };
     }

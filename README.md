@@ -89,6 +89,7 @@ Werte in `.env` (Docker):
 | `PUBLIC_URL` | `http://localhost:8080` | Basis für Links in E-Mails |
 | `TRUSTED_PROXIES` | leer | Adressen eines Reverse-Proxys |
 | `MAX_UPLOAD_MB` | `500` | Größte Datei beim Hochladen |
+| `MAX_ARCHIVE_MB` | `2048` | Größtes Archiv (zip, rar, 7z) beim Hochladen |
 | `PREVIEW_WARN_MB` | `50` | Ab dieser Größe fragt die 3D-Ansicht vor dem Laden |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | leer / `587` | E-Mail-Versand |
 
@@ -241,6 +242,7 @@ Values in `.env` (Docker):
 | `PUBLIC_URL` | `http://localhost:8080` | Base for links in emails |
 | `TRUSTED_PROXIES` | empty | Addresses of a reverse proxy |
 | `MAX_UPLOAD_MB` | `500` | Largest file accepted on upload |
+| `MAX_ARCHIVE_MB` | `2048` | Largest archive (zip, rar, 7z) accepted on upload |
 | `PREVIEW_WARN_MB` | `50` | From this size, the 3D view asks before loading |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | empty / `587` | Email sending |
 

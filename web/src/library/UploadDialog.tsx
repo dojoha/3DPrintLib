@@ -6,7 +6,7 @@ import type { LibraryConfig } from './types';
 /** The folders above a file of a folder upload; empty for single files. */
 const parentsOf = (file: File) => (file.webkitRelativePath || '').split('/').slice(0, -1);
 
-const supported = /\.(stl|3mf)$/i;
+const supported = /\.(stl|3mf|zip|rar|7z)$/i;
 
 export default function UploadDialog({
   config,
@@ -58,7 +58,13 @@ export default function UploadDialog({
       </div>
       <div className="field">
         <label htmlFor="upload-files">{t('uploadDialog.files')}</label>
-        <input id="upload-files" type="file" multiple accept=".stl,.3mf" onChange={choose} />
+        <input
+          id="upload-files"
+          type="file"
+          multiple
+          accept=".stl,.3mf,.zip,.rar,.7z"
+          onChange={choose}
+        />
       </div>
       <div className="field">
         <label htmlFor="upload-directory">{t('uploadDialog.orFolder')}</label>

@@ -90,3 +90,14 @@ it('uploads files dropped on the window to the top level and shows the overlay w
   expect(await screen.findByText(/abgeschlossen/)).toBeInTheDocument();
   expect(sent).toEqual(['Ordner|a.stl']);
 });
+
+it('takes archives along with models', async () => {
+  const { found, ignored } = await collect([
+    file('Figuren.zip', '/Figuren.zip'),
+    file('Teile.7Z', '/Ordner/Teile.7Z'),
+    file('Bild.png', '/Bild.png'),
+  ]);
+
+  expect(found.map((e) => e.file.name)).toEqual(['Figuren.zip', 'Teile.7Z']);
+  expect(ignored).toBe(1);
+});
