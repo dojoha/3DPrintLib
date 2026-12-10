@@ -2,6 +2,8 @@
 
 ## Verhalten
 - Upload von STL und 3MF, einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
+- **Drag-and-Drop:** Dateien und Ordner lassen sich auf jeder Seite auf das Browserfenster ziehen. Sie werden in das **Stammverzeichnis** der Bibliothek hochgeladen; bei Ordnern bleibt die Unterordner-Struktur erhalten (`Figuren/Klein` landet in `Figuren/Klein`). Es werden nur STL und 3MF übernommen, die Zahl der übersprungenen Dateien wird gemeldet. Ein anderes Ziel wählst du über den Dialog „Hochladen“.
+- Der Fortschritt steht unter dem Menü („x von y“, in Prozent) und läuft im Hintergrund weiter, auch beim Seitenwechsel. Duplikate und Fehler erscheinen unter „Details“; Duplikate lassen sich dort trotzdem speichern.
 - Vorhandene Dateien werden **nie überschrieben**; gleiche Namen erhalten einen Zusatz wie `teil (2).stl`.
 - Hat eine Datei denselben Inhalt (SHA-256) wie eine vorhandene, wird sie nur auf Wunsch gespeichert.
 - Beschädigte Dateien werden abgelehnt und nicht gespeichert.
