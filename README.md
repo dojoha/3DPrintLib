@@ -64,7 +64,7 @@ unzip printlib-<version>.zip && cd printlib
 
 Das Skript fragt nach der Admin-E-Mail und der Adresse, erzeugt `.env` mit zufälligen Passwörtern und startet das fertige Image von ghcr.io. Ausführliche Anleitung mit Sicherung, Update und Fehlersuche: [docs/09-installation.md](docs/09-installation.md).
 
-Ein Release erzeugt man mit `git tag v1.0.0 && git push github v1.0.0` (Workflow `release.yml`).
+Ein Release erzeugt man mit `git tag v1.0.0 && git push github v1.0.0` (Workflow `release.yml`). Schritt für Schritt: [docs/10-release.md](docs/10-release.md).
 
 ### Konfiguration
 
