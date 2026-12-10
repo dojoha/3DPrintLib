@@ -151,7 +151,7 @@ export default function ImportPage() {
 
   const check = (label: string, value: boolean, set: (next: boolean) => void) => (
     <label className="check">
-      <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} /> {label}
+      {label} <input type="checkbox" checked={value} onChange={(e) => set(e.target.checked)} />
     </label>
   );
 
@@ -196,50 +196,52 @@ export default function ImportPage() {
           </p>
           <ImportFolderTree key={root} root={root} selected={folder} onSelect={setFolder} />
 
-          <details>
+          <details className="option-box">
             <summary>{t('import.options')}</summary>
-            <label>
-              {t('import.depth')}
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={depth}
-                onChange={(e) => setDepth(e.target.value)}
-              />
-            </label>
-            <label>
-              {t('import.patterns')}
-              <input value={patterns} onChange={(e) => setPatterns(e.target.value)} />
-            </label>
-            {check(t('import.hidden'), excludeHidden, setExcludeHidden)}
-            {check(t('import.symlinks'), followSymlinks, setFollowSymlinks)}
-            <label>
-              {t('import.category')}
-              <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">{t('common.none')}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t('import.tagsAll')}
-              <input value={tags} onChange={(e) => setTags(e.target.value)} />
-            </label>
-            <label>
-              {t('import.duplicates')}
-              <select
-                value={duplicates}
-                onChange={(e) => setDuplicates(e.target.value as 'Skip' | 'Mark')}
-              >
-                <option value="Skip">{t('import.dupSkip')}</option>
-                <option value="Mark">{t('import.dupMark')}</option>
-              </select>
-            </label>
-            {check(t('import.rescan'), rescan, setRescan)}
+            <div className="options">
+              <label>
+                {t('import.depth')}
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={depth}
+                  onChange={(e) => setDepth(e.target.value)}
+                />
+              </label>
+              <label>
+                {t('import.patterns')}
+                <input value={patterns} onChange={(e) => setPatterns(e.target.value)} />
+              </label>
+              {check(t('import.hidden'), excludeHidden, setExcludeHidden)}
+              {check(t('import.symlinks'), followSymlinks, setFollowSymlinks)}
+              <label>
+                {t('import.category')}
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">{t('common.none')}</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t('import.tagsAll')}
+                <input value={tags} onChange={(e) => setTags(e.target.value)} />
+              </label>
+              <label>
+                {t('import.duplicates')}
+                <select
+                  value={duplicates}
+                  onChange={(e) => setDuplicates(e.target.value as 'Skip' | 'Mark')}
+                >
+                  <option value="Skip">{t('import.dupSkip')}</option>
+                  <option value="Mark">{t('import.dupMark')}</option>
+                </select>
+              </label>
+              {check(t('import.rescan'), rescan, setRescan)}
+            </div>
           </details>
 
           <div className="toolbar">
