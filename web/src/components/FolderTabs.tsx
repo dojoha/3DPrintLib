@@ -8,11 +8,31 @@ export interface FolderTab {
 
 /**
  * A register with index tabs: all pages stay mounted and only the chosen one is shown,
- * so that forms and the 3D view keep their state when the tab is changed.
+ * so that forms and the 3D view keep their state when the tab is changed
+ * (with `lazy` only the chosen one is mounted).
  */
-export default function FolderTabs({ label, tabs }: { label: string; tabs: FolderTab[] }) {
+export default function FolderTabs({
+  label,
+  tabs,
+  value,
+  onChange,
+  lazy = false,
+}: {
+  label: string;
+  tabs: FolderTab[];
+  /** Chosen tab when the caller keeps it, for example in the address. */
+  value?: string;
+  onChange?: (id: string) => void;
+  /** Mount only the chosen page instead of keeping all of them. */
+  lazy?: boolean;
+}) {
   const prefix = useId();
-  const [chosen, setChosen] = useState(tabs[0]?.id ?? '');
+  const [own, setOwn] = useState(tabs[0]?.id ?? '');
+  const chosen = value ?? own;
+  function setChosen(id: string) {
+    setOwn(id);
+    onChange?.(id);
+  }
   const list = useRef<HTMLDivElement>(null);
   const current = tabs.find((tab) => tab.id === chosen) ?? tabs[0];
 
@@ -55,7 +75,7 @@ export default function FolderTabs({ label, tabs }: { label: string; tabs: Folde
             aria-labelledby={`${prefix}-tab-${tab.id}`}
             hidden={tab !== current}
           >
-            {tab.content}
+            {lazy && tab !== current ? null : tab.content}
           </div>
         ))}
       </div>

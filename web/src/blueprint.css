@@ -739,22 +739,6 @@ dd details {
   overflow: auto;
 }
 
-/* Settings tabs */
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.tabs button {
-  border-bottom: none;
-}
-
-.tab-panel {
-  padding-top: 0.5rem;
-}
-
 /* Lists with buttons per entry */
 .manage {
   list-style: none;
@@ -775,12 +759,6 @@ dd details {
 
 .manage li > span {
   flex: 1;
-}
-
-.tabs [aria-selected='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--paper-deep);
 }
 
 .manage {
