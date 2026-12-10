@@ -46,7 +46,8 @@ public sealed class ImportService(
     public async Task<IReadOnlyList<StorageRoot>> ListRootsAsync(CancellationToken cancellationToken)
     {
         var granted = await store.ListGrantsAsync(currentUser.Id, cancellationToken);
-        return [.. layout.ImportRoots.Where(r => granted.Contains(r.Key))];
+        // The model folder itself is open to everybody; further read-only folders need a grant.
+        return [layout.Library, .. layout.ImportRoots.Where(r => granted.Contains(r.Key))];
     }
 
     public async Task<IReadOnlyList<string>> ListFoldersAsync(string rootKey, string? folder, CancellationToken cancellationToken)

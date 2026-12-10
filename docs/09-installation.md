@@ -65,42 +65,38 @@ Die wichtigsten:
 | --- | --- |
 | `APP_PORT` | Port auf dem Rechner (Standard 8080) |
 | `PUBLIC_URL` | Adresse für Links in E-Mails |
-| `LIBRARY_HOST_PATH` | Verzeichnis für die Modelldateien statt eines Docker-Volumes |
-| `IMPORT_HOST_PATH` | Pfad auf dem Rechner zur vorhandenen Sammlung, aus der importiert werden kann (Standard `./import`) |
+| `LIBRARY_HOST_PATH` | Das Modell-Verzeichnis auf dem Rechner (statt eines Docker-Volumes) |
 | `SMTP_*` | Mailserver für „Passwort vergessen“; ohne SMTP steht der Link im Protokoll |
 | `TRUSTED_PROXIES` | Adresse des Reverse-Proxys |
 | `MAX_UPLOAD_MB` | Größter Upload pro Datei |
 
-### Modelle auf einem eigenen Verzeichnis ablegen
+### Das Modell-Verzeichnis
+
+Das Modell-Verzeichnis ist **ein** Verzeichnis für alle Benutzer. Hochgeladene Dateien, Projektdateien (im versteckten Ordner `.projects`) und deine vorhandene Sammlung liegen dort. Wer welche Modelle sieht, entscheidet allein die Benutzerverwaltung von 3DPrintLib: Die Bibliothek zeigt jedem nur seine eigenen Einträge.
+
+Löschen, Verschieben und Umbenennen geschehen direkt in diesem Verzeichnis. Löscht ein Benutzer eine Datei, ist sie weg, auch für andere Benutzer, die einen Eintrag darauf haben. Sichere das Verzeichnis daher regelmäßig.
+
+Trage in `.env` den Pfad **auf dem Docker-Rechner** ein, zum Beispiel ein eingebundenes NAS:
 
 ```sh
-sudo mkdir -p /srv/printlib/library
-sudo chown -R 1654 /srv/printlib/library     # die Anwendung läuft als Benutzer 1654
+sudo chown -R 1654 /mnt/nas      # die Anwendung läuft als Benutzer 1654 und muss schreiben dürfen
 ```
 
-Dann in `.env` `LIBRARY_HOST_PATH=/srv/printlib/library` eintragen und `docker compose up -d` ausführen.
-
-### Vorhandene Sammlung importieren
-
-Trage in `.env` den Pfad **auf dem Docker-Rechner** ein:
-
 ```
-IMPORT_HOST_PATH=/mnt/nas
+LIBRARY_HOST_PATH=/mnt/nas
 ```
 
-Dann übernimmst du die Änderung mit `docker compose up -d` (ein `restart` liest die `.env` nicht neu ein). Anschließend gibt ein Admin das Modell-Verzeichnis `default` unter *Benutzer* für das Konto frei, danach steht es unter *Import* zur Verfügung. Siehe [03-verzeichnis-import.md](03-verzeichnis-import.md).
+Dann `docker compose up -d` ausführen (ein `restart` liest die `.env` nicht neu ein). Eine vorhandene Sammlung übernimmst du unter *Import*: Das Modell-Verzeichnis steht jedem Benutzer dort ohne Freigabe zur Verfügung. Siehe [03-verzeichnis-import.md](03-verzeichnis-import.md).
 
 Wichtig:
 
-- Das Verzeichnis wird nur gelesen (`IMPORT_MOUNT_MODE=ro`), deine Originale bleiben unverändert.
-- `IMPORT_ROOTS` beschreibt den Pfad **im Container** und bleibt normalerweise unverändert bei `default=/import/default`. Trage dort nicht den Pfad des Rechners ein, sonst ist das Modell-Verzeichnis leer.
+- Ohne `LIBRARY_HOST_PATH` nutzt die Anwendung ein Docker-Volume (`library-data`).
 - Liegt die Sammlung auf einem NAS, muss es auf dem Docker-Rechner eingebunden sein (NFS oder SMB), und `ls /mnt/nas` muss dort die Dateien zeigen. Läuft Docker in einem LXC-Container unter Proxmox, muss das Verzeichnis auch im LXC sichtbar sein, zum Beispiel über einen Bind-Mount.
-- Die Anwendung läuft als Benutzer 1654 und braucht Leserechte auf das Verzeichnis.
-
-Ist das Modell-Verzeichnis leer, prüfe, ob der Container die Dateien sieht:
+- Die Zeilen `IMPORT_HOST_PATH`, `IMPORT_MOUNT_MODE` und `IMPORT_ROOTS` aus älteren Installationen gibt es nicht mehr. Entferne sie aus der `.env`. `IMPORT_ROOTS` ist nur noch für zusätzliche, nur lesbare Verzeichnisse da.
+- Ist das Verzeichnis in der Anwendung leer, prüfe, ob der Container die Dateien sieht:
 
 ```sh
-docker compose exec printlib ls /import/default
+docker compose exec printlib ls /data/library
 ```
 
 ### HTTPS und Reverse-Proxy

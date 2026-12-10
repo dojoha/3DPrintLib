@@ -20,7 +20,7 @@ interface Node extends Selection {
 
 const idOf = (root: string, folder: string) => (root ? `${root}/${folder}` : '');
 
-const sourceName = (root: string) => (root === 'library' ? i18n.t('library.uploaded') : root);
+export const sourceName = (root: string) => (root === 'library' ? i18n.t('library.uploaded') : root);
 
 function buildTree(sources: Source[]): Node {
   const top: Node = {

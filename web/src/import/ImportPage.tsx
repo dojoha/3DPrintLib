@@ -1,3 +1,4 @@
+import { sourceName } from '../library/FolderTree';
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../i18n/format';
 import ImportFolderTree from './ImportFolderTree';
@@ -231,13 +232,16 @@ export default function ImportPage() {
                     }}
                   >
                     {roots?.map((r) => (
-                      <option key={r.key}>{r.key}</option>
+                      <option key={r.key} value={r.key}>
+                        {sourceName(r.key)}
+                      </option>
                     ))}
                   </select>
                 </label>
 
                 <p>
-                  {t('import.directory')} <strong>{[root, ...segments].join(' / ')}</strong>
+                  {t('import.directory')}{' '}
+                  <strong>{[sourceName(root), ...segments].join(' / ')}</strong>
                 </p>
                 <ImportFolderTree key={root} root={root} selected={folder} onSelect={setFolder} />
               </div>
@@ -308,7 +312,7 @@ export default function ImportPage() {
                 <section aria-labelledby="job-title">
                   <h2 id="job-title">
                     {job.dryRun ? t('activity.preview') : t('activity.import')}:{' '}
-                    {[job.rootKey, job.folder].join(' / ')}
+                    {[sourceName(job.rootKey), job.folder].join(' / ')}
                   </h2>
                   <p role="status">
                     {t(job.dryRun ? 'import.summaryDry' : 'import.summary', {
@@ -394,7 +398,9 @@ export default function ImportPage() {
                   <h2>{t('import.sources')}</h2>
                   <ul>
                     {sources.map((source) => {
-                      const name = [source.rootKey, source.folder].filter(Boolean).join(' / ');
+                      const name = [sourceName(source.rootKey), source.folder]
+                        .filter(Boolean)
+                        .join(' / ');
                       return (
                         <li key={source.id}>
                           <strong>{name}</strong>

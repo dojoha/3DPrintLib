@@ -8,7 +8,7 @@ services:
     environment:
       ConnectionStrings__Default: "Server=db;Port=3306;Database=printlib;User=printlib;Password=${DB_PASSWORD:?set DB_PASSWORD in .env}"
       Database__MigrateOnStartup: "${MIGRATE_ON_STARTUP:-true}"
-      IMPORT_ROOTS: "${IMPORT_ROOTS:-default=/import/default}"
+      IMPORT_ROOTS: "${IMPORT_ROOTS:-}"
       JWT_SIGNING_KEY: "${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:-}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
@@ -37,7 +37,6 @@ services:
       - "${LIBRARY_HOST_PATH:-library-data}:/data/library"
       - thumbnail-data:/data/thumbnails
       - key-data:/data/keys
-      - "${IMPORT_HOST_PATH:-./import}:/import/default:${IMPORT_MOUNT_MODE:-ro}"
     depends_on:
       db:
         condition: service_healthy

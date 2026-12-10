@@ -130,6 +130,6 @@ public sealed class ImportApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         refused.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         escaped.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         ownGrant.StatusCode.Should().Be(HttpStatusCode.Forbidden, "only administrators manage grants");
-        (await withoutGrant.GetFromJsonAsync<ImportRootDto[]>("/api/import/roots", Ct)).Should().BeEmpty();
+        (await withoutGrant.GetFromJsonAsync<ImportRootDto[]>("/api/import/roots", Ct))!.Select(r => r.Key).Should().Equal("library", "the model folder is open to everybody");
     }
 }

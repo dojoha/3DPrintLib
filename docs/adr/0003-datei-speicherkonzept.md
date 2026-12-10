@@ -12,15 +12,15 @@ also auch außerhalb des Bibliotheksverzeichnisses. Benutzer sehen nur eigene Da
 ### Speicherwurzeln
 Ein Dateiverweis besteht aus **Wurzelschlüssel + relativem Pfad** (Trenner `/`), nie aus einem absoluten Pfad.
 
-- `library`: das Bibliotheksverzeichnis (`LIBRARY_PATH`), immer beschreibbar.
-- Modell-Verzeichnisse (Import-Wurzeln) aus `IMPORT_ROOTS`, Format `name=/pfad[:rw];name2=/pfad2`. Der Name ist der Wurzelschlüssel
+- `library`: das Modell-Verzeichnis (`LIBRARY_PATH`), immer beschreibbar, für alle Benutzer dasselbe. Uploads, Projektdateien (versteckter Ordner `.projects`) und die vorhandene Sammlung liegen dort.
+- Weitere, nur lesbare Modell-Verzeichnisse (Import-Wurzeln) aus `IMPORT_ROOTS`, Format `name=/pfad[:rw];name2=/pfad2`. Der Name ist der Wurzelschlüssel
   und bleibt stabil, auch wenn sich der Pfad ändert.
 
 Das präzisiert die Vorgabe "relativer Pfad innerhalb des Bibliotheksverzeichnisses" für importierte Dateien.
 
 ### Trennung der Benutzer
-- Uploads landen unter `LIBRARY_PATH/<Benutzer-ID>/`. Die ID statt des Namens, damit Umbenennungen nichts verschieben.
-- Der Admin gibt je Benutzer frei, welche Modell-Verzeichnisse nutzbar sind.
+- Das Modell-Verzeichnis teilen alle Benutzer. Die Trennung geschieht nur über die Datenbank: Jeder Eintrag gehört einem Benutzer, die Bibliothek zeigt nur eigene. Löschen, Verschieben und Umbenennen wirken direkt auf die Datei und damit auch auf Einträge anderer Benutzer (Änderung vom 2026-12, früher `LIBRARY_PATH/<Benutzer-ID>/`).
+- Weitere Modell-Verzeichnisse gibt der Admin je Benutzer frei.
 - Wurzeln, Bibliothek und Thumbnail-Cache dürfen sich nicht überlappen; sonst startet die Anwendung nicht.
 
 ### Schreibzugriff

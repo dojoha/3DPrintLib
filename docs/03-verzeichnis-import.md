@@ -1,15 +1,15 @@
 # Phase 1.3: Verzeichnis-Import
 
-Vorhandene Sammlungen werden **an ihrem Platz referenziert**. Es wird nichts kopiert, verschoben oder verändert.
+Vorhandene Sammlungen werden **an ihrem Platz referenziert**. Beim Import wird nichts kopiert.
+
+Das **Modell-Verzeichnis** ist für alle Benutzer dasselbe Verzeichnis. Es nimmt Uploads, Projektdateien und die vorhandene Sammlung auf. Dateien dort lassen sich in der Bibliothek verschieben, umbenennen und löschen, und zwar im Verzeichnis selbst.
 
 ## Einrichten
-1. In `.env` bei `IMPORT_HOST_PATH` das Verzeichnis auf dem Docker-Host angeben, dann `docker compose up -d`.
-   Es muss für UID 1654 lesbar sein.
-2. Als Admin unter **Benutzer** bei jedem Konto (auch dem eigenen) das Modell-Verzeichnis ankreuzen.
-3. Unter **Import** im Ordnerbaum den Ordner anklicken, der importiert werden soll (samt Unterordnern; die Unterordner werden beim Aufklappen geladen), **Vorschau** prüfen, dann **Importieren**. Ohne Auswahl wird das ganze Modell-Verzeichnis durchsucht.
+1. In `.env` bei `LIBRARY_HOST_PATH` das Verzeichnis auf dem Docker-Host angeben, dann `docker compose up -d`.
+   Es muss für UID 1654 les- und schreibbar sein (`chown -R 1654 …`).
+2. Unter **Import** im Ordnerbaum den Ordner anklicken, der importiert werden soll (samt Unterordnern; die Unterordner werden beim Aufklappen geladen), **Vorschau** prüfen, dann **Importieren**. Ohne Auswahl wird das ganze Modell-Verzeichnis durchsucht.
 
-Mehrere Modell-Verzeichnisse: je ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B.
-`default=/import/default;nas=/import/nas`. Die Verzeichnisse dürfen sich nicht überlappen. Der Name vor dem `=` (hier `default`) ist frei wählbar; er wird in der Oberfläche angezeigt und bei jeder importierten Datei gespeichert.
+Weitere, nur lesbare Verzeichnisse: ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B. `archiv=/import/archiv`. Sie dürfen sich weder untereinander noch mit dem Modell-Verzeichnis überlappen. Der Name vor dem `=` wird in der Oberfläche angezeigt. Ein Admin gibt solche Verzeichnisse unter **Benutzer** je Konto frei; das Modell-Verzeichnis selbst steht allen offen.
 
 ## Verhalten
 - Die Vorschau ist derselbe Lauf ohne Speichern.

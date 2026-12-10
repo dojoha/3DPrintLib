@@ -32,8 +32,6 @@ public sealed class LibraryService(
 
     private Guid Owner => currentUser.Id;
 
-    private string UserFolder => Owner.ToString("D");
-
     private DateTime UtcNow => time.GetUtcNow().UtcDateTime;
 
     /// <summary>The path as the owner sees it: library paths without the user folder.</summary>
@@ -53,7 +51,7 @@ public sealed class LibraryService(
             ?? throw new AppException(ErrorKind.Invalid, "formatUnsupported", $"Das Format '{extension}' wird nicht unterstützt.", new { extension });
 
         await using var staged = await storage.StageAsync(
-            StorageRoot.LibraryKey, UserFolder, content, options.Value.MaximumUploadBytes, cancellationToken);
+            StorageRoot.LibraryKey, targetFolder, content, options.Value.MaximumUploadBytes, cancellationToken);
 
         var duplicates = await repository.FindByHashAsync(Owner, staged.Sha256, cancellationToken);
         if (duplicates.Count > 0 && !allowDuplicate)
@@ -80,7 +78,7 @@ public sealed class LibraryService(
         {
             OwnerId = Owner,
             RootKey = StorageRoot.LibraryKey,
-            RelativePath = staged.Commit(LibraryPath.Combine(UserFolder, targetFolder).TrimEnd('/'), name),
+            RelativePath = staged.Commit(targetFolder, name),
             Format = parser.Format,
             SizeBytes = staged.Length,
             Sha256 = staged.Sha256,
@@ -119,18 +117,18 @@ public sealed class LibraryService(
     {
         ArgumentNullException.ThrowIfNull(query);
         var checkedQuery = query with { Page = Math.Max(1, query.Page), PageSize = Math.Clamp(query.PageSize, 1, 200) };
-        // Library folders lie below the user folder, folders of import roots directly below the root.
-        var inImportRoot = query.Root is not null && query.Root != StorageRoot.LibraryKey;
+        // Folders lie directly below their root; all users share the model folder, the entries tell whose files they are.
         string? prefix = null;
         if (!string.IsNullOrEmpty(query.Folder))
         {
-            prefix = inImportRoot ? $"{query.Folder.Trim('/')}/" : $"{UserFolder}/{LibraryPath.Folder(query.Folder)}/";
+            var inImportRoot = query.Root is not null && query.Root != StorageRoot.LibraryKey;
+            prefix = $"{(inImportRoot ? query.Folder.Trim('/') : LibraryPath.Folder(query.Folder))}/";
             checkedQuery = checkedQuery with { Root = query.Root ?? StorageRoot.LibraryKey };
         }
         else if (query.Direct && query.Root is not null)
         {
             // The files directly in the root itself.
-            prefix = inImportRoot ? string.Empty : $"{UserFolder}/";
+            prefix = string.Empty;
         }
         return repository.SearchAsync(Owner, checkedQuery, prefix, cancellationToken);
     }
@@ -271,10 +269,6 @@ public sealed class LibraryService(
         var name = LibraryPath.FileName(WithExtension(request.FileName, Path.GetExtension(file.RelativePath)));
 
         var folder = LibraryPath.Folder(request.Folder);
-        if (file.RootKey == StorageRoot.LibraryKey)
-        {
-            folder = LibraryPath.Combine(UserFolder, folder).TrimEnd('/');
-        }
 
         var previous = file.RelativePath;
         if (previous == LibraryPath.Combine(folder, name))
@@ -308,7 +302,7 @@ public sealed class LibraryService(
         return file;
     }
 
-    /// <summary>Removes the entry. The file is only deleted on request and only inside the own library.</summary>
+    /// <summary>Removes the entry. The file is only deleted on request and only inside the model folder, for everybody.</summary>
     public async Task DeleteAsync(Guid id, bool deleteFile, CancellationToken cancellationToken)
     {
         var file = await GetAsync(id, cancellationToken);

@@ -26,6 +26,9 @@ public sealed class ProjectService(
 {
     public const int MaximumArchiveFiles = 5000;
 
+    /// <summary>Folder of the project files in the model folder; the import skips it.</summary>
+    public const string HiddenFolder = ".projects";
+
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".png", ".jpg", ".jpeg", ".gif", ".webp",
@@ -35,7 +38,7 @@ public sealed class ProjectService(
 
     private DateTime UtcNow => time.GetUtcNow().UtcDateTime;
 
-    private string StoredFolder(Project project) => $"{Owner:D}/.projects/{project.Id:D}";
+    private static string StoredFolder(Project project) => $"{HiddenFolder}/{project.Id:D}";
 
     public static bool IsImage(string name) => ImageExtensions.Contains(Path.GetExtension(name));
 

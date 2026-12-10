@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using PrintLib.Application.Common;
 using PrintLib.Application.Library;
 using PrintLib.Application.Processing;
+using PrintLib.Application.Projects;
 using PrintLib.Application.Storage;
 using PrintLib.Domain.Import;
 using PrintLib.Domain.Library;
@@ -44,8 +45,11 @@ public sealed partial class ImportRunner(
         try
         {
             // Checked again here: the grant may have been withdrawn since the job was queued.
-            var root = layout.ImportRoots.FirstOrDefault(r => r.Key == job.RootKey);
-            if (root is null || !(await store.ListGrantsAsync(job.OwnerId, cancellationToken)).Contains(job.RootKey))
+            var root = job.RootKey == StorageRoot.LibraryKey
+                ? layout.Library
+                : layout.ImportRoots.FirstOrDefault(r => r.Key == job.RootKey);
+            if (root is null
+                || (root.Key != StorageRoot.LibraryKey && !(await store.ListGrantsAsync(job.OwnerId, cancellationToken)).Contains(job.RootKey)))
             {
                 job.Finish(ImportJobState.Failed, new Localized("rootNotShared", ErrorArgs.From(null)));
                 return;
@@ -53,6 +57,12 @@ public sealed partial class ImportRunner(
 
             var extensions = parsers.Select(p => p.Extension).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var items = scanner.Scan(root, job.Folder, job.Settings, extensions, cancellationToken);
+            if (root.Key == StorageRoot.LibraryKey)
+            {
+                // Files of projects lie there under ids; they are managed in the project.
+                items = [.. items.Where(i => !i.RelativePath.StartsWith(ProjectService.HiddenFolder + "/", StringComparison.Ordinal))];
+            }
+
             job.SetFound(items.Count(i => i.Problem is null));
 
             var known = (await repository.ListPathsAsync(job.OwnerId, cancellationToken))

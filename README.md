@@ -76,15 +76,13 @@ Werte in `.env` (Docker):
 | `DB_ROOT_PASSWORD` | – (Pflicht) | Root-Passwort der MariaDB |
 | `APP_PORT` | `8080` | Port auf dem Docker-Host |
 | `MIGRATE_ON_STARTUP` | `true` | Migrationen beim Start anwenden |
-| `LIBRARY_HOST_PATH` | Docker-Volume | Bibliotheksverzeichnis auf dem Host |
-| `IMPORT_HOST_PATH` | `./import` | Verzeichnis für den Import |
-| `IMPORT_MOUNT_MODE` | `ro` | `ro` oder `rw` |
+| `LIBRARY_HOST_PATH` | Docker-Volume | Modell-Verzeichnis auf dem Host: Uploads, Projekte und die Sammlung, gemeinsam für alle Benutzer |
 | `IMPORT_RESCAN_MINUTES` | `60` | Intervall für zugeschaltete Rescans |
 | `IMPORT_PARALLELISM` | automatisch | Beim Import gleichzeitig gelesene Dateien (Kerne × 4, 8–32) |
 | `THUMBNAIL_PARALLELISM` | automatisch | Gleichzeitig erzeugte Vorschaubilder (Kerne + 2) |
 | `THUMBNAIL_MAX_MB` | `256` | Größere Dateien bekommen kein Vorschaubild |
 | `WORKER_MEMORY_PERCENT` | `70` | Anteil des Arbeitsspeichers für die Hintergrunddienste |
-| `IMPORT_ROOTS` | `default=/import/default` | Freigegebene Modell-Verzeichnisse, siehe ADR 0003 |
+| `IMPORT_ROOTS` | leer | Weitere, nur lesbare Modell-Verzeichnisse mit Freigabe je Benutzer, siehe ADR 0003 |
 | `JWT_SIGNING_KEY` | – (Pflicht) | Signaturschlüssel, mindestens 32 Zeichen |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | leer | Erster Admin |
 | `REGISTRATION_ENABLED` | `false` | Offene Registrierung |
@@ -230,15 +228,13 @@ Values in `.env` (Docker):
 | `DB_ROOT_PASSWORD` | – (required) | Root password of MariaDB |
 | `APP_PORT` | `8080` | Port on the Docker host |
 | `MIGRATE_ON_STARTUP` | `true` | Apply migrations on start |
-| `LIBRARY_HOST_PATH` | Docker volume | Library directory on the host |
-| `IMPORT_HOST_PATH` | `./import` | Directory for imports |
-| `IMPORT_MOUNT_MODE` | `ro` | `ro` or `rw` |
+| `LIBRARY_HOST_PATH` | Docker volume | Model folder on the host: uploads, projects and the collection, shared by all users |
 | `IMPORT_RESCAN_MINUTES` | `60` | Interval for enabled rescans |
 | `IMPORT_PARALLELISM` | automatic | Files read concurrently during import (cores × 4, 8–32) |
 | `THUMBNAIL_PARALLELISM` | automatic | Thumbnails generated concurrently (cores + 2) |
 | `THUMBNAIL_MAX_MB` | `256` | Larger files get no thumbnail |
 | `WORKER_MEMORY_PERCENT` | `70` | Share of memory for background services |
-| `IMPORT_ROOTS` | `default=/import/default` | Shared model folders, see ADR 0003 |
+| `IMPORT_ROOTS` | empty | Further read-only model folders, granted per user, see ADR 0003 |
 | `JWT_SIGNING_KEY` | – (required) | Signing key, at least 32 characters |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | empty | First admin |
 | `REGISTRATION_ENABLED` | `false` | Open registration |

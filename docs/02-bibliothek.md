@@ -1,11 +1,11 @@
 # Phase 1.2: Bibliothek
 
 ## Verhalten
-- Upload von STL und 3MF, einzeln oder als ganzer Ordner. Ablage unter `LIBRARY_PATH/<Benutzer-ID>/<Ordner>`.
+- Upload von STL und 3MF, einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
 - Vorhandene Dateien werden **nie überschrieben**; gleiche Namen erhalten einen Zusatz wie `teil (2).stl`.
 - Hat eine Datei denselben Inhalt (SHA-256) wie eine vorhandene, wird sie nur auf Wunsch gespeichert.
 - Beschädigte Dateien werden abgelehnt und nicht gespeichert.
-- "Eintrag entfernen" lässt die Datei liegen. "Eintrag und Datei löschen" gibt es nur in der Bibliothek.
+- "Eintrag entfernen" lässt die Datei liegen. "Eintrag und Datei löschen" löscht sie im Modell-Verzeichnis, auch wenn ein anderer Benutzer einen Eintrag darauf hat (dessen Eintrag zeigt dann „Fehlt“). Verschieben und Umbenennen geschehen ebenfalls im Verzeichnis selbst.
 - Wird ein Benutzer gelöscht, verschwinden seine Einträge und Thumbnails. **Seine Dateien bleiben auf der Platte.**
 
 ## Verzeichnisbaum

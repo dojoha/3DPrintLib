@@ -329,7 +329,7 @@
     "allFiles": "Alle Dateien",
     "allFilesCount": "Alle Dateien ({{count, number}})",
     "none": "Keine",
-    "uploaded": "Hochgeladen",
+    "uploaded": "Modell-Verzeichnis",
     "noPreview": "Kein Vorschaubild: {{reason}}",
     "fileStatus": {
       "Available": "Verfügbar",
