@@ -387,6 +387,7 @@
     "category": "Kategorie",
     "tags": "Tags (durch Komma getrennt)",
     "linkLines": "Links (je Zeile: Titel | https://…)",
+    "operations": "Dateioperationen",
     "general": "Allgemein",
     "printSettings": "Druckeinstellungen",
     "layerHeight": "Schichthöhe (mm)",
@@ -404,8 +405,7 @@
     "tabs": "Register des Modells",
     "tab": {
       "model": "Modell",
-      "edit": "Bearbeiten",
-      "move": "Verschieben"
+      "edit": "Bearbeiten"
     }
   },
   "filaments": {

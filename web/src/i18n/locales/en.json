@@ -387,6 +387,7 @@
     "category": "Category",
     "tags": "Tags (separated by commas)",
     "linkLines": "Links (one per line: title | https://…)",
+    "operations": "File operations",
     "general": "General",
     "printSettings": "Print settings",
     "layerHeight": "Layer height (mm)",
@@ -404,8 +405,7 @@
     "tabs": "Pages of the model",
     "tab": {
       "model": "Model",
-      "edit": "Edit",
-      "move": "Move"
+      "edit": "Edit"
     }
   },
   "filaments": {

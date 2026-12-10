@@ -421,7 +421,44 @@ form div.options > label {
   }
 }
 
-/* Edit tab: general data on the left, print settings on the right. */
+/* Edit tab: general data, print settings and file operations side by side. */
+.edit-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.edit-columns.with-move {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.edit-columns.with-move .edit-main {
+  grid-column: span 2;
+}
+
+.edit-columns > form {
+  width: 100%;
+}
+
+.edit-columns .edit-layout {
+  flex: 1;
+}
+
+.edit-move fieldset {
+  flex: 1;
+}
+
+@media (max-width: 64rem) {
+  .edit-columns.with-move {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edit-columns.with-move .edit-main {
+    grid-column: auto;
+  }
+}
+
 .edit-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

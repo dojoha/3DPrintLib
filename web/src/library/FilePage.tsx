@@ -238,153 +238,150 @@ export default function FilePage() {
             id: 'edit',
             label: t('file.tab.edit'),
             content: (
-              <Form
-                key={`${file.id}-edit`}
-                submitLabel={t('common.save')}
-                onSubmit={async (data) => {
-                  show(
-                    await api<FileDetail>('PUT', `/api/files/${file.id}`, {
-                      name: data.name,
-                      description: data.description,
-                      notes: data.notes,
-                      categoryId: data.categoryId || null,
-                      tags: data.tags
-                        .split(',')
-                        .map((t) => t.trim())
-                        .filter(Boolean),
-                      links: parseLinks(data.links),
-                      printSettings: {
-                        layerHeightMm: number(data.layerHeightMm),
-                        infillPercent: number(data.infillPercent),
-                        supports: data.supports === '' ? null : data.supports === 'true',
-                        nozzleDiameterMm: number(data.nozzleDiameterMm),
-                        wallLoops: number(data.wallLoops),
-                        material: data.material || null,
-                        printer: data.printer || null,
-                      },
-                    }),
-                  );
-                  return t('common.saved');
-                }}
-              >
-                <div className="edit-layout">
-                  <fieldset>
-                    <legend>{t('file.general')}</legend>
-                    <Field
-                      key={`name-${file.name}`}
-                      label={t('file.displayName')}
-                      name="name"
-                      defaultValue={file.name}
-                      maxLength={200}
-                    />
-                    <label>
-                      {t('file.description')}
-                      <textarea name="description" rows={3} defaultValue={detail.description} />
-                    </label>
-                    <label>
-                      {t('file.notes')}
-                      <textarea name="notes" rows={3} defaultValue={detail.notes} />
-                    </label>
-                    <label>
-                      {t('file.category')}
-                      <select name="categoryId" defaultValue={file.categoryId ?? ''}>
-                        <option value="">{t('common.none')}</option>
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <Field
-                      label={t('file.tags')}
-                      name="tags"
-                      required={false}
-                      defaultValue={file.tags.join(', ')}
-                    />
-                    <label>
-                      {t('file.linkLines')}
-                      <textarea
-                        name="links"
-                        rows={3}
-                        defaultValue={detail.links
-                          .map((l) => (l.title ? `${l.title} | ${l.url}` : l.url))
-                          .join('\n')}
+              <div className={detail.project ? 'edit-columns' : 'edit-columns with-move'}>
+                <Form
+                  className="edit-main"
+                  key={`${file.id}-edit`}
+                  submitLabel={t('common.save')}
+                  onSubmit={async (data) => {
+                    show(
+                      await api<FileDetail>('PUT', `/api/files/${file.id}`, {
+                        name: data.name,
+                        description: data.description,
+                        notes: data.notes,
+                        categoryId: data.categoryId || null,
+                        tags: data.tags
+                          .split(',')
+                          .map((t) => t.trim())
+                          .filter(Boolean),
+                        links: parseLinks(data.links),
+                        printSettings: {
+                          layerHeightMm: number(data.layerHeightMm),
+                          infillPercent: number(data.infillPercent),
+                          supports: data.supports === '' ? null : data.supports === 'true',
+                          nozzleDiameterMm: number(data.nozzleDiameterMm),
+                          wallLoops: number(data.wallLoops),
+                          material: data.material || null,
+                          printer: data.printer || null,
+                        },
+                      }),
+                    );
+                    return t('common.saved');
+                  }}
+                >
+                  <div className="edit-layout">
+                    <fieldset>
+                      <legend>{t('file.general')}</legend>
+                      <Field
+                        key={`name-${file.name}`}
+                        label={t('file.displayName')}
+                        name="name"
+                        defaultValue={file.name}
+                        maxLength={200}
                       />
-                    </label>
-                  </fieldset>
-                  <fieldset>
-                    <legend>{t('file.printSettings')}</legend>
-                    <Field
-                      label={t('file.layerHeight')}
-                      name="layerHeightMm"
-                      inputMode="decimal"
-                      required={false}
-                      defaultValue={text(settings.layerHeightMm)}
-                    />
-                    <Field
-                      label={t('file.infill')}
-                      name="infillPercent"
-                      inputMode="numeric"
-                      required={false}
-                      defaultValue={text(settings.infillPercent)}
-                    />
-                    <label>
-                      {t('file.supports')}
-                      <select
-                        name="supports"
-                        defaultValue={settings.supports === null ? '' : String(settings.supports)}
-                      >
-                        <option value="">{t('common.unknown')}</option>
-                        <option value="true">{t('common.yes')}</option>
-                        <option value="false">{t('common.no')}</option>
-                      </select>
-                    </label>
-                    <Field
-                      label={t('file.nozzle')}
-                      name="nozzleDiameterMm"
-                      inputMode="decimal"
-                      required={false}
-                      defaultValue={text(settings.nozzleDiameterMm)}
-                    />
-                    <Field
-                      label={t('file.walls')}
-                      name="wallLoops"
-                      inputMode="numeric"
-                      required={false}
-                      defaultValue={text(settings.wallLoops)}
-                    />
-                    <Field
-                      label={t('file.material')}
-                      name="material"
-                      required={false}
-                      defaultValue={text(settings.material)}
-                    />
-                    <Field
-                      label={t('file.printer')}
-                      name="printer"
-                      required={false}
-                      defaultValue={text(settings.printer)}
-                    />
-                  </fieldset>
-                </div>
-              </Form>
-            ),
-          },
-          ...(detail.project
-            ? []
-            : [
-                {
-                  id: 'move',
-                  label: t('file.tab.move'),
-                  content: (
-                    <Form
-                      submitLabel={t('file.move')}
-                      onSubmit={async (data) => {
-                        show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
-                        return t('common.saved');
-                      }}
-                    >
+                      <label>
+                        {t('file.description')}
+                        <textarea name="description" rows={3} defaultValue={detail.description} />
+                      </label>
+                      <label>
+                        {t('file.notes')}
+                        <textarea name="notes" rows={3} defaultValue={detail.notes} />
+                      </label>
+                      <label>
+                        {t('file.category')}
+                        <select name="categoryId" defaultValue={file.categoryId ?? ''}>
+                          <option value="">{t('common.none')}</option>
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <Field
+                        label={t('file.tags')}
+                        name="tags"
+                        required={false}
+                        defaultValue={file.tags.join(', ')}
+                      />
+                      <label>
+                        {t('file.linkLines')}
+                        <textarea
+                          name="links"
+                          rows={3}
+                          defaultValue={detail.links
+                            .map((l) => (l.title ? `${l.title} | ${l.url}` : l.url))
+                            .join('\n')}
+                        />
+                      </label>
+                    </fieldset>
+                    <fieldset>
+                      <legend>{t('file.printSettings')}</legend>
+                      <Field
+                        label={t('file.layerHeight')}
+                        name="layerHeightMm"
+                        inputMode="decimal"
+                        required={false}
+                        defaultValue={text(settings.layerHeightMm)}
+                      />
+                      <Field
+                        label={t('file.infill')}
+                        name="infillPercent"
+                        inputMode="numeric"
+                        required={false}
+                        defaultValue={text(settings.infillPercent)}
+                      />
+                      <label>
+                        {t('file.supports')}
+                        <select
+                          name="supports"
+                          defaultValue={settings.supports === null ? '' : String(settings.supports)}
+                        >
+                          <option value="">{t('common.unknown')}</option>
+                          <option value="true">{t('common.yes')}</option>
+                          <option value="false">{t('common.no')}</option>
+                        </select>
+                      </label>
+                      <Field
+                        label={t('file.nozzle')}
+                        name="nozzleDiameterMm"
+                        inputMode="decimal"
+                        required={false}
+                        defaultValue={text(settings.nozzleDiameterMm)}
+                      />
+                      <Field
+                        label={t('file.walls')}
+                        name="wallLoops"
+                        inputMode="numeric"
+                        required={false}
+                        defaultValue={text(settings.wallLoops)}
+                      />
+                      <Field
+                        label={t('file.material')}
+                        name="material"
+                        required={false}
+                        defaultValue={text(settings.material)}
+                      />
+                      <Field
+                        label={t('file.printer')}
+                        name="printer"
+                        required={false}
+                        defaultValue={text(settings.printer)}
+                      />
+                    </fieldset>
+                  </div>
+                </Form>
+                {!detail.project && (
+                  <Form
+                    className="edit-move"
+                    submitLabel={t('file.move')}
+                    onSubmit={async (data) => {
+                      show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
+                      return t('common.saved');
+                    }}
+                  >
+                    <fieldset>
+                      <legend>{t('file.operations')}</legend>
                       <Field
                         key={`folder-${folder}`}
                         label={t('file.folder')}
@@ -398,10 +395,12 @@ export default function FilePage() {
                         name="fileName"
                         defaultValue={fileName}
                       />
-                    </Form>
-                  ),
-                },
-              ]),
+                    </fieldset>
+                  </Form>
+                )}
+              </div>
+            ),
+          },
         ]}
       />
     </>

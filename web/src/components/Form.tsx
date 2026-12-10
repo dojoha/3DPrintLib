@@ -21,7 +21,9 @@ export function Form({
   submitLabel,
   onSubmit,
   children,
+  className,
 }: {
+  className?: string;
   submitLabel: string;
   onSubmit: (data: Record<string, string>, form: HTMLFormElement) => Promise<string | void>;
   children: ReactNode;
@@ -48,7 +50,7 @@ export function Form({
   }
 
   return (
-    <form onSubmit={submit}>
+    <form className={className} onSubmit={submit}>
       {children}
       {error && (
         <p role="alert" className="error">
