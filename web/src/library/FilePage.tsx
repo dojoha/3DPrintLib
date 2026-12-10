@@ -179,25 +179,33 @@ export default function FilePage() {
                       <dt>SHA-256</dt>
                       <dd className="hash">{detail.sha256}</dd>
                     </dl>
-                    <div className="toolbar">
-                      <button type="button" onClick={() => void download()}>
-                        {t('file.download')}
-                      </button>
+                  </section>
+                </div>
+
+                <OpenInOrca
+                  key={file.id}
+                  fileId={file.id}
+                  orca={file.format === 'ThreeMf'}
+                  leading={
+                    <button type="button" onClick={() => void download()}>
+                      {t('file.download')}
+                    </button>
+                  }
+                  trailing={
+                    <>
                       {!detail.project && (
-                        <button type="button" onClick={() => void remove(false)}>
+                        <button type="button" className="warn" onClick={() => void remove(false)}>
                           {t('file.removeEntry')}
                         </button>
                       )}
                       {!detail.project && file.root === 'library' && (
-                        <button type="button" onClick={() => void remove(true)}>
+                        <button type="button" className="danger" onClick={() => void remove(true)}>
                           {t('file.deleteBoth')}
                         </button>
                       )}
-                    </div>
-                  </section>
-                </div>
-
-                {file.format === 'ThreeMf' && <OpenInOrca key={file.id} fileId={file.id} />}
+                    </>
+                  }
+                />
 
                 {detail.links.length > 0 && (
                   <>

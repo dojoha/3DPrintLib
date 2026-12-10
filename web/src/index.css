@@ -344,6 +344,23 @@ button.danger {
   color: #fff;
 }
 
+button.warn {
+  background: #d9730d;
+  border-color: #d9730d;
+  color: #fff;
+}
+
+button.warn:hover {
+  background: #b45f0a;
+  border-color: #b45f0a;
+}
+
+.toolbar-end {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
 button.danger:hover {
   background: #8c0019;
   border-color: #8c0019;
