@@ -536,7 +536,7 @@
       "source": "Folder",
       "options": "Options",
       "run": "Run",
-      "known": "Saved"
+      "known": "Imported"
     },
     "noRun": "No run yet. Choose a folder and start the preview or the import.",
     "noSources": "No folders imported yet."

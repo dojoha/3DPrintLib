@@ -536,7 +536,7 @@
       "source": "Verzeichnis",
       "options": "Optionen",
       "run": "Lauf",
-      "known": "Gemerkt"
+      "known": "Importierte"
     },
     "noRun": "Noch kein Lauf. Wähle ein Verzeichnis und starte die Vorschau oder den Import.",
     "noSources": "Noch keine Verzeichnisse importiert."
