@@ -11,15 +11,12 @@ Diese Anleitung richtet 3DPrintLib auf einem eigenen Rechner oder Server ein. Di
 
 ## 1. Release laden
 
-Auf der Seite *Releases* des Projekts das Archiv `printlib-<version>.zip` laden und entpacken:
+Öffne die Seite [Releases](https://github.com/dojoha/3DPrintLib/releases) des Projekts und lade beim neuesten Release das Archiv `printlib-<version>.zip` herunter. Kopiere es auf den Zielrechner und entpacke es:
 
 ```sh
 mkdir -p ~/printlib && cd ~/printlib
-curl -L -o printlib.zip https://github.com/dojoha/3DPrintLib/releases/latest/download/printlib.zip
-unzip printlib.zip && cd printlib
+unzip printlib-<version>.zip && cd printlib
 ```
-
-Der Dateiname enthält die Version. Wenn der Befehl oben nichts findet, nimm den genauen Link von der Releases-Seite.
 
 ## 2. Einrichten
 
