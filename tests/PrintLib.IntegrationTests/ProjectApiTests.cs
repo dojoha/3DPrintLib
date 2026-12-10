@@ -258,6 +258,34 @@ public sealed class ProjectApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task LibraryModelsMoveIntoAProjectWithTheirEntry()
+    {
+        using var client = await NewUserAsync();
+        var project = await CreateAsync(client, "Sammlung");
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(TestModels.BinaryStl()), "file", "alt.stl" } };
+        var upload = await client.PostAsync(new Uri("/api/files", UriKind.Relative), form, Ct);
+        upload.StatusCode.Should().Be(HttpStatusCode.Created, await upload.Content.ReadAsStringAsync(Ct));
+        var entry = (await upload.Content.ReadFromJsonAsync<UploadResultDto>(Json, Ct))!.File!;
+
+        var added = await client.PostAsJsonAsync(
+            $"/api/projects/{project.Id}/library-files", new { ids = new[] { entry.Id, Guid.NewGuid() }, folder = "Teile/Alt" }, Ct);
+        added.StatusCode.Should().Be(HttpStatusCode.OK, await added.Content.ReadAsStringAsync(Ct));
+        (await added.Content.ReadFromJsonAsync<AddedFromLibrary>(Json, Ct)).Should().Be(new AddedFromLibrary(1, 1));
+
+        var listing = await ListAsync(client, project.Id, "Teile/Alt");
+        var file = listing.Files.Should().ContainSingle().Subject;
+        file.Name.Should().Be("alt.stl");
+        file.ModelId.Should().Be(entry.Id, "the library entry became the model of the project");
+        (await client.GetAsync($"/api/projects/{project.Id}/files/{file.Id}/content", Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetAsync($"/api/files/{entry.Id}/content", Ct)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SearchAsync(client)).Total.Should().Be(1);
+
+        // Already part of a project: nothing happens a second time.
+        var again = await client.PostAsJsonAsync($"/api/projects/{project.Id}/library-files", new { ids = new[] { entry.Id } }, Ct);
+        (await again.Content.ReadFromJsonAsync<AddedFromLibrary>(Json, Ct)).Should().Be(new AddedFromLibrary(0, 1));
+    }
+
+    [Fact]
     public async Task ProjectsBelongToTheirOwner()
     {
         using var owner = await NewUserAsync();

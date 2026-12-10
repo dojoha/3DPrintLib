@@ -71,3 +71,75 @@ it('shows projects like in a file explorer and lists the chosen folder', async (
   await vi.waitFor(() => expect(requests.some((r) => r.includes('path=Teile'))).toBe(true));
   expect(screen.getByRole('button', { name: 'Ordner als ZIP' })).toBeInTheDocument();
 });
+
+it('adds files from the library to the chosen folder', async () => {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  const requests: string[] = [];
+  const project = {
+    id: 'p1',
+    name: 'Drache',
+    description: '',
+    notes: '',
+    categoryId: null,
+    categoryName: null,
+    tags: [],
+    links: [],
+    coverFileId: null,
+    files: 0,
+    trashed: 0,
+  };
+  const model = (id: string, name: string, projectId: string | null) => ({
+    id,
+    name,
+    path: `${name}.stl`,
+    root: 'library',
+    format: 'Stl',
+    status: 'Available',
+    sizeBytes: 100,
+    categoryId: null,
+    categoryName: null,
+    tags: [],
+    thumbnailVersion: 'v',
+    createdAtUtc: '2026-01-01T00:00:00Z',
+    projectId,
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      requests.push(`${init?.method ?? 'GET'} ${path} ${(init?.body as string) ?? ''}`.trim());
+      const body = path.endsWith('/library-files')
+        ? { added: 1, skipped: 0 }
+        : path.endsWith('/tree')
+          ? [{ id: 'p1', name: 'Drache', folders: [], trashed: 0 }]
+          : path === '/api/projects'
+            ? [project]
+            : path.includes('/folder')
+              ? { folder: '', folders: [], files: [] }
+              : path.startsWith('/api/files')
+                ? {
+                    items: [model('1', 'Halter', null), model('2', 'Teil im Projekt', 'p9')],
+                    total: 2,
+                  }
+                : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <ProjectsPage />
+    </MemoryRouter>,
+  );
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Drache' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Aus Bibliothek hinzufügen…' }));
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Halter auswählen' }));
+  expect(screen.queryByRole('checkbox', { name: 'Teil im Projekt auswählen' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: '1 Datei hinzufügen' }));
+
+  await vi.waitFor(() =>
+    expect(requests).toContain('POST /api/projects/p1/library-files {"ids":["1"],"folder":""}'),
+  );
+  expect(await screen.findByText(/1 Datei zum Projekt hinzugefügt/)).toBeInTheDocument();
+});

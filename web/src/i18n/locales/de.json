@@ -341,7 +341,8 @@
     "confirmDelete_other": "{{count}} Dateien löschen? Dateien der Bibliothek werden endgültig gelöscht, Dateien aus Importverzeichnissen bleiben auf dem Datenträger liegen.",
     "deleted_one": "{{count}} Datei gelöscht.",
     "deleted_other": "{{count}} Dateien gelöscht.",
-    "deleteFailed": "{{count}} konnten nicht gelöscht werden: {{reason}}"
+    "deleteFailed": "{{count}} konnten nicht gelöscht werden: {{reason}}",
+    "addToProject": "Zu Projekt hinzufügen…"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",
@@ -618,6 +619,26 @@
       "confirmDelete": "Projekt „{{name}}“ mit allen Dateien endgültig löschen?",
       "coverAlt": "Titelbild"
     },
-    "noExtension": "DATEI"
+    "noExtension": "DATEI",
+    "addFromLibrary": "Aus Bibliothek hinzufügen…"
+  },
+  "addToProject": {
+    "title": "Zu Projekt hinzufügen",
+    "noProjects": "Es gibt noch kein Projekt. Lege zuerst unter „Projekte“ eines an.",
+    "project": "Projekt",
+    "folder": "Ordner im Projekt",
+    "top": "(oberste Ebene)",
+    "hint": "Dateien aus deiner Bibliothek werden in das Projekt verschoben. Dateien aus einem Modell-Verzeichnis bleiben dort und werden kopiert.",
+    "submit": "Hinzufügen",
+    "added_one": "{{count, number}} Datei zum Projekt hinzugefügt.",
+    "added_other": "{{count, number}} Dateien zum Projekt hinzugefügt.",
+    "skipped_one": "{{count, number}} übersprungen: gehört schon zu einem Projekt oder ist nicht mehr vorhanden.",
+    "skipped_other": "{{count, number}} übersprungen: gehören schon zu einem Projekt oder sind nicht mehr vorhanden."
+  },
+  "picker": {
+    "title": "Aus der Bibliothek hinzufügen",
+    "none": "Keine passenden Modelle in der Bibliothek.",
+    "submit_one": "{{count, number}} Datei hinzufügen",
+    "submit_other": "{{count, number}} Dateien hinzufügen"
   }
 }

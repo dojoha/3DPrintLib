@@ -137,3 +137,48 @@ it('deletes the selected files after a confirmation', async () => {
   expect(requests).toContain('DELETE /api/files/1?deleteFile=true');
   expect(requests).toContain('DELETE /api/files/2?deleteFile=false');
 });
+
+it('adds the selected files to a project', async () => {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  const requests: string[] = [];
+  const project = { id: 'p1', name: 'Drache' };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      requests.push(`${init?.method ?? 'GET'} ${path} ${(init?.body as string) ?? ''}`.trim());
+      const body = path.endsWith('/library-files')
+        ? { added: 1, skipped: 1 }
+        : path === '/api/projects/tree'
+          ? [{ ...project, folders: ['Teile'], trashed: 0 }]
+          : path === '/api/projects'
+            ? [project]
+            : path.startsWith('/api/files')
+              ? { items: [file('1', 'Halter'), file('2', 'Vase')], total: 2 }
+              : path.endsWith('/config')
+                ? { maximumUploadMegabytes: 50, previewWarningMegabytes: 50 }
+                : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <LibraryPage />
+    </MemoryRouter>,
+  );
+
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Halter auswählen' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Vase auswählen' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Zu Projekt hinzufügen…' }));
+  await userEvent.selectOptions(await screen.findByLabelText('Ordner im Projekt'), 'Teile');
+  await userEvent.click(screen.getByRole('button', { name: 'Hinzufügen' }));
+
+  await vi.waitFor(() =>
+    expect(requests).toContain(
+      'POST /api/projects/p1/library-files {"ids":["1","2"],"folder":"Teile"}',
+    ),
+  );
+  expect(await screen.findByText(/1 Datei zum Projekt hinzugefügt/)).toBeInTheDocument();
+  expect(screen.getByText(/1 übersprungen/)).toBeInTheDocument();
+});

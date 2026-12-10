@@ -17,6 +17,7 @@ import AssignDialog from './AssignDialog';
 import FolderTree, { type Selection, type Source } from './FolderTree';
 import GroupTree, { type Groups, none } from './GroupTree';
 import LoadMore from './LoadMore';
+import AddToProjectDialog from '../projects/AddToProjectDialog';
 import { useUpload } from '../upload/context';
 import UploadDialog from './UploadDialog';
 import { lastView, useFiles } from './useFiles';
@@ -38,6 +39,7 @@ export default function LibraryPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [downloading, setDownloading] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
   const [treeMode, setTreeMode] = useState<TreeMode>(() => {
@@ -358,6 +360,16 @@ export default function LibraryPage() {
           >
             {t('library.assign')}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setNotice('');
+              setAdding(true);
+            }}
+            disabled={!selected.size}
+          >
+            {t('library.addToProject')}
+          </button>
           {selected.size > 0 && (
             <button type="button" className="danger" onClick={() => void deleteSelected()}>
               {t('library.delete')}
@@ -456,6 +468,27 @@ export default function LibraryPage() {
           onDone={(count) => {
             setAssigning(false);
             setNotice(t('library.changed', { count }));
+            setRevision((r) => r + 1);
+          }}
+        />
+      )}
+
+      {adding && (
+        <AddToProjectDialog
+          ids={[...selected]}
+          onClose={() => setAdding(false)}
+          onDone={(result) => {
+            setAdding(false);
+            setSelected(new Set());
+            setError('');
+            setNotice(
+              [
+                t('addToProject.added', { count: result.added }),
+                result.skipped ? t('addToProject.skipped', { count: result.skipped }) : '',
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
             setRevision((r) => r + 1);
           }}
         />

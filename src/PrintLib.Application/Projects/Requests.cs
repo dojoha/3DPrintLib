@@ -25,6 +25,12 @@ public sealed record MoveProjectFileRequest(string? Folder, string? Name);
 
 public sealed record ProjectArchiveRequest(string? Folder, IReadOnlyList<Guid>? Ids);
 
+/// <summary>Library entries to take into a project, into the folder of the project (empty: the top).</summary>
+public sealed record AddLibraryFilesRequest(IReadOnlyList<Guid> Ids, string? Folder);
+
+/// <summary>Skipped are entries that are unknown, already belong to a project or whose file is gone.</summary>
+public sealed record AddedFromLibrary(int Added, int Skipped);
+
 public sealed class CreateProjectValidator : AbstractValidator<CreateProjectRequest>
 {
     public CreateProjectValidator() => RuleFor(r => r.Name).NotEmpty().MaximumLength(200);

@@ -341,7 +341,8 @@
     "confirmDelete_other": "Delete {{count}} files? Files of the library are deleted permanently, files from import folders stay on the disk.",
     "deleted_one": "{{count}} file deleted.",
     "deleted_other": "{{count}} files deleted.",
-    "deleteFailed": "{{count}} could not be deleted: {{reason}}"
+    "deleteFailed": "{{count}} could not be deleted: {{reason}}",
+    "addToProject": "Add to project…"
   },
   "assign": {
     "title": "Assign category and tags",
@@ -618,6 +619,26 @@
       "confirmDelete": "Delete the project \"{{name}}\" with all its files permanently?",
       "coverAlt": "Cover image"
     },
-    "noExtension": "FILE"
+    "noExtension": "FILE",
+    "addFromLibrary": "Add from library…"
+  },
+  "addToProject": {
+    "title": "Add to project",
+    "noProjects": "There is no project yet. Create one under “Projects” first.",
+    "project": "Project",
+    "folder": "Folder in the project",
+    "top": "(top level)",
+    "hint": "Files of your library are moved into the project. Files of a model folder stay there and are copied.",
+    "submit": "Add",
+    "added_one": "{{count, number}} file added to the project.",
+    "added_other": "{{count, number}} files added to the project.",
+    "skipped_one": "{{count, number}} skipped: it already belongs to a project or is gone.",
+    "skipped_other": "{{count, number}} skipped: they already belong to a project or are gone."
+  },
+  "picker": {
+    "title": "Add from the library",
+    "none": "No matching models in the library.",
+    "submit_one": "Add {{count, number}} file",
+    "submit_other": "Add {{count, number}} files"
   }
 }

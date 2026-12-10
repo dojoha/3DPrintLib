@@ -83,6 +83,11 @@ public sealed class ProjectsController(ProjectService projects, IMemoryCache cac
                 ProjectFileDto.From(result.File), result.Model is null ? null : FileDto.From(result.Model), result.Warning));
     }
 
+    /// <summary>Takes models of the library into the project.</summary>
+    [HttpPost("{id:guid}/library-files")]
+    public Task<AddedFromLibrary> AddFromLibrary(Guid id, AddLibraryFilesRequest request, CancellationToken cancellationToken) =>
+        projects.AddLibraryFilesAsync(id, request, cancellationToken);
+
     [HttpPut("{id:guid}/files/{fileId:guid}")]
     public async Task<IActionResult> MoveFile(
         Guid id, Guid fileId, MoveProjectFileRequest request, CancellationToken cancellationToken)

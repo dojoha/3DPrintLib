@@ -11,6 +11,7 @@ import { formatSize } from '../library/types';
 import Thumbnail from '../preview/Thumbnail';
 import { type Entry, useUpload } from '../upload/context';
 import FilePreview from './FilePreview';
+import LibraryPicker from './LibraryPicker';
 import ProjectInfo from './ProjectInfo';
 import type { FolderListing, Project, ProjectFile, ProjectTreeEntry } from './types';
 
@@ -55,6 +56,7 @@ export default function ProjectsPage() {
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [picking, setPicking] = useState(false);
   const files = useRef<HTMLInputElement>(null);
   const directory = useRef<HTMLInputElement>(null);
   const { start, state } = useUpload();
@@ -433,6 +435,9 @@ export default function ProjectsPage() {
               <button type="button" onClick={() => directory.current?.click()}>
                 {t('projects.uploadFolder')}
               </button>
+              <button type="button" onClick={() => setPicking(true)}>
+                {t('projects.addFromLibrary')}
+              </button>
               <button
                 type="button"
                 onClick={() =>
@@ -597,6 +602,26 @@ export default function ProjectsPage() {
           </>
         )}
       </SplitPane>
+
+      {picking && project && (
+        <LibraryPicker
+          projectId={project.id}
+          folder={folder}
+          onClose={() => setPicking(false)}
+          onDone={(result) => {
+            setPicking(false);
+            void run(
+              () => Promise.resolve(),
+              [
+                t('addToProject.added', { count: result.added }),
+                result.skipped ? t('addToProject.skipped', { count: result.skipped }) : '',
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

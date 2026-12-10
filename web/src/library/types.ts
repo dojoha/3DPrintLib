@@ -15,6 +15,8 @@ export interface LibraryFile {
   tags: string[];
   thumbnailVersion: string | null;
   createdAtUtc: string;
+  /** Set for the models of a project. */
+  projectId?: string | null;
 }
 
 export interface PrintSettings {

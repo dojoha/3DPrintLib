@@ -331,6 +331,171 @@ public sealed class ProjectService(
         return new UploadedProjectFile(new ProjectFileInfo(file, model?.Id, model?.ThumbnailVersion), model, warning);
     }
 
+    /// <summary>
+    /// Takes models of the library into the project. Files of the own library are moved there, so that the entry
+    /// with its category, tags and preview becomes the model of the project. Files of an import root stay where
+    /// they are and are copied.
+    /// </summary>
+    public async Task<AddedFromLibrary> AddLibraryFilesAsync(
+        Guid id, AddLibraryFilesRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Ids is not { Count: > 0 and <= MaximumArchiveFiles })
+        {
+            throw new AppException(ErrorKind.Invalid, "selectionSize", $"Bitte 1 bis {MaximumArchiveFiles} Dateien wählen.", new { max = MaximumArchiveFiles });
+        }
+
+        var project = await GetAsync(id, cancellationToken);
+        var target = LibraryPath.Folder(request.Folder);
+        var folders = await repository.ListFoldersAsync(project.Id, cancellationToken);
+        var taken = (await repository.ListFilesAsync(project.Id, trashed: false, cancellationToken))
+            .Where(f => Same(f.Folder, target)).Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var storedFolder = StoredFolder(project);
+        var now = UtcNow;
+
+        var moved = new List<(LibraryFile Entry, string OldPath, string NewPath)>();
+        var copied = new List<(string Path, Guid ModelId)>();
+        var skipped = 0;
+        try
+        {
+            foreach (var entryId in request.Ids.Distinct())
+            {
+                var entry = await library.FindAsync(Owner, entryId, cancellationToken);
+                if (entry is null || entry.ProjectId is not null || entry.Status == FileStatus.Missing)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                var fileName = Path.GetFileName(entry.RelativePath);
+                var extension = StoredExtension(fileName);
+                var name = FreeName(LibraryPath.FileName(fileName), taken);
+                var fileId = Guid.CreateVersion7();
+                var storedName = $"{fileId:N}{extension}";
+                string stored;
+                try
+                {
+                    if (entry.RootKey == StorageRoot.LibraryKey)
+                    {
+                        stored = storage.Move(entry.RootKey, entry.RelativePath, storedFolder, storedName);
+                        moved.Add((entry, entry.RelativePath, stored));
+                    }
+                    else
+                    {
+                        await using var source = storage.OpenRead(entry.RootKey, entry.RelativePath)
+                            ?? throw new AppException(ErrorKind.NotFound, "fileGone", "Die Datei ist nicht mehr vorhanden.");
+                        await using var staged = await storage.StageAsync(
+                            StorageRoot.LibraryKey, storedFolder, source, long.MaxValue, cancellationToken);
+                        stored = staged.Commit(storedFolder, storedName);
+                        copied.Add((stored, Guid.Empty));
+                    }
+                }
+                catch (AppException exception) when (exception.Kind == ErrorKind.NotFound)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                taken.Add(name);
+                var file = new ProjectFile
+                {
+                    Id = fileId,
+                    ProjectId = project.Id,
+                    OwnerId = Owner,
+                    Folder = target,
+                    Name = name,
+                    SizeBytes = entry.SizeBytes,
+                    Sha256 = entry.Sha256,
+                    StoredPath = stored,
+                    CreatedAtUtc = now,
+                    UpdatedAtUtc = now,
+                };
+                repository.Add(file);
+                if (entry.RootKey == StorageRoot.LibraryKey)
+                {
+                    entry.RelativePath = stored;
+                    entry.ProjectId = project.Id;
+                    entry.ProjectFileId = file.Id;
+                    entry.UpdatedAtUtc = now;
+                }
+                else
+                {
+                    var model = await CopyEntryAsync(entry, project, file, stored, now, cancellationToken);
+                    copied[^1] = (stored, model.Id);
+                }
+            }
+
+            EnsureFolders(project.Id, folders, target);
+            project.UpdatedAtUtc = now;
+            await repository.SaveAsync(cancellationToken);
+        }
+        catch
+        {
+            // Without a database entry the files would be unreachable: put everything back.
+            foreach (var (entry, oldPath, newPath) in moved)
+            {
+                var split = oldPath.LastIndexOf('/');
+                storage.Move(entry.RootKey, newPath, split < 0 ? string.Empty : oldPath[..split], oldPath[(split + 1)..]);
+            }
+
+            foreach (var (path, modelId) in copied)
+            {
+                storage.Delete(StorageRoot.LibraryKey, path);
+                if (modelId != Guid.Empty)
+                {
+                    thumbnails.Delete(modelId);
+                }
+            }
+
+            throw;
+        }
+
+        return new AddedFromLibrary(moved.Count + copied.Count, skipped);
+    }
+
+    /// <summary>A model entry for the copy of an imported file, with everything the user entered.</summary>
+    private async Task<LibraryFile> CopyEntryAsync(
+        LibraryFile source, Project project, ProjectFile file, string stored, DateTime now, CancellationToken cancellationToken)
+    {
+        var model = new LibraryFile
+        {
+            OwnerId = Owner,
+            RootKey = StorageRoot.LibraryKey,
+            RelativePath = stored,
+            Format = source.Format,
+            SizeBytes = source.SizeBytes,
+            Sha256 = source.Sha256,
+            Name = source.Name,
+            Description = source.Description,
+            Notes = source.Notes,
+            CategoryId = source.CategoryId,
+            Links = [.. source.Links],
+            PrintSettings = source.PrintSettings,
+            TriangleCount = source.TriangleCount,
+            Dimensions = source.Dimensions,
+            Metadata = new Dictionary<string, string>(source.Metadata),
+            ProjectId = project.Id,
+            ProjectFileId = file.Id,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+        };
+        model.Tags.AddRange(source.Tags);
+        if (thumbnails.OpenRead(source.Id) is { } png)
+        {
+            await using (png)
+            {
+                using var buffer = new MemoryStream();
+                await png.CopyToAsync(buffer, cancellationToken);
+                await thumbnails.SaveAsync(model.Id, buffer.ToArray(), cancellationToken);
+            }
+
+            model.ThumbnailVersion = Guid.NewGuid().ToString("N");
+        }
+
+        library.Add(model);
+        return model;
+    }
+
     public async Task<ProjectFile> MoveFileAsync(
         Guid id, Guid fileId, MoveProjectFileRequest request, CancellationToken cancellationToken)
     {

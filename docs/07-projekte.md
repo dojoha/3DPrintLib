@@ -14,6 +14,7 @@ Menüpunkt **Projekte**. Links ein Baum wie im Datei-Explorer (Projekte als Wurz
 - ZIP: ganzes Projekt, ein Ordner oder die Auswahl, mit Ordnerstruktur.
 - Löschen legt in den Papierkorb (wiederherstellen, einzeln endgültig löschen, leeren). Der Papierkorb wird nicht automatisch geleert. Ein Projekt zu löschen ist endgültig und fragt vorher nach.
 - Vorschau in den Karten: Bilder (png, jpg, gif, webp) und die erste Seite von PDFs, bis 30 MB; alles andere zeigt die Endung.
+- Modelle aus der Bibliothek hinzufügen, auf zwei Wegen: In der Bibliothek die Kacheln markieren und *Zu Projekt hinzufügen…* wählen (Projekt und Ordner im Projekt aussuchen), oder im Projekt *Aus Bibliothek hinzufügen…* und die Modelle ankreuzen (sie landen im geöffneten Ordner). Dateien aus deiner Bibliothek werden dabei ins Projekt **verschoben**; der Eintrag mit Kategorie, Tags und Vorschau bleibt erhalten. Dateien aus einem Modell-Verzeichnis bleiben dort liegen und werden ins Projekt **kopiert**. Modelle, die schon zu einem Projekt gehören, werden übersprungen.
 - Titelbild: Vorschaubild eines Modells oder eine Bilddatei (png, jpg, gif, webp) des Projekts.
 
 ## Verbindung zur Bibliothek
