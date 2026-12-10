@@ -488,7 +488,7 @@
     "intro": "Files are referenced where they are. Nothing is copied, moved or changed.",
     "noRoots": "No model folder has been released for your account yet. An admin can do that under \"Users\".",
     "root": "Model folder",
-    "directory": "Folder:",
+    "directory": "Import from folder:",
     "options": "Options",
     "depth": "Recursion depth (empty = unlimited)",
     "patterns": "Exclusion patterns (separated by commas, * and ? allowed)",

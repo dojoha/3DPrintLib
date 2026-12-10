@@ -488,7 +488,7 @@
     "intro": "Dateien werden an ihrem Platz referenziert. Es wird nichts kopiert, verschoben oder geändert.",
     "noRoots": "Für dein Konto ist noch kein Modell-Verzeichnis freigegeben. Ein Admin kann das unter „Benutzer“ tun.",
     "root": "Modell-Verzeichnis",
-    "directory": "Verzeichnis:",
+    "directory": "Importiere aus Verzeichnis:",
     "options": "Optionen",
     "depth": "Rekursionstiefe (leer = unbegrenzt)",
     "patterns": "Ausschlussmuster (durch Komma getrennt, * und ? erlaubt)",
