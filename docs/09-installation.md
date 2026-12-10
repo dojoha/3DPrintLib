@@ -66,7 +66,7 @@ Die wichtigsten:
 | `APP_PORT` | Port auf dem Rechner (Standard 8080) |
 | `PUBLIC_URL` | Adresse für Links in E-Mails |
 | `LIBRARY_HOST_PATH` | Verzeichnis für die Modelldateien statt eines Docker-Volumes |
-| `IMPORT_HOST_PATH` | Vorhandene Sammlung, aus der importiert werden kann (Standard `./import`) |
+| `IMPORT_HOST_PATH` | Pfad auf dem Rechner zur vorhandenen Sammlung, aus der importiert werden kann (Standard `./import`) |
 | `SMTP_*` | Mailserver für „Passwort vergessen“; ohne SMTP steht der Link im Protokoll |
 | `TRUSTED_PROXIES` | Adresse des Reverse-Proxys |
 | `MAX_UPLOAD_MB` | Größter Upload pro Datei |
@@ -82,7 +82,26 @@ Dann in `.env` `LIBRARY_HOST_PATH=/srv/printlib/library` eintragen und `docker c
 
 ### Vorhandene Sammlung importieren
 
-Das Verzeichnis mit deinen Modellen in `.env` als `IMPORT_HOST_PATH` angeben (es wird nur gelesen). Anschließend gibt ein Admin das Verzeichnis unter *Benutzer* für das Konto frei, danach steht es unter *Import* zur Verfügung. Siehe [03-verzeichnis-import.md](03-verzeichnis-import.md).
+Trage in `.env` den Pfad **auf dem Docker-Rechner** ein:
+
+```
+IMPORT_HOST_PATH=/mnt/nas
+```
+
+Dann übernimmst du die Änderung mit `docker compose up -d` (ein `restart` liest die `.env` nicht neu ein). Anschließend gibt ein Admin das Modell-Verzeichnis `default` unter *Benutzer* für das Konto frei, danach steht es unter *Import* zur Verfügung. Siehe [03-verzeichnis-import.md](03-verzeichnis-import.md).
+
+Wichtig:
+
+- Das Verzeichnis wird nur gelesen (`IMPORT_MOUNT_MODE=ro`), deine Originale bleiben unverändert.
+- `IMPORT_ROOTS` beschreibt den Pfad **im Container** und bleibt normalerweise unverändert bei `default=/import/default`. Trage dort nicht den Pfad des Rechners ein, sonst ist das Modell-Verzeichnis leer.
+- Liegt die Sammlung auf einem NAS, muss es auf dem Docker-Rechner eingebunden sein (NFS oder SMB), und `ls /mnt/nas` muss dort die Dateien zeigen. Läuft Docker in einem LXC-Container unter Proxmox, muss das Verzeichnis auch im LXC sichtbar sein, zum Beispiel über einen Bind-Mount.
+- Die Anwendung läuft als Benutzer 1654 und braucht Leserechte auf das Verzeichnis.
+
+Ist das Modell-Verzeichnis leer, prüfe, ob der Container die Dateien sieht:
+
+```sh
+docker compose exec printlib ls /import/default
+```
 
 ### HTTPS und Reverse-Proxy
 
