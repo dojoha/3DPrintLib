@@ -53,6 +53,10 @@ export default function App() {
           {t('nav.skip')}
         </a>
         <header>
+          <ActivityContext.Consumer>
+            {({ activity }) => <ActivityBar activity={activity} />}
+          </ActivityContext.Consumer>
+          <UploadBar />
           <nav aria-label={t('nav.main')}>
             <span className="brand">3DPrintLib</span>
             <NavLink to="/">{t('nav.library')}</NavLink>
@@ -67,10 +71,6 @@ export default function App() {
               {t('nav.signOut')}
             </button>
           </nav>
-          <ActivityContext.Consumer>
-            {({ activity }) => <ActivityBar activity={activity} />}
-          </ActivityContext.Consumer>
-          <UploadBar />
         </header>
         {/* A new key rebuilds the page, so texts that were formatted once follow the language. */}
         <main id="inhalt" key={i18n.language}>

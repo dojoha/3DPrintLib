@@ -51,14 +51,34 @@ a {
   outline-offset: 2px;
 }
 
-/* Title bar */
+/* The whole application is one folder: the menu items are the index tabs, the page is the sheet. */
+:root {
+  --sheet-width: 62rem;
+  --gutter: 1rem;
+}
+
+:root:has(.explorer) {
+  --sheet-width: 100vw;
+}
+
+:root:has(.model-layout) {
+  --sheet-width: 92rem;
+}
+
 header {
-  border-bottom: 3px double var(--line);
-  background: var(--paper-deep);
+  background: transparent;
 }
 
 header nav {
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--gutter) - 9px, var(--sheet-width));
   max-width: none;
+  margin: 0 auto -1px;
+  padding: 0.6rem 0 0 1.25rem;
+  position: relative;
+  z-index: 1;
+  align-items: flex-end;
+  gap: 0.25rem;
 }
 
 .brand {
@@ -70,26 +90,92 @@ header nav {
   outline: 1px solid var(--line);
   outline-offset: 3px;
   padding: 0.15rem 0.6rem;
-  margin-right: 0.75rem;
+  margin: 0 1rem 0.4rem 0.25rem;
 }
 
 header nav a {
+  margin-top: 0.4rem;
+  padding: 0.3rem 1.1rem 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
   color: var(--ink-soft);
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  padding: 0.2rem 0.1rem;
-  border-bottom: 2px solid transparent;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-bottom-color: var(--ink-soft);
+  border-radius: 0.7rem 0.7rem 0 0;
 }
 
 header nav a:hover {
   color: var(--ink);
-  border-bottom-color: var(--line);
+  background: var(--paper-deep);
+  border-color: var(--ink-soft);
 }
 
 header nav a[aria-current='page'] {
+  margin-top: 0;
+  padding-top: 0.55rem;
+  font-weight: normal;
   color: var(--ink);
-  border-bottom-color: var(--accent);
+  background: var(--paper-deep);
+  border-color: var(--ink-soft);
+  border-bottom-color: var(--paper-deep);
+}
+
+header nav .language-select {
+  margin-left: auto;
+  margin-bottom: 0.4rem;
+}
+
+header nav button {
+  margin-left: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+/* The page: a sheet with the edges of two more sheets behind it and two punched holes. */
+main#inhalt {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--gutter) - 9px, var(--sheet-width));
+  max-width: none;
+  margin: 0 auto 1.5rem;
+  padding: 1rem 1.25rem 1.25rem 2.25rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--ink-soft);
+  box-shadow:
+    3px 3px 0 0 var(--paper-deep),
+    4px 4px 0 0 var(--line),
+    7px 7px 0 0 var(--paper-deep),
+    8px 8px 0 0 var(--line-soft);
+}
+
+main#inhalt::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 1.2rem;
+  bottom: 1.2rem;
+  width: 0.6rem;
+  background:
+    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
+      top / 100% 0.6rem no-repeat,
+    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
+      bottom / 100% 0.6rem no-repeat;
+  pointer-events: none;
+}
+
+@media (min-width: 40.01rem) {
+  main#inhalt:has(.explorer) {
+    margin-bottom: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  main#inhalt {
+    box-shadow: none;
+  }
 }
 
 /* Headings like labels on a drawing; the first one gets a dimension line. */
@@ -762,9 +848,8 @@ dialog .file-frame {
 
 /* Import: a retro file folder with index tabs, drawn in the colours of the blueprint. */
 .folder {
-  /* As wide as the heading and its line; the edges of the sheets behind need room on the right. */
-  width: calc(100% - 9px);
-  margin: 1rem 0 1.5rem;
+  width: 100%;
+  margin: 1rem 0 0.5rem;
 }
 
 .folder [hidden] {
@@ -807,45 +892,12 @@ dialog .file-frame {
   border-bottom-color: var(--paper-deep);
 }
 
-/* The sheet; the edges of two more sheets look out from behind it. */
 .folder-sheet {
-  position: relative;
   padding: 1rem 1.25rem 1.25rem;
   background: var(--paper-deep);
   border: 1px solid var(--ink-soft);
-  box-shadow:
-    3px 3px 0 0 var(--paper-deep),
-    4px 4px 0 0 var(--line),
-    7px 7px 0 0 var(--paper-deep),
-    8px 8px 0 0 var(--line-soft);
-}
-
-/* Two punched holes at the left edge. */
-.folder-sheet::before {
-  content: '';
-  position: absolute;
-  left: 0.35rem;
-  top: 1.2rem;
-  bottom: 1.2rem;
-  width: 0.6rem;
-  background:
-    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
-      top / 100% 0.6rem no-repeat,
-    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
-      bottom / 100% 0.6rem no-repeat;
-  pointer-events: none;
-}
-
-.folder-sheet {
-  padding-left: 2.25rem;
 }
 
 .folder-sheet [role='tabpanel'] > :first-child {
   margin-top: 0;
-}
-
-@media (forced-colors: active) {
-  .folder-sheet {
-    box-shadow: none;
-  }
 }
