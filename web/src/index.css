@@ -424,10 +424,14 @@ form div.options > label {
 /* Edit tab: general data on the left, print settings on the right. */
 .edit-layout {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
   width: 100%;
+}
+
+form .edit-layout fieldset {
+  margin: 0;
 }
 
 form .edit-layout fieldset,
