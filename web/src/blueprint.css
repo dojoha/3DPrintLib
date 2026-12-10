@@ -53,16 +53,9 @@ a {
 
 /* The whole application is one folder: the menu items are the index tabs, the page is the sheet. */
 :root {
-  --sheet-width: 62rem;
-  --gutter: 1rem;
-}
-
-:root:has(.explorer) {
+  /* All pages use the whole width of the window. */
   --sheet-width: 100vw;
-}
-
-:root:has(.model-layout) {
-  --sheet-width: 92rem;
+  --gutter: 1rem;
 }
 
 header {
