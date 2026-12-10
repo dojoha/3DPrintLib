@@ -762,7 +762,8 @@ dialog .file-frame {
 
 /* Import: a retro file folder with index tabs, drawn in the colours of the blueprint. */
 .folder {
-  width: min(54rem, 100%);
+  /* As wide as the heading and its line; the edges of the sheets behind need room on the right. */
+  width: calc(100% - 9px);
   margin: 1rem 0 1.5rem;
 }
 
