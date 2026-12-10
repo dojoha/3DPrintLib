@@ -698,10 +698,6 @@ dialog fieldset {
 }
 
 /* Model page: preview on the left, properties beside it. */
-main:has(.model-layout) {
-  max-width: 90rem;
-}
-
 .model-layout {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);

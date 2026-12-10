@@ -380,7 +380,6 @@
     "removeEntry": "Remove entry",
     "deleteBoth": "Delete entry and file",
     "links": "Links",
-    "edit": "Edit",
     "displayName": "Display name",
     "description": "Description",
     "notes": "Notes",
@@ -399,7 +398,13 @@
     "folder": "Folder",
     "fileName": "File name",
     "confirmDeleteBoth": "Delete \"{{name}}\" and the file {{path}} permanently?",
-    "confirmRemove": "Remove the entry \"{{name}}\"? The file stays where it is."
+    "confirmRemove": "Remove the entry \"{{name}}\"? The file stays where it is.",
+    "tabs": "Pages of the model",
+    "tab": {
+      "model": "Model",
+      "edit": "Edit",
+      "move": "Move"
+    }
   },
   "filaments": {
     "title": "Filaments",

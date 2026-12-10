@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, authorized, failure } from '../api';
 import { Field, Form } from '../components/Form';
+import FolderTabs from '../components/FolderTabs';
 import ModelViewer from '../preview/ModelViewer';
 import { lastView } from './useFiles';
 import { parseLinks } from './links';
@@ -106,255 +107,280 @@ export default function FilePage() {
           {error}
         </p>
       )}
-      <div className="model-layout">
-        <div>
-          {config && (
-            <ModelViewer
-              file={file}
-              warningMegabytes={config.previewWarningMegabytes}
-              onReady={addThumbnail}
-            />
-          )}
-        </div>
-        <section aria-labelledby="properties">
-          <h2 id="properties">{t('file.properties')}</h2>
-          <Thumbnail id={file.id} version={file.thumbnailVersion} />
-          <dl>
-            {detail.project ? (
+      <FolderTabs
+        label={t('file.tabs')}
+        tabs={[
+          {
+            id: 'model',
+            label: t('file.tab.model'),
+            content: (
               <>
-                <dt>{t('file.project')}</dt>
-                <dd>
-                  <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
-                  {[detail.project.folder, detail.project.fileName].filter(Boolean).join('/')}
-                </dd>
+                <div className="model-layout">
+                  <div>
+                    {config && (
+                      <ModelViewer
+                        file={file}
+                        warningMegabytes={config.previewWarningMegabytes}
+                        onReady={addThumbnail}
+                      />
+                    )}
+                  </div>
+                  <section aria-labelledby="properties">
+                    <h2 id="properties">{t('file.properties')}</h2>
+                    <Thumbnail id={file.id} version={file.thumbnailVersion} />
+                    <dl>
+                      {detail.project ? (
+                        <>
+                          <dt>{t('file.project')}</dt>
+                          <dd>
+                            <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
+                            {[detail.project.folder, detail.project.fileName]
+                              .filter(Boolean)
+                              .join('/')}
+                          </dd>
+                        </>
+                      ) : (
+                        <>
+                          <dt>{t('file.path')}</dt>
+                          <dd>{file.path}</dd>
+                        </>
+                      )}
+                      <dt>{t('file.typeSize')}</dt>
+                      <dd>
+                        {formatNames[file.format]}, {formatSize(file.sizeBytes)}
+                      </dd>
+                      <dt>{t('file.status')}</dt>
+                      <dd>{t(`library.fileStatus.${file.status}`)}</dd>
+                      <dt>{t('file.triangles')}</dt>
+                      <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
+                      {detail.dimensions && (
+                        <>
+                          <dt>{t('file.dimensions')}</dt>
+                          <dd>
+                            {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
+                          </dd>
+                        </>
+                      )}
+                      {Object.entries(detail.metadata).map(([key, value]) => (
+                        <div key={key} className="contents">
+                          <dt>{key}</dt>
+                          <dd>
+                            {/description$/i.test(key) ? (
+                              <details>
+                                <summary>{t('file.show')}</summary>
+                                <p className="description">{readableText(value)}</p>
+                              </details>
+                            ) : (
+                              value
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                      <dt>SHA-256</dt>
+                      <dd className="hash">{detail.sha256}</dd>
+                    </dl>
+                    <div className="toolbar">
+                      <button type="button" onClick={() => void download()}>
+                        {t('file.download')}
+                      </button>
+                      {!detail.project && (
+                        <button type="button" onClick={() => void remove(false)}>
+                          {t('file.removeEntry')}
+                        </button>
+                      )}
+                      {!detail.project && file.root === 'library' && (
+                        <button type="button" onClick={() => void remove(true)}>
+                          {t('file.deleteBoth')}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                </div>
+
+                {file.format === 'ThreeMf' && <OpenInOrca key={file.id} fileId={file.id} />}
+
+                {detail.links.length > 0 && (
+                  <>
+                    <h2>{t('file.links')}</h2>
+                    <ul>
+                      {detail.links.map((link) => (
+                        <li key={link.url}>
+                          <a href={link.url} target="_blank" rel="noreferrer noopener">
+                            {link.title || link.url}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </>
-            ) : (
-              <>
-                <dt>{t('file.path')}</dt>
-                <dd>{file.path}</dd>
-              </>
-            )}
-            <dt>{t('file.typeSize')}</dt>
-            <dd>
-              {formatNames[file.format]}, {formatSize(file.sizeBytes)}
-            </dd>
-            <dt>{t('file.status')}</dt>
-            <dd>{t(`library.fileStatus.${file.status}`)}</dd>
-            <dt>{t('file.triangles')}</dt>
-            <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
-            {detail.dimensions && (
-              <>
-                <dt>{t('file.dimensions')}</dt>
-                <dd>
-                  {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
-                </dd>
-              </>
-            )}
-            {Object.entries(detail.metadata).map(([key, value]) => (
-              <div key={key} className="contents">
-                <dt>{key}</dt>
-                <dd>
-                  {/description$/i.test(key) ? (
-                    <details>
-                      <summary>{t('file.show')}</summary>
-                      <p className="description">{readableText(value)}</p>
-                    </details>
-                  ) : (
-                    value
-                  )}
-                </dd>
-              </div>
-            ))}
-            <dt>SHA-256</dt>
-            <dd className="hash">{detail.sha256}</dd>
-          </dl>
-          <div className="toolbar">
-            <button type="button" onClick={() => void download()}>
-              {t('file.download')}
-            </button>
-            {!detail.project && (
-              <button type="button" onClick={() => void remove(false)}>
-                {t('file.removeEntry')}
-              </button>
-            )}
-            {!detail.project && file.root === 'library' && (
-              <button type="button" onClick={() => void remove(true)}>
-                {t('file.deleteBoth')}
-              </button>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {file.format === 'ThreeMf' && <OpenInOrca key={file.id} fileId={file.id} />}
-
-      {detail.links.length > 0 && (
-        <>
-          <h2>{t('file.links')}</h2>
-          <ul>
-            {detail.links.map((link) => (
-              <li key={link.url}>
-                <a href={link.url} target="_blank" rel="noreferrer noopener">
-                  {link.title || link.url}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <h2>{t('file.edit')}</h2>
-      <Form
-        key={`${file.id}-edit`}
-        submitLabel={t('common.save')}
-        onSubmit={async (data) => {
-          show(
-            await api<FileDetail>('PUT', `/api/files/${file.id}`, {
-              name: data.name,
-              description: data.description,
-              notes: data.notes,
-              categoryId: data.categoryId || null,
-              tags: data.tags
-                .split(',')
-                .map((t) => t.trim())
-                .filter(Boolean),
-              links: parseLinks(data.links),
-              printSettings: {
-                layerHeightMm: number(data.layerHeightMm),
-                infillPercent: number(data.infillPercent),
-                supports: data.supports === '' ? null : data.supports === 'true',
-                nozzleDiameterMm: number(data.nozzleDiameterMm),
-                wallLoops: number(data.wallLoops),
-                material: data.material || null,
-                printer: data.printer || null,
-              },
-            }),
-          );
-          return t('common.saved');
-        }}
-      >
-        <Field
-          key={`name-${file.name}`}
-          label={t('file.displayName')}
-          name="name"
-          defaultValue={file.name}
-          maxLength={200}
-        />
-        <label>
-          {t('file.description')}
-          <textarea name="description" rows={3} defaultValue={detail.description} />
-        </label>
-        <label>
-          {t('file.notes')}
-          <textarea name="notes" rows={3} defaultValue={detail.notes} />
-        </label>
-        <label>
-          {t('file.category')}
-          <select name="categoryId" defaultValue={file.categoryId ?? ''}>
-            <option value="">{t('common.none')}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Field
-          label={t('file.tags')}
-          name="tags"
-          required={false}
-          defaultValue={file.tags.join(', ')}
-        />
-        <label>
-          {t('file.linkLines')}
-          <textarea
-            name="links"
-            rows={3}
-            defaultValue={detail.links
-              .map((l) => (l.title ? `${l.title} | ${l.url}` : l.url))
-              .join('\n')}
-          />
-        </label>
-        <fieldset>
-          <legend>{t('file.printSettings')}</legend>
-          <Field
-            label={t('file.layerHeight')}
-            name="layerHeightMm"
-            inputMode="decimal"
-            required={false}
-            defaultValue={text(settings.layerHeightMm)}
-          />
-          <Field
-            label={t('file.infill')}
-            name="infillPercent"
-            inputMode="numeric"
-            required={false}
-            defaultValue={text(settings.infillPercent)}
-          />
-          <label>
-            {t('file.supports')}
-            <select
-              name="supports"
-              defaultValue={settings.supports === null ? '' : String(settings.supports)}
-            >
-              <option value="">{t('common.unknown')}</option>
-              <option value="true">{t('common.yes')}</option>
-              <option value="false">{t('common.no')}</option>
-            </select>
-          </label>
-          <Field
-            label={t('file.nozzle')}
-            name="nozzleDiameterMm"
-            inputMode="decimal"
-            required={false}
-            defaultValue={text(settings.nozzleDiameterMm)}
-          />
-          <Field
-            label={t('file.walls')}
-            name="wallLoops"
-            inputMode="numeric"
-            required={false}
-            defaultValue={text(settings.wallLoops)}
-          />
-          <Field
-            label={t('file.material')}
-            name="material"
-            required={false}
-            defaultValue={text(settings.material)}
-          />
-          <Field
-            label={t('file.printer')}
-            name="printer"
-            required={false}
-            defaultValue={text(settings.printer)}
-          />
-        </fieldset>
-      </Form>
-
-      {!detail.project && <h2>{t('file.move')}</h2>}
-      {!detail.project && (
-        <Form
-          submitLabel={t('file.move')}
-          onSubmit={async (data) => {
-            show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
-            return t('common.saved');
-          }}
-        >
-          <Field
-            key={`folder-${folder}`}
-            label={t('file.folder')}
-            name="folder"
-            required={false}
-            defaultValue={folder}
-          />
-          <Field
-            key={`file-${file.path}`}
-            label={t('file.fileName')}
-            name="fileName"
-            defaultValue={fileName}
-          />
-        </Form>
-      )}
+            ),
+          },
+          {
+            id: 'edit',
+            label: t('file.tab.edit'),
+            content: (
+              <Form
+                key={`${file.id}-edit`}
+                submitLabel={t('common.save')}
+                onSubmit={async (data) => {
+                  show(
+                    await api<FileDetail>('PUT', `/api/files/${file.id}`, {
+                      name: data.name,
+                      description: data.description,
+                      notes: data.notes,
+                      categoryId: data.categoryId || null,
+                      tags: data.tags
+                        .split(',')
+                        .map((t) => t.trim())
+                        .filter(Boolean),
+                      links: parseLinks(data.links),
+                      printSettings: {
+                        layerHeightMm: number(data.layerHeightMm),
+                        infillPercent: number(data.infillPercent),
+                        supports: data.supports === '' ? null : data.supports === 'true',
+                        nozzleDiameterMm: number(data.nozzleDiameterMm),
+                        wallLoops: number(data.wallLoops),
+                        material: data.material || null,
+                        printer: data.printer || null,
+                      },
+                    }),
+                  );
+                  return t('common.saved');
+                }}
+              >
+                <Field
+                  key={`name-${file.name}`}
+                  label={t('file.displayName')}
+                  name="name"
+                  defaultValue={file.name}
+                  maxLength={200}
+                />
+                <label>
+                  {t('file.description')}
+                  <textarea name="description" rows={3} defaultValue={detail.description} />
+                </label>
+                <label>
+                  {t('file.notes')}
+                  <textarea name="notes" rows={3} defaultValue={detail.notes} />
+                </label>
+                <label>
+                  {t('file.category')}
+                  <select name="categoryId" defaultValue={file.categoryId ?? ''}>
+                    <option value="">{t('common.none')}</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Field
+                  label={t('file.tags')}
+                  name="tags"
+                  required={false}
+                  defaultValue={file.tags.join(', ')}
+                />
+                <label>
+                  {t('file.linkLines')}
+                  <textarea
+                    name="links"
+                    rows={3}
+                    defaultValue={detail.links
+                      .map((l) => (l.title ? `${l.title} | ${l.url}` : l.url))
+                      .join('\n')}
+                  />
+                </label>
+                <fieldset>
+                  <legend>{t('file.printSettings')}</legend>
+                  <Field
+                    label={t('file.layerHeight')}
+                    name="layerHeightMm"
+                    inputMode="decimal"
+                    required={false}
+                    defaultValue={text(settings.layerHeightMm)}
+                  />
+                  <Field
+                    label={t('file.infill')}
+                    name="infillPercent"
+                    inputMode="numeric"
+                    required={false}
+                    defaultValue={text(settings.infillPercent)}
+                  />
+                  <label>
+                    {t('file.supports')}
+                    <select
+                      name="supports"
+                      defaultValue={settings.supports === null ? '' : String(settings.supports)}
+                    >
+                      <option value="">{t('common.unknown')}</option>
+                      <option value="true">{t('common.yes')}</option>
+                      <option value="false">{t('common.no')}</option>
+                    </select>
+                  </label>
+                  <Field
+                    label={t('file.nozzle')}
+                    name="nozzleDiameterMm"
+                    inputMode="decimal"
+                    required={false}
+                    defaultValue={text(settings.nozzleDiameterMm)}
+                  />
+                  <Field
+                    label={t('file.walls')}
+                    name="wallLoops"
+                    inputMode="numeric"
+                    required={false}
+                    defaultValue={text(settings.wallLoops)}
+                  />
+                  <Field
+                    label={t('file.material')}
+                    name="material"
+                    required={false}
+                    defaultValue={text(settings.material)}
+                  />
+                  <Field
+                    label={t('file.printer')}
+                    name="printer"
+                    required={false}
+                    defaultValue={text(settings.printer)}
+                  />
+                </fieldset>
+              </Form>
+            ),
+          },
+          ...(detail.project
+            ? []
+            : [
+                {
+                  id: 'move',
+                  label: t('file.tab.move'),
+                  content: (
+                    <Form
+                      submitLabel={t('file.move')}
+                      onSubmit={async (data) => {
+                        show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
+                        return t('common.saved');
+                      }}
+                    >
+                      <Field
+                        key={`folder-${folder}`}
+                        label={t('file.folder')}
+                        name="folder"
+                        required={false}
+                        defaultValue={folder}
+                      />
+                      <Field
+                        key={`file-${file.path}`}
+                        label={t('file.fileName')}
+                        name="fileName"
+                        defaultValue={fileName}
+                      />
+                    </Form>
+                  ),
+                },
+              ]),
+        ]}
+      />
     </>
   );
 }
