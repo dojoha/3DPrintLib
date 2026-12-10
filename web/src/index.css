@@ -430,11 +430,7 @@ form div.options > label {
 }
 
 .edit-columns.with-move {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.edit-columns.with-move .edit-main {
-  grid-column: span 2;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
 .edit-columns > form {
@@ -443,6 +439,21 @@ form div.options > label {
 
 .edit-columns .edit-layout {
   flex: 1;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* All inputs of a group are equally wide. */
+.edit-columns .field,
+.edit-columns fieldset label:not(.field label) {
+  align-items: stretch;
+  width: 100%;
+}
+
+.edit-columns input:not([type='checkbox']),
+.edit-columns select,
+.edit-columns textarea {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .edit-move fieldset {
@@ -450,12 +461,12 @@ form div.options > label {
 }
 
 @media (max-width: 64rem) {
-  .edit-columns.with-move {
+  .edit-columns .edit-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .edit-columns.with-move .edit-main {
-    grid-column: auto;
+  .edit-columns.with-move {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

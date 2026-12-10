@@ -22,7 +22,10 @@ export function Form({
   onSubmit,
   children,
   className,
+  legend,
 }: {
+  /** Frames the content, messages and button in one group with this title. */
+  legend?: string;
   className?: string;
   submitLabel: string;
   onSubmit: (data: Record<string, string>, form: HTMLFormElement) => Promise<string | void>;
@@ -49,8 +52,9 @@ export function Form({
     }
   }
 
-  return (
-    <form className={className} onSubmit={submit}>
+  const body = (
+    <>
+      {legend && <legend>{legend}</legend>}
       {children}
       {error && (
         <p role="alert" className="error">
@@ -61,6 +65,12 @@ export function Form({
       <button type="submit" disabled={busy}>
         {submitLabel}
       </button>
+    </>
+  );
+
+  return (
+    <form className={className} onSubmit={submit}>
+      {legend ? <fieldset>{body}</fieldset> : body}
     </form>
   );
 }

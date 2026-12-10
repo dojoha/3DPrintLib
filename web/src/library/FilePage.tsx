@@ -374,28 +374,26 @@ export default function FilePage() {
                 {!detail.project && (
                   <Form
                     className="edit-move"
+                    legend={t('file.operations')}
                     submitLabel={t('file.move')}
                     onSubmit={async (data) => {
                       show(await api<FileDetail>('POST', `/api/files/${file.id}/move`, data));
                       return t('common.saved');
                     }}
                   >
-                    <fieldset>
-                      <legend>{t('file.operations')}</legend>
-                      <Field
-                        key={`folder-${folder}`}
-                        label={t('file.folder')}
-                        name="folder"
-                        required={false}
-                        defaultValue={folder}
-                      />
-                      <Field
-                        key={`file-${file.path}`}
-                        label={t('file.fileName')}
-                        name="fileName"
-                        defaultValue={fileName}
-                      />
-                    </fieldset>
+                    <Field
+                      key={`folder-${folder}`}
+                      label={t('file.folder')}
+                      name="folder"
+                      required={false}
+                      defaultValue={folder}
+                    />
+                    <Field
+                      key={`file-${file.path}`}
+                      label={t('file.fileName')}
+                      name="fileName"
+                      defaultValue={fileName}
+                    />
                   </Form>
                 )}
               </div>
