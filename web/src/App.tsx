@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Route, Routes } from 'react-router';
 import LanguageSelect from './components/LanguageSelect';
 import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
+import DropZone from './upload/DropZone';
 import UploadProvider, { UploadBar } from './upload/UploadProvider';
 import { ActivityContext } from './activity/context';
 import { useAuth } from './auth/context';
@@ -57,6 +58,7 @@ export default function App() {
             {({ activity }) => <ActivityBar activity={activity} />}
           </ActivityContext.Consumer>
           <UploadBar />
+          <DropZone />
           <nav aria-label={t('nav.main')}>
             <span className="brand">3DPrintLib</span>
             <NavLink to="/">{t('nav.library')}</NavLink>

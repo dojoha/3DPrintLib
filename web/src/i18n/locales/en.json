@@ -281,6 +281,9 @@
     "thumbnails": "Preview images: {{count, number}} to go"
   },
   "upload": {
+    "dropHere": "Drop files here to upload them to the library",
+    "dropIgnored": "{{count}} file with another format was skipped.",
+    "dropFailed": "The dropped files could not be read.",
     "title": "Upload",
     "progressAria": "Upload progress",
     "finished": "finished, {{count, number}} saved",

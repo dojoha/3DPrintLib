@@ -519,3 +519,21 @@ form .edit-layout fieldset label:not(.field label) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Files are dragged over the window. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in srgb, Canvas 80%, transparent);
+  border: 0.4rem dashed var(--ink, currentColor);
+  box-sizing: border-box;
+  font-size: 1.5rem;
+}
+
+.drop-notice {
+  margin: 0.5rem 1rem;
+}

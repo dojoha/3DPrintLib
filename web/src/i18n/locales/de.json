@@ -281,6 +281,9 @@
     "thumbnails": "Vorschaubilder: noch {{count, number}}"
   },
   "upload": {
+    "dropHere": "Dateien hier ablassen, um sie in die Bibliothek hochzuladen",
+    "dropIgnored": "{{count}} Datei mit anderem Format wurde ausgelassen.",
+    "dropFailed": "Die abgelegten Dateien konnten nicht gelesen werden.",
     "title": "Hochladen",
     "progressAria": "Fortschritt des Hochladens",
     "finished": "abgeschlossen, {{count, number}} gespeichert",
