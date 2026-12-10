@@ -531,7 +531,15 @@
       "Failed": "Fehler",
       "Removed": "entfernt"
     },
-    "folderTree": "Ordnerbaum"
+    "folderTree": "Ordnerbaum",
+    "tab": {
+      "source": "Verzeichnis",
+      "options": "Optionen",
+      "run": "Lauf",
+      "known": "Gemerkt"
+    },
+    "noRun": "Noch kein Lauf. Wähle ein Verzeichnis und starte die Vorschau oder den Import.",
+    "noSources": "Noch keine Verzeichnisse importiert."
   },
   "viewer": {
     "iso": "Schräg",

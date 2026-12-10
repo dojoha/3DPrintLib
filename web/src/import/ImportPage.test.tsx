@@ -61,6 +61,7 @@ describe('ImportPage', () => {
 
     expect(await screen.findByText(/2 gefunden, 1 würden importiert/)).toBeInTheDocument();
     expect(posted).toMatchObject([{ rootKey: 'daten', dryRun: true }]);
+    expect(screen.getByRole('tab', { name: 'Lauf' })).toHaveAttribute('aria-selected', 'true');
   });
 });
 

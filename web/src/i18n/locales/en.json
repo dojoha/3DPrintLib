@@ -531,7 +531,15 @@
       "Failed": "error",
       "Removed": "removed"
     },
-    "folderTree": "Folder tree"
+    "folderTree": "Folder tree",
+    "tab": {
+      "source": "Folder",
+      "options": "Options",
+      "run": "Run",
+      "known": "Saved"
+    },
+    "noRun": "No run yet. Choose a folder and start the preview or the import.",
+    "noSources": "No folders imported yet."
   },
   "viewer": {
     "iso": "Angled",

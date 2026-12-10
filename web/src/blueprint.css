@@ -759,3 +759,92 @@ dialog .file-frame ul {
 dialog .file-frame {
   max-height: 14rem;
 }
+
+/* Import: a retro file folder with index tabs, drawn in the colours of the blueprint. */
+.folder {
+  width: min(54rem, 100%);
+  margin: 1rem 0 1.5rem;
+}
+
+.folder [hidden] {
+  display: none !important;
+}
+
+.folder-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.25rem;
+  margin: 0 0 -1px 1.25rem;
+}
+
+.folder-tabs button[role='tab'] {
+  margin-top: 0.4rem;
+  padding: 0.3rem 1.1rem 0.2rem;
+  font-family: var(--mono);
+  border: 1px solid var(--line);
+  border-bottom-color: var(--ink-soft);
+  border-radius: 0.7rem 0.7rem 0 0;
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+
+.folder-tabs button[role='tab']:hover:not(:disabled) {
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.folder-tabs button[role='tab'][aria-selected='true'] {
+  margin-top: 0;
+  padding-top: 0.55rem;
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-color: var(--ink-soft);
+  border-bottom-color: var(--paper-deep);
+}
+
+/* The sheet; the edges of two more sheets look out from behind it. */
+.folder-sheet {
+  position: relative;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--ink-soft);
+  box-shadow:
+    3px 3px 0 0 var(--paper-deep),
+    4px 4px 0 0 var(--line),
+    7px 7px 0 0 var(--paper-deep),
+    8px 8px 0 0 var(--line-soft);
+}
+
+/* Two punched holes at the left edge. */
+.folder-sheet::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 1.2rem;
+  bottom: 1.2rem;
+  width: 0.6rem;
+  background:
+    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
+      top / 100% 0.6rem no-repeat,
+    radial-gradient(circle, var(--paper) 0 0.2rem, var(--line) 0.2rem 0.25rem, transparent 0.27rem)
+      bottom / 100% 0.6rem no-repeat;
+  pointer-events: none;
+}
+
+.folder-sheet {
+  padding-left: 2.25rem;
+}
+
+.folder-sheet [role='tabpanel'] > :first-child {
+  margin-top: 0;
+}
+
+@media (forced-colors: active) {
+  .folder-sheet {
+    box-shadow: none;
+  }
+}
