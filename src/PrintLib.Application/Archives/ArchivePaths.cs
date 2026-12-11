@@ -11,7 +11,7 @@ public static class ArchivePaths
 {
     private static readonly string[] ArchiveExtensions = [".zip", ".rar", ".7z"];
 
-    private static readonly string[] ModelExtensions = [".stl", ".3mf"];
+    private static readonly string[] ModelExtensions = [".stl", ".3mf", ".gcode"];
 
     private static readonly HashSet<string> JunkNames = new(StringComparer.OrdinalIgnoreCase)
     {

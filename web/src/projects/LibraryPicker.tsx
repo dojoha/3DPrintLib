@@ -95,7 +95,7 @@ export default function LibraryPicker({
                 checked={chosen.has(file.id)}
                 onChange={() => toggle(file.id)}
               />
-              <Thumbnail id={file.id} version={file.thumbnailVersion} />
+              <Thumbnail id={file.id} version={file.thumbnailVersion} format={file.format} />
               <span>
                 <strong>{file.name}</strong>
                 <small>

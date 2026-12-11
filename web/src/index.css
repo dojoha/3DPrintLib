@@ -537,3 +537,7 @@ form .edit-layout fieldset label:not(.field label) {
 .drop-notice {
   margin: 0.5rem 1rem;
 }
+
+.placeholder svg {
+  display: block;
+}

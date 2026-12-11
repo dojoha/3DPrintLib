@@ -4,6 +4,7 @@ public enum ModelFormat
 {
     Stl,
     ThreeMf,
+    Gcode,
 }
 
 public enum FileStatus

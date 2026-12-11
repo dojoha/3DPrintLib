@@ -439,7 +439,7 @@ export default function LibraryPage() {
                 onChange={() => toggle(file.id)}
               />
               <Link to={`/dateien/${file.id}`} onClick={remember}>
-                <Thumbnail id={file.id} version={file.thumbnailVersion} />
+                <Thumbnail id={file.id} version={file.thumbnailVersion} format={file.format} />
                 <span>
                   <strong>{file.name}</strong>
                   <small>

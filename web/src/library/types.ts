@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-export type ModelFormat = 'Stl' | 'ThreeMf';
+export type ModelFormat = 'Stl' | 'ThreeMf' | 'Gcode';
 export type FileStatus = 'Available' | 'Missing' | 'Changed';
 
 export interface LibraryFile {
@@ -59,7 +59,7 @@ export interface LibraryConfig {
   previewWarningMegabytes: number;
 }
 
-export const formatNames: Record<ModelFormat, string> = { Stl: 'STL', ThreeMf: '3MF' };
+export const formatNames: Record<ModelFormat, string> = { Stl: 'STL', ThreeMf: '3MF', Gcode: 'G-Code' };
 export const fileStatuses: FileStatus[] = ['Available', 'Missing', 'Changed'];
 
 export function formatSize(bytes: number) {

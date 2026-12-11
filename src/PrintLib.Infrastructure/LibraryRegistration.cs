@@ -27,6 +27,7 @@ internal static class LibraryRegistration
 
         services.AddSingleton<IModelFileParser, StlParser>();
         services.AddSingleton<IModelFileParser, ThreeMfParser>();
+        services.AddSingleton<IModelFileParser, GcodeParser>();
         services.AddSingleton<IFileStorage, FileStorage>();
         services.AddSingleton<IThumbnailStore, ThumbnailStore>();
         services.AddScoped<ILibraryRepository, LibraryRepository>();

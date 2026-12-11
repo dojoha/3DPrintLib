@@ -268,7 +268,8 @@ public sealed class ProjectService(
         await using var staged = await storage.StageAsync(
             StorageRoot.LibraryKey, StoredFolder(project), content, options.Value.MaximumUploadBytes, cancellationToken);
 
-        var parser = parsers.FirstOrDefault(p => p.Extension == extension);
+        // G-code stays a plain project file; only models get a library entry there.
+        var parser = parsers.FirstOrDefault(p => p.Extension == extension && p.Format != ModelFormat.Gcode);
         ModelInfo? info = null;
         Localized? warning = null;
         if (parser is not null)
@@ -566,7 +567,7 @@ public sealed class ProjectService(
         file.UpdatedAtUtc = UtcNow;
 
         // The library entry was removed with the trash; read the model again.
-        var parser = parsers.FirstOrDefault(p => p.Extension == StoredExtension(file.Name));
+        var parser = parsers.FirstOrDefault(p => p.Extension == StoredExtension(file.Name) && p.Format != ModelFormat.Gcode);
         if (parser is not null && storage.OpenRead(StorageRoot.LibraryKey, file.StoredPath) is { } stream)
         {
             await using (stream)

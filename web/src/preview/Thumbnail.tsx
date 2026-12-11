@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
 import { authorized } from '../api';
+import type { ModelFormat } from '../library/types';
 
 /** The static preview image, or a placeholder. Decorative: the name is always shown next to it. */
-export default function Thumbnail({ id, version }: { id: string; version: string | null }) {
+export default function Thumbnail({
+  id,
+  version,
+  format,
+}: {
+  id: string;
+  version: string | null;
+  format?: ModelFormat;
+}) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!version) return;
+    if (!version || format === 'Gcode') return;
     let objectUrl = '';
     let active = true;
     authorized(`/api/files/${id}/thumbnail?v=${version}`)
@@ -21,7 +30,15 @@ export default function Thumbnail({ id, version }: { id: string; version: string
       setUrl(null);
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [id, version]);
+  }, [id, version, format]);
+
+  if (format === 'Gcode') {
+    return (
+      <span className="thumbnail placeholder" data-testid="printer-icon" aria-hidden="true">
+        <PrinterIcon />
+      </span>
+    );
+  }
 
   return url ? (
     <img className="thumbnail" src={url} alt="" />
@@ -29,5 +46,29 @@ export default function Thumbnail({ id, version }: { id: string; version: string
     <span className="thumbnail placeholder" data-testid="placeholder" aria-hidden="true">
       3D
     </span>
+  );
+}
+
+/** A stylised 3D printer (gantry, nozzle, bed), for files that have no preview image. */
+function PrinterIcon() {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      width="60%"
+      height="60%"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 42V8h32v34" />
+      <path d="M8 12h32" />
+      <path d="M19 12v6h10v-6" />
+      <path d="M24 18v4" />
+      <path d="M5 42h38" />
+      <path d="M14 38h20" />
+      <path d="M19 33h10v5" />
+    </svg>
   );
 }

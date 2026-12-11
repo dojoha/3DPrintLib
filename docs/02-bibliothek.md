@@ -1,11 +1,11 @@
 # Phase 1.2: Bibliothek
 
 ## Verhalten
-- Upload von STL und 3MF, einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
-- **Drag-and-Drop:** Dateien und Ordner lassen sich auf jeder Seite auf das Browserfenster ziehen. Sie werden in das **Stammverzeichnis** der Bibliothek hochgeladen; bei Ordnern bleibt die Unterordner-Struktur erhalten (`Figuren/Klein` landet in `Figuren/Klein`). Es werden nur STL und 3MF übernommen, die Zahl der übersprungenen Dateien wird gemeldet. Ein anderes Ziel wählst du über den Dialog „Hochladen“.
+- Upload von STL, 3MF und G-Code, einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
+- **Drag-and-Drop:** Dateien und Ordner lassen sich auf jeder Seite auf das Browserfenster ziehen. Sie werden in das **Stammverzeichnis** der Bibliothek hochgeladen; bei Ordnern bleibt die Unterordner-Struktur erhalten (`Figuren/Klein` landet in `Figuren/Klein`). Es werden nur STL, 3MF und G-Code übernommen, die Zahl der übersprungenen Dateien wird gemeldet. Ein anderes Ziel wählst du über den Dialog „Hochladen“.
 - Der Fortschritt steht unter dem Menü („x von y“, in Prozent) und läuft im Hintergrund weiter, auch beim Seitenwechsel. Duplikate und Fehler erscheinen unter „Details“; Duplikate lassen sich dort trotzdem speichern.
 - **Archive (zip, rar, 7z)** lassen sich wie Dateien hochladen, im Dialog oder per Drag-and-Drop. Das Archiv wird so schnell wie möglich zum Server übertragen und dort im Hintergrund entpackt; der Fortschritt steht unter dem Menü, und du kannst weiterarbeiten. Jedes Archiv bekommt einen **eigenen Ordner** mit dem Namen des Archivs (`Figuren.zip` → `Figuren/`, bei einem zweiten Archiv gleichen Namens `Figuren (2)/`). Enthält ein Archiv einen einzigen Ordner mit allem, wird dieser nicht doppelt angelegt.
-  - Enthält das Archiv **nur STL und 3MF**, landen sie mit ihrer Ordnerstruktur in diesem Ordner der Bibliothek. Jede Datei durchläuft die normale Prüfung (Format, Duplikat, Vorschaubild); Duplikate werden übersprungen und gemeldet.
+  - Enthält das Archiv **nur STL, 3MF und G-Code**, landen sie mit ihrer Ordnerstruktur in diesem Ordner der Bibliothek. Jede Datei durchläuft die normale Prüfung (Format, Duplikat, Vorschaubild); Duplikate werden übersprungen und gemeldet.
   - Enthält es **auch andere Dateien**, entsteht stattdessen ein **Projekt** mit dem Namen des Archivs, das alle Dateien samt Ordnerstruktur erhält (siehe [07-projekte.md](07-projekte.md)). Die Modelle darin erscheinen in der Bibliothek als Modelle des Projekts.
   - Betriebssystem-Reste (`__MACOSX`, `.DS_Store`, `Thumbs.db`) werden ignoriert. Passwortgeschützte, mehrteilige und beschädigte Archive werden mit einer Meldung abgelehnt. Pfade, die aus dem Zielordner herausführen (`../`), werden nicht entpackt.
   - Grenzen: Archivgröße `MAX_ARCHIVE_MB` (Standard 2048), je Datei `MAX_UPLOAD_MB`, höchstens 20 000 Dateien und 20 GB entpackt. Läuft die Anwendung während des Entpackens neu an, geht das Archiv verloren und muss erneut hochgeladen werden.
@@ -25,6 +25,7 @@
 | Format | Daten |
 |---|---|
 | STL (binär, ASCII) | Dreiecke, Abmessungen (Einheit mm angenommen), Größe |
+| G-Code (.gcode) | nur Größe; keine Vorschau (stilisiertes Druckersymbol), kein Slicer-Öffnen. In Projekten bleibt G-Code eine normale Projektdatei |
 | 3MF | Dreiecke, Abmessungen aller Objekte auf den Platten, Modell-Metadaten, Vorschaubild |
 | 3MF aus Bambu Studio / OrcaSlicer | zusätzlich Schichthöhe, Infill, Stützen, Düse, Wandlinien, Material, Drucker, Druckzeit und Gewicht (falls gesliced) |
 
