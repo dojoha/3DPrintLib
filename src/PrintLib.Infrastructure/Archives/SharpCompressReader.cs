@@ -24,7 +24,8 @@ public sealed class SharpCompressReader : IArchiveReader
                     throw new AppException(ErrorKind.Invalid, "archiveEncrypted", "Das Archiv ist passwortgeschützt.");
                 }
 
-                if (archive.Entries.Any(e => e.IsSplitAfter || e.VolumeIndexFirst != 0))
+                // 7z does not fill these fields reliably (single files were reported as split); a split 7z cannot be read from one stream anyway.
+                if (archive.Type != ArchiveType.SevenZip && archive.Entries.Any(e => e.IsSplitAfter || e.VolumeIndexFirst != 0))
                 {
                     throw new AppException(ErrorKind.Invalid, "archiveMultipart", "Mehrteilige Archive werden nicht unterstützt.");
                 }
