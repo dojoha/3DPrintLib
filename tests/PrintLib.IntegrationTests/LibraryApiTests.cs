@@ -73,15 +73,16 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     public async Task DuplicatesAreReportedAndStoredOnlyOnRequest()
     {
         using var client = await NewUserAsync();
-        await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        // All users share one model folder, so the name must not be used by another test.
+        await UploadAsync(client, TestModels.BinaryStl(), "doppelt.stl");
 
-        var (refused, duplicate) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
-        var (accepted, second) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl", allowDuplicate: true);
+        var (refused, duplicate) = await UploadAsync(client, TestModels.BinaryStl(), "doppelt.stl");
+        var (accepted, second) = await UploadAsync(client, TestModels.BinaryStl(), "doppelt.stl", allowDuplicate: true);
 
         refused.Should().Be(HttpStatusCode.Conflict);
-        duplicate.Duplicates.Should().ContainSingle().Which.Path.Should().Be("teil.stl");
+        duplicate.Duplicates.Should().ContainSingle().Which.Path.Should().Be("doppelt.stl");
         accepted.Should().Be(HttpStatusCode.Created);
-        second.File!.Path.Should().Be("teil (2).stl");
+        second.File!.Path.Should().Be("doppelt (2).stl");
     }
 
     [Fact]
@@ -263,7 +264,8 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     public async Task RenamingUpdatesTheShownNameUnlessOneWasChosen()
     {
         using var client = await NewUserAsync();
-        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        // All users share one model folder, so the name must not be used by another test.
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl(), "umbenennen.stl");
         var address = $"/api/files/{upload.File!.Id}";
 
         async Task<FileDto> RenameAsync(string fileName)
