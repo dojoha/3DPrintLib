@@ -1,10 +1,9 @@
-using SharpCryptographicException = SharpCompress.Common.CryptographicException;
 using PrintLib.Application.Archives;
 using PrintLib.Application.Common;
 using SharpCompress.Archives;
 using SharpCompress.Common;
-
 using SharpCompress.Readers;
+using SharpCryptographicException = SharpCompress.Common.CryptographicException;
 
 namespace PrintLib.Infrastructure.Archives;
 

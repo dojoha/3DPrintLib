@@ -130,7 +130,11 @@ export default function FilePage() {
                       <section aria-labelledby="properties">
                         <h2 id="properties">{t('file.properties')}</h2>
                         <div className="thumb-row">
-                          <Thumbnail id={file.id} version={file.thumbnailVersion} format={file.format} />
+                          <Thumbnail
+                            id={file.id}
+                            version={file.thumbnailVersion}
+                            format={file.format}
+                          />
                           <div className="thumb-actions">
                             <button type="button" onClick={() => void download()}>
                               {t('file.download')}

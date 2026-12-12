@@ -59,7 +59,11 @@ export interface LibraryConfig {
   previewWarningMegabytes: number;
 }
 
-export const formatNames: Record<ModelFormat, string> = { Stl: 'STL', ThreeMf: '3MF', Gcode: 'G-Code' };
+export const formatNames: Record<ModelFormat, string> = {
+  Stl: 'STL',
+  ThreeMf: '3MF',
+  Gcode: 'G-Code',
+};
 export const fileStatuses: FileStatus[] = ['Available', 'Missing', 'Changed'];
 
 export function formatSize(bytes: number) {
