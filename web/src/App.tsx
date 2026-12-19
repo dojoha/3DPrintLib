@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Route, Routes } from 'react-router';
+import { Link, NavLink, Route, Routes, useMatch } from 'react-router';
 import LanguageSelect from './components/LanguageSelect';
 import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
 import DropZone from './upload/DropZone';
@@ -7,6 +7,8 @@ import UploadProvider, { UploadBar } from './upload/UploadProvider';
 import { ActivityContext } from './activity/context';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
+import SpoolLabels from './filaments/SpoolLabels';
+import SharedPage from './library/SharedPage';
 import ImportPage from './import/ImportPage';
 import ProjectsPage from './projects/ProjectsPage';
 import FilePage from './library/FilePage';
@@ -32,6 +34,17 @@ function NotFound() {
 export default function App() {
   const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
+  const shared = useMatch('/geteilt/:token');
+
+  // A link for friends: readable without an account, whether or not somebody is signed in here.
+  if (shared) {
+    return (
+      <main>
+        <LanguageSelect />
+        <SharedPage />
+      </main>
+    );
+  }
 
   if (!user) {
     return (
@@ -83,6 +96,7 @@ export default function App() {
             <Route path="/projekte" element={<ProjectsPage />} />
             <Route path="/import" element={<ImportPage />} />
             <Route path="/filamente" element={<FilamentsPage />} />
+            <Route path="/filamente/etiketten" element={<SpoolLabels />} />
             <Route path="/drucke" element={<PrintsPage />} />
             <Route path="/einstellungen" element={<SettingsPage />} />
             <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />

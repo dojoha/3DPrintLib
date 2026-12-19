@@ -45,6 +45,9 @@ public interface ILibraryRepository
 
     Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
 
+    /// <summary>All files of these groups of versions (tracked, so that they can be changed).</summary>
+    Task<IReadOnlyList<LibraryFile>> ListVersionGroupsAsync(Guid ownerId, IReadOnlyCollection<Guid> groupIds, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<(string RootKey, string RelativePath)>> ListPathsAsync(Guid ownerId, CancellationToken cancellationToken);

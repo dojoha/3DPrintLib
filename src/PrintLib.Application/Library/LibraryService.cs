@@ -180,6 +180,9 @@ public sealed class LibraryService(
         file.Notes = request.Notes ?? string.Empty;
         file.CategoryId = request.CategoryId;
         file.Links = [.. request.Links ?? []];
+        file.Author = request.Author?.Trim() ?? string.Empty;
+        file.SourceUrl = request.SourceUrl?.Trim() ?? string.Empty;
+        file.License = request.License?.Trim() ?? string.Empty;
         file.PrintSettings = request.PrintSettings ?? new PrintSettings();
         file.Tags.Clear();
         file.Tags.AddRange(tags);
@@ -212,6 +215,82 @@ public sealed class LibraryService(
     {
         var stem = Stem(path).ToLowerInvariant();
         return stem.EndsWith(".gcode", StringComparison.Ordinal) ? stem[..^".gcode".Length] : stem;
+    }
+
+    /// <summary>The versions of a part, including the file itself; empty if it has no group.</summary>
+    public async Task<IReadOnlyList<LibraryFile>> ListVersionsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        return file.VersionGroupId is { } group
+            ? await repository.ListVersionGroupsAsync(Owner, [group], cancellationToken)
+            : [];
+    }
+
+    public async Task<IReadOnlyList<LibraryFile>> GroupVersionsAsync(GroupVersionsRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var ids = request.Ids.Distinct().ToList();
+        if (ids.Count is < 2 or > 50)
+        {
+            throw new AppException(ErrorKind.Invalid, "versionsSelection", "Bitte 2 bis 50 Dateien auswählen.");
+        }
+
+        var files = new List<LibraryFile>();
+        foreach (var id in ids)
+        {
+            files.Add(await GetAsync(id, cancellationToken));
+        }
+
+        // Groups of the selected files are merged: everything of them joins the first group.
+        var groups = files.Where(f => f.VersionGroupId is not null).Select(f => f.VersionGroupId!.Value).Distinct().ToList();
+        var target = groups.Count > 0 ? groups[0] : Guid.CreateVersion7();
+        var members = groups.Count > 0 ? await repository.ListVersionGroupsAsync(Owner, groups, cancellationToken) : [];
+        var now = UtcNow;
+        foreach (var file in files.Concat(members).DistinctBy(f => f.Id))
+        {
+            file.VersionGroupId = target;
+            file.UpdatedAtUtc = now;
+        }
+
+        await repository.SaveAsync(cancellationToken);
+        return await repository.ListVersionGroupsAsync(Owner, [target], cancellationToken);
+    }
+
+    public async Task<LibraryFile> SetVersionLabelAsync(Guid id, VersionLabelRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var label = request.Label?.Trim() ?? string.Empty;
+        if (label.Length > 50)
+        {
+            throw new AppException(ErrorKind.Invalid, "versionLabelTooLong", "Die Bezeichnung darf höchstens 50 Zeichen haben.", new { max = 50 });
+        }
+
+        var file = await GetAsync(id, cancellationToken);
+        file.VersionLabel = label;
+        file.UpdatedAtUtc = UtcNow;
+        await repository.SaveAsync(cancellationToken);
+        return file;
+    }
+
+    /// <summary>Takes the file out of its group; a group of one file is dissolved.</summary>
+    public async Task LeaveVersionGroupAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        if (file.VersionGroupId is not { } group)
+        {
+            return;
+        }
+
+        var members = await repository.ListVersionGroupsAsync(Owner, [group], cancellationToken);
+        var now = UtcNow;
+        foreach (var member in members.Where(m => m.Id == id || members.Count <= 2))
+        {
+            member.VersionGroupId = null;
+            member.VersionLabel = string.Empty;
+            member.UpdatedAtUtc = now;
+        }
+
+        await repository.SaveAsync(cancellationToken);
     }
 
     public async Task<LibraryFile> SetMarksAsync(Guid id, MarksRequest request, CancellationToken cancellationToken)

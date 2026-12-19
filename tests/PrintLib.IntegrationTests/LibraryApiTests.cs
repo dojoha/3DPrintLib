@@ -360,6 +360,73 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task ASharedModelCanBeReadWithoutAnAccountUntilTheLinkIsWithdrawn()
+    {
+        using var client = await NewUserAsync();
+        using var stranger = await NewUserAsync();
+        using var anonymous = api.Factory.CreateClient();
+        var content = TestModels.BinaryStl("geteilt");
+        var (_, upload) = await UploadAsync(client, content, "geteilt-test.stl");
+        var address = $"/api/files/{upload.File!.Id}/shares";
+
+        (await stranger.PostAsJsonAsync(new Uri(address, UriKind.Relative), new { expiresInDays = 7 }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var created = await client.PostAsJsonAsync(new Uri(address, UriKind.Relative), new { expiresInDays = 7 }, Ct);
+        created.StatusCode.Should().Be(HttpStatusCode.OK);
+        var path = (await created.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(Json, Ct)).GetProperty("path").GetString()!;
+        var token = path["/geteilt/".Length..];
+
+        var view = await anonymous.GetAsync(new Uri($"/api/public/{token}", UriKind.Relative), Ct);
+        view.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await view.Content.ReadAsStringAsync(Ct)).Should().Contain("geteilt-test.stl").And.NotContain("notes");
+        (await anonymous.GetByteArrayAsync(new Uri($"/api/public/{token}/content", UriKind.Relative), Ct)).Should().Equal(content);
+        (await anonymous.GetAsync(new Uri("/api/public/falsch", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await anonymous.GetAsync(new Uri(address, UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        var shares = (await client.GetFromJsonAsync<System.Text.Json.JsonElement>(address, Json, Ct)).EnumerateArray().ToList();
+        shares.Should().ContainSingle();
+        (await client.DeleteAsync(new Uri($"{address}/{shares[0].GetProperty("id").GetGuid()}", UriKind.Relative), Ct))
+            .StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await anonymous.GetAsync(new Uri($"/api/public/{token}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task VersionsAreGroupedLabelledAndLeftAgain()
+    {
+        using var client = await NewUserAsync();
+        var (_, first) = await UploadAsync(client, TestModels.BinaryStl("v1"), "halter-v1-test.stl");
+        var (_, second) = await UploadAsync(client, TestModels.BinaryStl("v2"), "halter-v2-test.stl");
+        var ids = new[] { first.File!.Id, second.File!.Id };
+
+        var grouped = await client.PostAsJsonAsync(new Uri("/api/files/versions", UriKind.Relative), new { ids }, Ct);
+        grouped.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.PutAsJsonAsync(new Uri($"/api/files/{ids[1]}/version", UriKind.Relative), new { label = "v2" }, Ct))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+        var members = await client.GetFromJsonAsync<FileDto[]>($"/api/files/{ids[0]}/versions", Json, Ct);
+        members.Should().HaveCount(2);
+        members!.Select(m => m.VersionGroupId).Distinct().Should().ContainSingle().Which.Should().NotBeNull();
+
+        (await client.DeleteAsync(new Uri($"/api/files/{ids[0]}/version", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.GetFromJsonAsync<FileDto[]>($"/api/files/{ids[1]}/versions", Json, Ct)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SourceAndLicenseAreSavedAndMustBeWebAddresses()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl("quelle"), "quelle-test.stl");
+        var address = new Uri($"/api/files/{upload.File!.Id}", UriKind.Relative);
+
+        var bad = await client.PutAsJsonAsync(address, new { name = "q", sourceUrl = "javascript:alert(1)" }, Ct);
+        var good = await client.PutAsJsonAsync(address, new { name = "q", author = "Eva", sourceUrl = "https://example.org/m/1", license = "CC BY 4.0" }, Ct);
+
+        bad.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        good.StatusCode.Should().Be(HttpStatusCode.OK);
+        var detail = await client.GetFromJsonAsync<FileDetailDto>(address, Json, Ct);
+        (detail!.Author, detail.SourceUrl, detail.License).Should().Be(("Eva", "https://example.org/m/1", "CC BY 4.0"));
+    }
+
+    [Fact]
     public async Task OtherUsersCannotSeeAFile()
     {
         using var owner = await NewUserAsync();

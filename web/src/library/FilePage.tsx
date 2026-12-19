@@ -13,6 +13,9 @@ import OpenInOrca from '../printing/OpenInOrca';
 import Marks from './Marks';
 import Photos from './Photos';
 import Related from './Related';
+import Share from './Share';
+import TagSuggestions from './TagSuggestions';
+import Versions from './Versions';
 import PrintHistory from './PrintHistory';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
@@ -148,6 +151,13 @@ export default function FilePage() {
                         </div>
                         <Marks file={file} onChanged={show} />
                         <Related key={`${file.id}-related`} fileId={file.id} />
+                        <Versions
+                          key={`${file.id}-versions`}
+                          file={file}
+                          onChanged={() =>
+                            void api<FileDetail>('GET', `/api/files/${file.id}`).then(show)
+                          }
+                        />
                         <dl>
                           {detail.project ? (
                             <>
@@ -169,6 +179,32 @@ export default function FilePage() {
                           <dd>
                             {formatNames[file.format]}, {formatSize(file.sizeBytes)}
                           </dd>
+                          {detail.author && (
+                            <>
+                              <dt>{t('file.author')}</dt>
+                              <dd>{detail.author}</dd>
+                            </>
+                          )}
+                          {detail.license && (
+                            <>
+                              <dt>{t('file.license')}</dt>
+                              <dd>{detail.license}</dd>
+                            </>
+                          )}
+                          {detail.sourceUrl && (
+                            <>
+                              <dt>{t('file.source')}</dt>
+                              <dd>
+                                <a
+                                  href={detail.sourceUrl}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                >
+                                  {detail.sourceUrl}
+                                </a>
+                              </dd>
+                            </>
+                          )}
                           <dt>{t('file.status')}</dt>
                           <dd>{t(`library.fileStatus.${file.status}`)}</dd>
                           <dt>{t('file.triangles')}</dt>
@@ -225,6 +261,8 @@ export default function FilePage() {
 
                     {file.format === 'ThreeMf' && card}
 
+                    {!detail.project && <Share key={`${file.id}-share`} fileId={file.id} />}
+
                     {detail.links.length > 0 && (
                       <>
                         <h2>{t('file.links')}</h2>
@@ -265,6 +303,9 @@ export default function FilePage() {
                           .map((t) => t.trim())
                           .filter(Boolean),
                         links: parseLinks(data.links),
+                        author: data.author,
+                        sourceUrl: data.sourceUrl,
+                        license: data.license,
                         printSettings: {
                           layerHeightMm: number(data.layerHeightMm),
                           infillPercent: number(data.infillPercent),
@@ -314,6 +355,20 @@ export default function FilePage() {
                         required={false}
                         defaultValue={file.tags.join(', ')}
                       />
+                      <TagSuggestions
+                        key={`${file.id}-suggest`}
+                        paths={[file.path]}
+                        exclude={file.tags}
+                        onPick={(tag) => {
+                          const input = document.querySelector<HTMLInputElement>(
+                            '.edit-main input[name="tags"]',
+                          );
+                          if (!input) return;
+                          input.value = [input.value.trim().replace(/,$/, ''), tag]
+                            .filter(Boolean)
+                            .join(', ');
+                        }}
+                      />
                       <label>
                         {t('file.linkLines')}
                         <textarea
@@ -324,6 +379,28 @@ export default function FilePage() {
                             .join('\n')}
                         />
                       </label>
+                      <Field
+                        label={t('file.author')}
+                        name="author"
+                        required={false}
+                        maxLength={200}
+                        defaultValue={detail.author}
+                      />
+                      <Field
+                        label={t('file.sourceUrl')}
+                        name="sourceUrl"
+                        type="url"
+                        required={false}
+                        maxLength={2000}
+                        defaultValue={detail.sourceUrl}
+                      />
+                      <Field
+                        label={t('file.license')}
+                        name="license"
+                        required={false}
+                        maxLength={100}
+                        defaultValue={detail.license}
+                      />
                     </fieldset>
                     <fieldset>
                       <legend>{t('file.printSettings')}</legend>

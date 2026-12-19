@@ -24,12 +24,15 @@ public sealed record FileDto(
     int PrintCount = 0,
     int FailedCount = 0,
     DateTime? LastPrintedAtUtc = null,
-    int PhotoCount = 0)
+    int PhotoCount = 0,
+    Guid? VersionGroupId = null,
+    string VersionLabel = "")
 {
     public static FileDto From(LibraryFile f) => new(
         f.Id, f.Name, f.ProjectId is null ? LibraryService.DisplayPath(f) : "Projekt", f.RootKey, f.Format, f.Status, f.SizeBytes,
         f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc, f.ProjectId,
-        f.Stage, f.IsFavorite, f.WantToPrint);
+        f.Stage, f.IsFavorite, f.WantToPrint,
+        VersionGroupId: f.VersionGroupId, VersionLabel: f.VersionLabel);
 
     public FileDto With(PrintSummary? summary, int photos) => summary is null
         ? this with { PhotoCount = photos }
@@ -50,10 +53,14 @@ public sealed record FileDetailDto(
     Dimensions? Dimensions,
     IReadOnlyDictionary<string, string> Metadata,
     string Sha256,
-    ModelProjectDto? Project = null)
+    ModelProjectDto? Project = null,
+    string Author = "",
+    string SourceUrl = "",
+    string License = "")
 {
     public static FileDetailDto From(LibraryFile f) => new(
-        FileDto.From(f), f.Description, f.Notes, f.Links, f.PrintSettings, f.TriangleCount, f.Dimensions, f.Metadata, f.Sha256);
+        FileDto.From(f), f.Description, f.Notes, f.Links, f.PrintSettings, f.TriangleCount, f.Dimensions, f.Metadata, f.Sha256,
+        Author: f.Author, SourceUrl: f.SourceUrl, License: f.License);
 }
 
 public sealed record FileListDto(IReadOnlyList<FileDto> Items, int Total);

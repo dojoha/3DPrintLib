@@ -438,6 +438,11 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("char(36)");
 
@@ -458,6 +463,11 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsFavorite")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("Links")
                         .IsRequired()
@@ -524,6 +534,11 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<double?>("SizeZ")
                         .HasColumnType("double");
 
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
                     b.Property<string>("Stage")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -549,6 +564,14 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<Guid?>("VersionGroupId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<bool>("WantToPrint")
                         .HasColumnType("tinyint(1)");
 
@@ -564,10 +587,41 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OwnerId", "Sha256");
 
+                    b.HasIndex("OwnerId", "VersionGroupId");
+
                     b.HasIndex("OwnerId", "RootKey", "RelativePath")
                         .IsUnique();
 
                     b.ToTable("Files", (string)null);
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Library.ModelShare", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("ModelShares");
                 });
 
             modelBuilder.Entity("PrintLib.Domain.Library.Tag", b =>
@@ -1132,6 +1186,15 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Library.ModelShare", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Library.LibraryFile", null)
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PrintLib.Domain.Library.Tag", b =>

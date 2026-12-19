@@ -22,3 +22,6 @@ Der automatische Abzug durch Drucke und der Filter nach Filament in der Biblioth
 - Links ein Baum nach Material, rechts je Sorte eine Karte: Foto oder gezeichnete Spule, Material / Typ, Farbe, Rest.
 - Ein Klick auf eine Sorte (Baum oder Karte) zeigt rechts ihre Details und Spulen.
 - Die Karte nimmt das erste vorhandene Spulenfoto und nennt alle Typen der Spulen.
+
+## QR-Etiketten
+Unter „QR-Etiketten drucken“ (Filamente) erscheint für jede Spule ein Etikett mit QR-Code, Material, Farbe, Hersteller und Gewicht. Spulen lassen sich an- und abwählen; „Drucken“ öffnet den Druckdialog des Browsers (Etiketten 6,5 × 2,8 cm, auf einem normalen Blatt zum Ausschneiden). Scannt man den Code mit dem Handy, öffnet sich die Spule in der Bibliothek (`/filamente?sorte=…&spule=…`), hervorgehoben und ins Bild gerollt. Dafür muss das Handy die Anwendung erreichen und angemeldet sein; der Code enthält nur die Adresse der Anwendung, wie du sie beim Erstellen benutzt hast, keine Zugangsdaten. Wechselt die Adresse der Anwendung, müssen die Etiketten neu gedruckt werden.

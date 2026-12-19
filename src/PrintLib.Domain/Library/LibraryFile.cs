@@ -105,6 +105,18 @@ public sealed class LibraryFile
 
     public List<ExternalLink> Links { get; set; } = [];
 
+    /// <summary>Where the model comes from and under which licence it may be passed on.</summary>
+    public string Author { get; set; } = string.Empty;
+
+    public string SourceUrl { get; set; } = string.Empty;
+
+    public string License { get; set; } = string.Empty;
+
+    /// <summary>Files with the same group id are versions of the same part ("Halter v1, v2").</summary>
+    public Guid? VersionGroupId { get; set; }
+
+    public string VersionLabel { get; set; } = string.Empty;
+
     private PrintSettings _printSettings = new();
     private Dimensions? _dimensions;
 
@@ -176,4 +188,21 @@ public sealed class FilePhoto
     public required byte[] Jpeg { get; init; }
 
     public required DateTime CreatedAtUtc { get; init; }
+}
+
+/// <summary>
+/// A link for reading one model without an account. Only the hash of the secret is stored, so a copy of the database
+/// does not give access; the link itself is shown once, when it is made.
+/// </summary>
+public sealed class ModelShare
+{
+    public Guid Id { get; init; } = Guid.CreateVersion7();
+
+    public required Guid FileId { get; init; }
+
+    public required string TokenHash { get; init; }
+
+    public required DateTime CreatedAtUtc { get; init; }
+
+    public DateTime? ExpiresAtUtc { get; init; }
 }

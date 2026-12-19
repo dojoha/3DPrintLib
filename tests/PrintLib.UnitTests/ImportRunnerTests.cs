@@ -180,6 +180,9 @@ public sealed class ImportRunnerTests : IDisposable
     {
         public List<LibraryFile> Files { get; } = [];
 
+        public Task<IReadOnlyList<LibraryFile>> ListVersionGroupsAsync(Guid ownerId, IReadOnlyCollection<Guid> groupIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<LibraryFile>>([.. Files.Where(f => f.VersionGroupId is { } g && groupIds.Contains(g))]);
+
         public Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<LibraryFile>>([.. Files.Where(f => f.Sha256 == sha256)]);
 

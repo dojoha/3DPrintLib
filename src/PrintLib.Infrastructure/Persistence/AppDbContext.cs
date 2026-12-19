@@ -20,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<FilePhoto> FilePhotos => Set<FilePhoto>();
 
+    public DbSet<ModelShare> ModelShares => Set<ModelShare>();
+
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Tag> Tags => Set<Tag>();

@@ -39,6 +39,23 @@ Auf der Seite eines Modells zeigt „Passende Dateien im Ordner“ andere Dateie
 ## Suche und Filter
 Die Suche findet Treffer in Name, Beschreibung, Notizen, Tags und im **Ordnerpfad**. Zusätzlich lässt sich filtern nach **Material** (Teiltreffer, etwa „PETG“), **maximaler Druckzeit** in Stunden und nach dem **Druckbett**: Sind X, Y und Z (mm) angegeben, bleiben nur Modelle mit bekannten Maßen, die darauf passen (auch um 90° gedreht). Dateien ohne Maße oder ohne Druckzeit fallen bei dem jeweiligen Filter heraus. Alle Filter lassen sich kombinieren; der Stand der Filter steht in der Adresse und ist so als Lesezeichen speicherbar.
 
+## Quelle und Lizenz
+Im Reiter **Bearbeiten** lassen sich je Modell **Urheber**, **Quelle** (Adresse, nur `http://` oder `https://`) und **Lizenz** (etwa „CC BY 4.0“) eintragen. Sie stehen auf der Modellseite und in der Suche (Urheber, Lizenz). Daran erkennst du später, was du weitergeben darfst.
+
+## Versionen
+Mehrere Dateien desselben Teils („Halter v1“, „Halter v2“) lassen sich zu einer **Gruppe** zusammenfassen: In der Liste mindestens zwei Dateien auswählen und „Als Versionen gruppieren“ wählen. Gehören einige schon zu einer Gruppe, werden die Gruppen vereint. Auf der Modellseite stehen alle Versionen untereinander; dort gibt es auch eine eigene **Bezeichnung** je Version („v2“, „mit Rand“) und „Aus Gruppe lösen“. Bleibt nur eine Datei übrig, löst sich die Gruppe auf. Die Dateien selbst bleiben unverändert im Verzeichnis. In der Liste zeigt die Kachel die Bezeichnung der Version.
+
+## Tag-Vorschläge
+Beim Bearbeiten eines Modells und beim Zuweisen für mehrere Dateien schlägt die Bibliothek Tags vor, die sie aus **Ordner- und Dateinamen** gewinnt („Figuren/Drachen/DrachenKopf_v2.stl“ → Figuren, Drachen, Kopf). Zahlen, Dateiendungen und Füllwörter („final“, „copy“) werden übergangen; Tags, die du schon hast, kommen zuerst und behalten ihre Schreibweise. Ein Klick übernimmt den Vorschlag ins Tag-Feld; gespeichert wird erst mit „Speichern“ bzw. „Zuweisen“.
+
+## Teilen per Link
+Auf der Modellseite (Reiter **Modell**, ganz unten) erzeugt „Link erstellen“ eine Adresse, mit der **jeder ohne Konto** das Modell ansehen und herunterladen kann: Name, Beschreibung, Maße, Material, Urheber, Lizenz, Quelle, Tags und die Datei selbst. **Notizen, Druckverlauf, Fotos und der Pfad bleiben privat.**
+
+- Der Link ist **nur lesend** und wird **einmalig angezeigt**; die Datenbank enthält nur einen Hash des Geheimnisses. Ein verlorener Link lässt sich nicht wiederherstellen, nur durch einen neuen ersetzen.
+- Gültigkeit: 1, 7, 30 oder 365 Tage oder unbegrenzt (Standard 30 Tage). Höchstens 10 gültige Links je Modell. „Widerrufen“ sperrt einen Link sofort; abgelaufene, widerrufene und falsche Links sehen für Fremde gleich aus.
+- Wird das Modell gelöscht oder fehlt die Datei auf der Platte, funktioniert der Link nicht mehr.
+- Der Link nennt deine Adresse. Soll er von außen erreichbar sein, muss die Anwendung von außen erreichbar sein (siehe [09-installation.md](09-installation.md)); dann gehört sie hinter HTTPS.
+
 ## Verzeichnisbaum
 - Links der Baum, rechts die Dateien. Die Breite lässt sich mit dem Trenner ziehen (Pfeiltasten, Doppelklick = 20 %) und wird im Browser gemerkt.
 - „Alle Dateien“ zeigt alles. Ein Ordner zeigt nur seine eigenen Dateien, mit „Unterordner einbeziehen“ auch alles darunter. Suche und Filter wirken auf diese Auswahl.

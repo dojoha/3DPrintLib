@@ -132,7 +132,12 @@
     "stageUnknown": "Diesen Stand gibt es nicht.",
     "tooManyPhotos": "Höchstens {{max}} Fotos je Modell.",
     "dateInvalid": "Das Datum ist ungültig.",
-    "dateFuture": "Das Datum liegt in der Zukunft."
+    "dateFuture": "Das Datum liegt in der Zukunft.",
+    "versionsSelection": "Bitte 2 bis 50 Dateien auswählen.",
+    "versionLabelTooLong": "Die Bezeichnung darf höchstens {{max}} Zeichen haben.",
+    "shareNotFound": "Dieser Link ist nicht (mehr) gültig.",
+    "shareDays": "Die Gültigkeit muss zwischen 1 und {{max}} Tagen liegen.",
+    "tooManyShares": "Höchstens {{max}} Links je Modell."
   },
   "common": {
     "language": "Sprache",
@@ -241,7 +246,8 @@
     "newNameFor": "Neuer Name für {{name}}",
     "files_one": "({{count}} Datei)",
     "files_other": "({{count}} Dateien)",
-    "rename": "Umbenennen"
+    "rename": "Umbenennen",
+    "suggestions": "Vorschläge:"
   },
   "slicer": {
     "title": "OrcaSlicer-Anbindung",
@@ -388,7 +394,11 @@
     "wantToPrintMark": "Auf der Merkliste",
     "material": "Material",
     "maxPrintHours": "Max. Druckzeit (h)",
-    "bed": "Druckbett (mm), Modell muss passen"
+    "bed": "Druckbett (mm), Modell muss passen",
+    "groupVersions": "Als Versionen gruppieren",
+    "versionsGrouped_one": "{{count}} Datei als Versionen gruppiert.",
+    "versionsGrouped_other": "{{count}} Dateien als Versionen gruppiert.",
+    "hasVersions": "Version"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",
@@ -480,7 +490,14 @@
     "deletePhoto": "Foto löschen",
     "confirmDeletePhoto": "Dieses Foto löschen?",
     "photoFailed": "Das Foto konnte nicht verarbeitet werden.",
-    "related": "Passende Dateien im Ordner"
+    "related": "Passende Dateien im Ordner",
+    "author": "Urheber",
+    "license": "Lizenz",
+    "source": "Quelle",
+    "sourceUrl": "Quelle (Adresse)",
+    "versions": "Versionen dieses Teils",
+    "versionLabel": "Bezeichnung dieser Version",
+    "leaveVersions": "Aus Gruppe lösen"
   },
   "filaments": {
     "title": "Filamente",
@@ -540,7 +557,8 @@
       "hundred": "100 g",
       "kilo": "1000 g"
     },
-    "ofTotal": "von {{total}}"
+    "ofTotal": "von {{total}}",
+    "labels": "QR-Etiketten drucken"
   },
   "fields": {
     "filament": "Sorte",
@@ -715,5 +733,33 @@
     "none": "Keine passenden Modelle in der Bibliothek.",
     "submit_one": "{{count, number}} Datei hinzufügen",
     "submit_other": "{{count, number}} Dateien hinzufügen"
+  },
+  "labels": {
+    "title": "QR-Etiketten für Spulen",
+    "back": "Zurück zu den Filamenten",
+    "hint": "Der Code führt beim Scannen zur Spule in dieser Bibliothek (Anmeldung nötig). Gedruckt wird auf einem normalen Blatt, die Etiketten lassen sich ausschneiden.",
+    "all": "Alle wählen",
+    "none": "Keine wählen",
+    "print_one": "{{count}} Etikett drucken",
+    "print_other": "{{count}} Etiketten drucken"
+  },
+  "share": {
+    "title": "Mit Link teilen",
+    "hint": "Wer den Link kennt, kann dieses Modell ansehen und herunterladen, ohne Konto. Notizen, Verlauf und Fotos bleiben privat.",
+    "validFor": "Gültig für",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "unlimited": "unbegrenzt",
+    "create": "Link erstellen",
+    "link": "Link",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "once": "Dieser Link wird nur jetzt angezeigt. Später lässt sich nur ein neuer erstellen.",
+    "since": "Erstellt {{date}}",
+    "until": "gültig bis {{date}}",
+    "revoke": "Widerrufen",
+    "confirmRevoke": "Link widerrufen? Er funktioniert dann nicht mehr.",
+    "gone": "Dieser Link ist nicht (mehr) gültig.",
+    "download": "{{name}} herunterladen"
   }
 }

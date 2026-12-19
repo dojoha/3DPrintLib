@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../api';
+import TagSuggestions from './TagSuggestions';
 import type { Category } from './types';
 
 /** Gives all selected files a category and/or more tags. */
 export default function AssignDialog({
   ids,
+  paths = [],
   categories,
   tags,
   onClose,
   onDone,
 }: {
   ids: string[];
+  /** The paths of the files; tags are suggested from them. */
+  paths?: string[];
   categories: Category[];
   tags: string[];
   onClose: () => void;
@@ -82,6 +86,13 @@ export default function AssignDialog({
           ))}
         </datalist>
         <small>{t('assign.tagsHint')}</small>
+        <TagSuggestions
+          paths={paths}
+          exclude={addTags}
+          onPick={(tag) =>
+            setTagText([tagText.trim().replace(/,$/, ''), tag].filter(Boolean).join(', '))
+          }
+        />
       </div>
       {error && (
         <p role="alert" className="error">

@@ -39,6 +39,11 @@ internal static class LibraryModel
             file.Property(f => f.Status).HasConversion<string>().HasMaxLength(16);
             file.Property(f => f.Stage).HasConversion<string>().HasMaxLength(16).HasDefaultValue(ModelStage.None);
             file.Property(f => f.Material).HasMaxLength(LibraryFile.MaterialLength);
+            file.Property(f => f.Author).HasMaxLength(200);
+            file.Property(f => f.SourceUrl).HasMaxLength(2000);
+            file.Property(f => f.License).HasMaxLength(100);
+            file.Property(f => f.VersionLabel).HasMaxLength(50);
+            file.HasIndex(f => new { f.OwnerId, f.VersionGroupId });
             file.Property(f => f.ThumbnailVersion).HasMaxLength(32);
             AsJson(file.Property(f => f.Links));
             AsJson(file.Property(f => f.PrintSettings));
@@ -59,6 +64,14 @@ internal static class LibraryModel
             photo.Property(p => p.Jpeg).HasColumnType("mediumblob");
             photo.HasIndex(p => new { p.FileId, p.CreatedAtUtc });
             photo.HasOne<LibraryFile>().WithMany().HasForeignKey(p => p.FileId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ModelShare>(share =>
+        {
+            share.Property(s => s.Id).ValueGeneratedNever();
+            share.Property(s => s.TokenHash).HasMaxLength(64);
+            share.HasIndex(s => s.TokenHash).IsUnique();
+            share.HasOne<LibraryFile>().WithMany().HasForeignKey(s => s.FileId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Ids are set by the application, so that new rows are inserted and not updated.

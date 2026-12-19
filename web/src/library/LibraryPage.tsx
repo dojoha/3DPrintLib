@@ -278,9 +278,21 @@ export default function LibraryPage() {
       file.stage !== 'None' && t(`library.stages.${file.stage}`),
       file.printCount > 0 && t('library.printedTimes', { count: file.printCount }),
       file.photoCount > 0 && t('library.photos', { count: file.photoCount }),
+      file.versionGroupId && (file.versionLabel || t('library.hasVersions')),
     ]
       .filter(Boolean)
       .join(' · ');
+  }
+
+  async function groupVersions() {
+    setNotice('');
+    try {
+      await api('POST', '/api/files/versions', { ids: [...selected] });
+      setNotice(t('library.versionsGrouped', { count: selected.size }));
+      setRevision((r) => r + 1);
+    } catch (e) {
+      setNotice((e as Error).message);
+    }
   }
 
   function changeLayout(next: string) {
@@ -402,6 +414,9 @@ export default function LibraryPage() {
             disabled={!selected.size}
           >
             {t('library.assign')}
+          </button>
+          <button type="button" onClick={() => void groupVersions()} disabled={selected.size < 2}>
+            {t('library.groupVersions')}
           </button>
           <button
             type="button"
@@ -530,6 +545,7 @@ export default function LibraryPage() {
       {assigning && (
         <AssignDialog
           ids={[...selected]}
+          paths={files.filter((f) => selected.has(f.id)).map((f) => f.path)}
           categories={categories}
           tags={tags}
           onClose={() => setAssigning(false)}

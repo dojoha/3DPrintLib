@@ -24,6 +24,8 @@ export interface LibraryFile {
   failedCount: number;
   lastPrintedAtUtc: string | null;
   photoCount: number;
+  versionGroupId: string | null;
+  versionLabel: string;
 }
 
 export interface PrintSettings {
@@ -46,6 +48,9 @@ export interface FileDetail {
   dimensions: { x: number; y: number; z: number } | null;
   metadata: Record<string, string>;
   sha256: string;
+  author: string;
+  sourceUrl: string;
+  license: string;
   /** Set if the model belongs to a project; it is managed there. */
   project: { projectId: string; projectName: string; folder: string; fileName: string } | null;
 }

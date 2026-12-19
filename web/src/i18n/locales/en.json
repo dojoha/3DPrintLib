@@ -132,7 +132,12 @@
     "stageUnknown": "This stage does not exist.",
     "tooManyPhotos": "At most {{max}} photos per model.",
     "dateInvalid": "The date is invalid.",
-    "dateFuture": "The date is in the future."
+    "dateFuture": "The date is in the future.",
+    "versionsSelection": "Please select 2 to 50 files.",
+    "versionLabelTooLong": "The label may have at most {{max}} characters.",
+    "shareNotFound": "This link is not valid (any more).",
+    "shareDays": "The validity must be between 1 and {{max}} days.",
+    "tooManyShares": "At most {{max}} links per model."
   },
   "common": {
     "language": "Language",
@@ -241,7 +246,8 @@
     "newNameFor": "New name for {{name}}",
     "files_one": "({{count}} file)",
     "files_other": "({{count}} files)",
-    "rename": "Rename"
+    "rename": "Rename",
+    "suggestions": "Suggestions:"
   },
   "slicer": {
     "title": "OrcaSlicer connection",
@@ -388,7 +394,11 @@
     "wantToPrintMark": "On the to-print list",
     "material": "Material",
     "maxPrintHours": "Max. print time (h)",
-    "bed": "Print bed (mm), model must fit"
+    "bed": "Print bed (mm), model must fit",
+    "groupVersions": "Group as versions",
+    "versionsGrouped_one": "{{count}} file grouped as versions.",
+    "versionsGrouped_other": "{{count}} files grouped as versions.",
+    "hasVersions": "Version"
   },
   "assign": {
     "title": "Assign category and tags",
@@ -480,7 +490,14 @@
     "deletePhoto": "Delete photo",
     "confirmDeletePhoto": "Delete this photo?",
     "photoFailed": "The photo could not be processed.",
-    "related": "Matching files in the folder"
+    "related": "Matching files in the folder",
+    "author": "Author",
+    "license": "License",
+    "source": "Source",
+    "sourceUrl": "Source (address)",
+    "versions": "Versions of this part",
+    "versionLabel": "Label of this version",
+    "leaveVersions": "Leave group"
   },
   "filaments": {
     "title": "Filaments",
@@ -540,7 +557,8 @@
       "hundred": "100 g",
       "kilo": "1000 g"
     },
-    "ofTotal": "of {{total}}"
+    "ofTotal": "of {{total}}",
+    "labels": "Print QR labels"
   },
   "fields": {
     "filament": "Filament",
@@ -715,5 +733,33 @@
     "none": "No matching models in the library.",
     "submit_one": "Add {{count, number}} file",
     "submit_other": "Add {{count, number}} files"
+  },
+  "labels": {
+    "title": "QR labels for spools",
+    "back": "Back to filaments",
+    "hint": "Scanning the code opens the spool in this library (sign-in required). Print on a normal sheet and cut the labels out.",
+    "all": "Select all",
+    "none": "Select none",
+    "print_one": "Print {{count}} label",
+    "print_other": "Print {{count}} labels"
+  },
+  "share": {
+    "title": "Share with a link",
+    "hint": "Anyone with the link can view and download this model without an account. Notes, history and photos stay private.",
+    "validFor": "Valid for",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "unlimited": "unlimited",
+    "create": "Create link",
+    "link": "Link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "once": "This link is shown only now. Later you can only create a new one.",
+    "since": "Created {{date}}",
+    "until": "valid until {{date}}",
+    "revoke": "Revoke",
+    "confirmRevoke": "Revoke the link? It stops working.",
+    "gone": "This link is not valid (any more).",
+    "download": "Download {{name}}"
   }
 }

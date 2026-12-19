@@ -4,6 +4,8 @@ using PrintLib.Application.Library;
 
 namespace PrintLib.Api.Controllers;
 
+public sealed record TagSuggestionRequest(IReadOnlyList<string>? Paths, IReadOnlyList<string>? Exclude);
+
 [ApiController]
 [Route("api/library")]
 public sealed class LibraryController(LibraryService library, IOptions<LibraryOptions> options) : ControllerBase
@@ -21,6 +23,14 @@ public sealed class LibraryController(LibraryService library, IOptions<LibraryOp
 
     [HttpGet("tags")]
     public Task<IReadOnlyList<string>> Tags(CancellationToken cancellationToken) => library.ListTagsAsync(cancellationToken);
+
+    /// <summary>Tags for files that are about to be added, taken from their folder and file names.</summary>
+    [HttpPost("tag-suggestions")]
+    public async Task<IReadOnlyList<string>> SuggestTags(TagSuggestionRequest request, CancellationToken cancellationToken) =>
+        TagSuggester.Suggest(
+            (request.Paths ?? []).Take(2000).Select(p => p.Length > 600 ? p[..600] : p),
+            await library.ListTagsAsync(cancellationToken),
+            request.Exclude);
 
     [HttpGet("groups")]
     public async Task<FileGroupsDto> Groups(CancellationToken cancellationToken)

@@ -43,11 +43,17 @@ export default function FilamentsPage() {
   const material = params.get('material') ?? '';
   const id = params.get('sorte') ?? '';
   const top = useRef<HTMLDivElement>(null);
+  // A scanned label names the spool.
+  const scanned = params.get('spule') ?? '';
 
   useEffect(() => {
     const pane = top.current?.parentElement;
     if (pane) pane.scrollTop = 0;
   }, [material, id]);
+
+  useEffect(() => {
+    if (scanned && stock) document.getElementById(`spool-${scanned}`)?.scrollIntoView?.();
+  }, [scanned, stock]);
 
   const load = useCallback(
     () =>
@@ -124,7 +130,11 @@ export default function FilamentsPage() {
   const cards = shown.filter((f) => !material || materialKey(f) === material);
 
   const spoolCard = (spool: Spool, index: number) => (
-    <li key={spool.id}>
+    <li
+      key={spool.id}
+      id={`spool-${spool.id}`}
+      className={spool.id === scanned ? 'scanned' : undefined}
+    >
       <h3>
         {t('filaments.spool', { number: index + 1 })}
         {[spool.manufacturer, spool.productType].filter(Boolean).map((part) => ` · ${part}`)}
@@ -220,6 +230,8 @@ export default function FilamentsPage() {
           <button type="button" onClick={() => setOpen({ kind: 'new' })}>
             {t('filaments.newFilament')}
           </button>
+          <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
+          <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
           <label>
             {t('common.search')}{' '}
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />

@@ -10,7 +10,15 @@ public sealed record UpdateFileRequest(
     Guid? CategoryId,
     IReadOnlyList<string>? Tags,
     IReadOnlyList<ExternalLink>? Links,
-    PrintSettings? PrintSettings);
+    PrintSettings? PrintSettings,
+    string? Author = null,
+    string? SourceUrl = null,
+    string? License = null);
+
+/// <summary>Puts the files into one group of versions; groups the files already belong to are merged into it.</summary>
+public sealed record GroupVersionsRequest(IReadOnlyList<Guid> Ids);
+
+public sealed record VersionLabelRequest(string? Label);
 
 /// <summary>Changes several files at once. Tags are added to the ones a file has; a category replaces the old one.</summary>
 /// <param name="SetCategory">Whether the category is changed at all; with a null CategoryId it removes it.</param>
@@ -43,6 +51,12 @@ public sealed class UpdateFileValidator : AbstractValidator<UpdateFileRequest>
                 .Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
                 .WithMessage("Links müssen mit http:// oder https:// beginnen.").WithErrorCode("linkScheme");
         });
+        RuleFor(r => r.Author).MaximumLength(200);
+        RuleFor(r => r.License).MaximumLength(100);
+        RuleFor(r => r.SourceUrl).MaximumLength(2000)
+            .Must(url => string.IsNullOrWhiteSpace(url)
+                || (Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"))
+            .WithMessage("Die Quelle muss mit http:// oder https:// beginnen.").WithErrorCode("linkScheme");
         RuleFor(r => r.PrintSettings!.LayerHeightMm).InclusiveBetween(0.01, 5).When(r => r.PrintSettings is not null);
         RuleFor(r => r.PrintSettings!.InfillPercent).InclusiveBetween(0, 100).When(r => r.PrintSettings is not null);
         RuleFor(r => r.PrintSettings!.NozzleDiameterMm).InclusiveBetween(0.05, 5).When(r => r.PrintSettings is not null);

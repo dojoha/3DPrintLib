@@ -35,6 +35,8 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             files = files.Where(f => f.Name.Contains(word)
                 || f.Description.Contains(word)
                 || f.Notes.Contains(word)
+                || f.Author.Contains(word)
+                || f.License.Contains(word)
                 || f.Tags.Any(t => t.Name.Contains(word))
                 || (f.ProjectId == null && EF.Functions.Collate(f.RelativePath, "utf8mb4_general_ci").Contains(word)));
         }
@@ -150,6 +152,13 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
     public Task<LibraryFile?> FindAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
         db.Files.Include(f => f.Tags).Include(f => f.Category)
             .SingleOrDefaultAsync(f => f.Id == id && f.OwnerId == ownerId, cancellationToken);
+
+    public async Task<IReadOnlyList<LibraryFile>> ListVersionGroupsAsync(
+        Guid ownerId, IReadOnlyCollection<Guid> groupIds, CancellationToken cancellationToken) =>
+        await db.Files.Include(f => f.Tags).Include(f => f.Category)
+            .Where(f => f.OwnerId == ownerId && f.VersionGroupId != null && groupIds.Contains(f.VersionGroupId.Value))
+            .OrderBy(f => f.VersionLabel).ThenBy(f => f.CreatedAtUtc).ThenBy(f => f.Id)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<LibraryFile>> FindByHashAsync(Guid ownerId, string sha256, CancellationToken cancellationToken) =>
         await db.Files.AsNoTracking().Where(f => f.OwnerId == ownerId && f.Sha256 == sha256).ToListAsync(cancellationToken);

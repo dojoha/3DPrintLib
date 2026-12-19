@@ -140,6 +140,25 @@ public sealed class FilesController(
         return File(content, "image/png", null, new EntityTagHeaderValue($"\"{version}\""));
     }
 
+    [HttpGet("{id:guid}/versions")]
+    public async Task<IEnumerable<FileDto>> Versions(Guid id, CancellationToken cancellationToken) =>
+        (await library.ListVersionsAsync(id, cancellationToken)).Select(FileDto.From);
+
+    [HttpPost("versions")]
+    public async Task<IEnumerable<FileDto>> GroupVersions(GroupVersionsRequest request, CancellationToken cancellationToken) =>
+        (await library.GroupVersionsAsync(request, cancellationToken)).Select(FileDto.From);
+
+    [HttpPut("{id:guid}/version")]
+    public async Task<FileDto> SetVersionLabel(Guid id, VersionLabelRequest request, CancellationToken cancellationToken) =>
+        FileDto.From(await library.SetVersionLabelAsync(id, request, cancellationToken));
+
+    [HttpDelete("{id:guid}/version")]
+    public async Task<IActionResult> LeaveVersions(Guid id, CancellationToken cancellationToken)
+    {
+        await library.LeaveVersionGroupAsync(id, cancellationToken);
+        return NoContent();
+    }
+
     /// <summary>Files of the same folder with the same name, such as the G-code of a model.</summary>
     [HttpGet("{id:guid}/related")]
     public async Task<IEnumerable<FileDto>> Related(Guid id, CancellationToken cancellationToken) =>

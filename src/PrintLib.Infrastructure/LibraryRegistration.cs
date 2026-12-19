@@ -36,6 +36,8 @@ internal static class LibraryRegistration
         services.AddScoped<LibraryService>();
         services.AddScoped<IFilePhotoRepository, FilePhotoRepository>();
         services.AddScoped<FilePhotoService>();
+        services.AddScoped<IFileShareRepository, FileShareRepository>();
+        services.AddScoped<FileShareService>();
         services.AddScoped<IUserDataCleanup, ThumbnailCleanup>();
         services.AddImport();
         services.AddArchives();
