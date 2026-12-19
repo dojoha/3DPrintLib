@@ -17,6 +17,13 @@ export interface LibraryFile {
   createdAtUtc: string;
   /** Set for the models of a project. */
   projectId?: string | null;
+  stage: ModelStage;
+  isFavorite: boolean;
+  wantToPrint: boolean;
+  printCount: number;
+  failedCount: number;
+  lastPrintedAtUtc: string | null;
+  photoCount: number;
 }
 
 export interface PrintSettings {
@@ -73,3 +80,6 @@ export function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return format(bytes / 1024, 'KB');
   return format(bytes / 1024 / 1024, 'MB');
 }
+
+export type ModelStage = 'None' | 'Idea' | 'Tested' | 'Proven' | 'Rejected';
+export const modelStages: ModelStage[] = ['None', 'Idea', 'Tested', 'Proven', 'Rejected'];

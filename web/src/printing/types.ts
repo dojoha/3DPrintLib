@@ -21,6 +21,10 @@ export interface Job {
     bookedGrams: number;
   }[];
   downloadPath: string | null;
+  /** Entered by hand; nothing was booked. */
+  manual: boolean;
+  note: string;
+  finishedAtUtc: string | null;
 }
 
 export interface JobList {

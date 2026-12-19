@@ -51,9 +51,11 @@ export default function JobCard({
         <strong>{t(`printing.status.${job.status}`)}</strong>
         {job.status === 'Printing' && ` ${job.progressPercent} %`} ·{' '}
         {formatDateTime(job.createdAtUtc)}
+        {job.manual && ` · ${t('printing.manual')}`}
         {job.printTimeSeconds !== null &&
           ` · ${t('printing.printTime', { hours: Math.floor(job.printTimeSeconds / 3600), minutes: Math.round((job.printTimeSeconds % 3600) / 60) })}`}
       </p>
+      {job.note && <p>{job.note}</p>}
       {job.warning && <p className="warning">{describeWarning(job.warning)}</p>}
       {error && (
         <p role="alert" className="error">
@@ -144,7 +146,7 @@ export default function JobCard({
             </button>
           </>
         )}
-        {booked && (
+        {booked && !job.manual && (
           <button
             type="button"
             onClick={() => void change(() => api('POST', `/api/print-jobs/${job.id}/revert`))}

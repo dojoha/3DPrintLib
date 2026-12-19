@@ -10,6 +10,9 @@ import { lastView } from './useFiles';
 import { parseLinks } from './links';
 import { readableText } from './readableText';
 import OpenInOrca from '../printing/OpenInOrca';
+import Marks from './Marks';
+import Photos from './Photos';
+import PrintHistory from './PrintHistory';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
 import { createThumbnail } from '../preview/thumbnails';
@@ -142,6 +145,7 @@ export default function FilePage() {
                             {file.format === 'ThreeMf' && button}
                           </div>
                         </div>
+                        <Marks file={file} onChanged={show} />
                         <dl>
                           {detail.project ? (
                             <>
@@ -401,6 +405,16 @@ export default function FilePage() {
                   </Form>
                 )}
               </div>
+            ),
+          },
+          {
+            id: 'history',
+            label: t('file.tab.history'),
+            content: (
+              <>
+                <PrintHistory key={`${file.id}-history`} fileId={file.id} />
+                <Photos key={`${file.id}-photos`} fileId={file.id} />
+              </>
             ),
           },
         ]}

@@ -15,6 +15,22 @@
 - "Eintrag entfernen" lässt die Datei liegen. "Eintrag und Datei löschen" löscht sie im Modell-Verzeichnis, auch wenn ein anderer Benutzer einen Eintrag darauf hat (dessen Eintrag zeigt dann „Fehlt“). Verschieben und Umbenennen geschehen ebenfalls im Verzeichnis selbst.
 - Wird ein Benutzer gelöscht, verschwinden seine Einträge und Thumbnails. **Seine Dateien bleiben auf der Platte.**
 
+## Markierungen, Druckverlauf und Fotos
+Auf der Seite eines Modells (Reiter **Modell**) stehen drei Markierungen, die sofort gespeichert werden:
+
+- **Stand:** Idee, Getestet, Bewährt oder Verworfen.
+- **Favorit.**
+- **Merkliste:** Modelle, die du noch drucken willst.
+
+Der Reiter **Verlauf und Fotos** zeigt:
+
+- den **Druckverlauf**: Drucke, die über OrcaSlicer und den PrintLib-Helfer liefen (siehe [06-orcaslicer.md](06-orcaslicer.md)), und Drucke, die du **von Hand** mit „Vermerken“ einträgst (hat geklappt oder Fehldruck, Datum, Notiz). Von Hand vermerkte Drucke buchen kein Filament. Ein Eintrag lässt sich löschen. Gezählt werden nur gelungene Drucke; Fehldrucke stehen daneben.
+- die **Fotos vom Druck**: bis zu 12 je Modell. Bilder werden im Browser auf höchstens 1280 Pixel verkleinert und als JPEG in der **Datenbank** gespeichert, sind also in der automatischen Sicherung enthalten (siehe [09-installation.md](09-installation.md)). Ein Klick öffnet das Foto groß.
+
+In der Liste zeigt jede Kachel Favorit, Merkliste, Stand, Zahl der Drucke und Fotos. Die Filter **Stand**, **Favoriten**, **Merkliste** und **Noch nie gedruckt** grenzen die Liste ein und lassen sich mit Suche, Kategorie und Tags kombinieren.
+
+Der Verlauf gehört zum Eintrag des Modells. Wird der Eintrag entfernt, verschwinden Fotos und Markierungen mit; die Druckjobs bleiben unter „Drucke“ stehen.
+
 ## Verzeichnisbaum
 - Links der Baum, rechts die Dateien. Die Breite lässt sich mit dem Trenner ziehen (Pfeiltasten, Doppelklick = 20 %) und wird im Browser gemerkt.
 - „Alle Dateien“ zeigt alles. Ein Ordner zeigt nur seine eigenen Dateien, mit „Unterordner einbeziehen“ auch alles darunter. Suche und Filter wirken auf diese Auswahl.

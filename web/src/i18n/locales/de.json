@@ -128,7 +128,11 @@
     "archiveTooLarge": "Das Archiv wäre entpackt größer als {{max}} GB.",
     "archiveUnsafePath": "Pfad außerhalb des Zielordners, nicht entpackt",
     "archiveFailed": "Das Archiv konnte nicht entpackt werden.",
-    "archiveJobNotFound": "Dieser Auftrag ist unbekannt."
+    "archiveJobNotFound": "Dieser Auftrag ist unbekannt.",
+    "stageUnknown": "Diesen Stand gibt es nicht.",
+    "tooManyPhotos": "Höchstens {{max}} Fotos je Modell.",
+    "dateInvalid": "Das Datum ist ungültig.",
+    "dateFuture": "Das Datum liegt in der Zukunft."
   },
   "common": {
     "language": "Sprache",
@@ -279,7 +283,8 @@
       "Aborted": "Abgebrochen",
       "NeedsReview": "Bitte prüfen",
       "Reverted": "Zurückgenommen"
-    }
+    },
+    "manual": "von Hand"
   },
   "activity": {
     "preview": "Vorschau",
@@ -363,7 +368,24 @@
     "deleted_one": "{{count}} Datei gelöscht.",
     "deleted_other": "{{count}} Dateien gelöscht.",
     "deleteFailed": "{{count}} konnten nicht gelöscht werden: {{reason}}",
-    "addToProject": "Zu Projekt hinzufügen…"
+    "addToProject": "Zu Projekt hinzufügen…",
+    "stage": "Stand",
+    "favorite": "Favoriten",
+    "wantToPrint": "Merkliste",
+    "neverPrinted": "Noch nie gedruckt",
+    "stages": {
+      "None": "ohne Angabe",
+      "Idea": "Idee",
+      "Tested": "Getestet",
+      "Proven": "Bewährt",
+      "Rejected": "Verworfen"
+    },
+    "printedTimes_one": "{{count}}× gedruckt",
+    "printedTimes_other": "{{count}}× gedruckt",
+    "photos_one": "{{count}} Foto",
+    "photos_other": "{{count}} Fotos",
+    "favoriteMark": "Favorit",
+    "wantToPrintMark": "Auf der Merkliste"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",
@@ -426,8 +448,35 @@
     "tabs": "Register des Modells",
     "tab": {
       "model": "Modell",
-      "edit": "Bearbeiten"
-    }
+      "edit": "Bearbeiten",
+      "history": "Verlauf und Fotos"
+    },
+    "marks": "Markierungen",
+    "stage": "Stand",
+    "favorite": "Favorit",
+    "wantToPrint": "Auf die Merkliste",
+    "history": "Druckverlauf",
+    "historySummary_one": "{{count}}× gedruckt, zuletzt am {{date}}.",
+    "historySummary_other": "{{count}}× gedruckt, zuletzt am {{date}}.",
+    "failedSummary_one": "{{count}} Fehldruck.",
+    "failedSummary_other": "{{count}} Fehldrucke.",
+    "neverPrinted": "Noch nicht gedruckt.",
+    "logTitle": "Als gedruckt vermerken",
+    "logWorked": "Hat geklappt",
+    "logFailed": "Fehldruck",
+    "logDate": "Datum",
+    "logNote": "Notiz (Material, Einstellungen, was auffiel)",
+    "logSubmit": "Vermerken",
+    "manualPrint": "von Hand vermerkt",
+    "deletePrint": "Eintrag löschen",
+    "confirmDeletePrint": "Diesen Eintrag im Verlauf löschen?",
+    "photos": "Fotos vom Druck",
+    "addPhoto": "Foto hinzufügen",
+    "noPhotos": "Noch keine Fotos.",
+    "photoAlt": "Foto vom Druck, {{date}}",
+    "deletePhoto": "Foto löschen",
+    "confirmDeletePhoto": "Dieses Foto löschen?",
+    "photoFailed": "Das Foto konnte nicht verarbeitet werden."
   },
   "filaments": {
     "title": "Filamente",

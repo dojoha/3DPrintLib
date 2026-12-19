@@ -128,7 +128,11 @@
     "archiveTooLarge": "The archive would be larger than {{max}} GB unpacked.",
     "archiveUnsafePath": "Path outside of the target folder, not unpacked",
     "archiveFailed": "The archive could not be unpacked.",
-    "archiveJobNotFound": "This job is unknown."
+    "archiveJobNotFound": "This job is unknown.",
+    "stageUnknown": "This stage does not exist.",
+    "tooManyPhotos": "At most {{max}} photos per model.",
+    "dateInvalid": "The date is invalid.",
+    "dateFuture": "The date is in the future."
   },
   "common": {
     "language": "Language",
@@ -279,7 +283,8 @@
       "Aborted": "Aborted",
       "NeedsReview": "Please check",
       "Reverted": "Reverted"
-    }
+    },
+    "manual": "by hand"
   },
   "activity": {
     "preview": "Preview",
@@ -363,7 +368,24 @@
     "deleted_one": "{{count}} file deleted.",
     "deleted_other": "{{count}} files deleted.",
     "deleteFailed": "{{count}} could not be deleted: {{reason}}",
-    "addToProject": "Add to project…"
+    "addToProject": "Add to project…",
+    "stage": "Stage",
+    "favorite": "Favourites",
+    "wantToPrint": "To print",
+    "neverPrinted": "Never printed",
+    "stages": {
+      "None": "not set",
+      "Idea": "Idea",
+      "Tested": "Tested",
+      "Proven": "Proven",
+      "Rejected": "Rejected"
+    },
+    "printedTimes_one": "printed {{count}}×",
+    "printedTimes_other": "printed {{count}}×",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "favoriteMark": "Favourite",
+    "wantToPrintMark": "On the to-print list"
   },
   "assign": {
     "title": "Assign category and tags",
@@ -426,8 +448,35 @@
     "tabs": "Pages of the model",
     "tab": {
       "model": "Model",
-      "edit": "Edit"
-    }
+      "edit": "Edit",
+      "history": "History and photos"
+    },
+    "marks": "Marks",
+    "stage": "Stage",
+    "favorite": "Favourite",
+    "wantToPrint": "Put on the to-print list",
+    "history": "Print history",
+    "historySummary_one": "Printed {{count}}×, last on {{date}}.",
+    "historySummary_other": "Printed {{count}}×, last on {{date}}.",
+    "failedSummary_one": "{{count}} failed print.",
+    "failedSummary_other": "{{count}} failed prints.",
+    "neverPrinted": "Not printed yet.",
+    "logTitle": "Log a print",
+    "logWorked": "It worked",
+    "logFailed": "Failed print",
+    "logDate": "Date",
+    "logNote": "Note (material, settings, what stood out)",
+    "logSubmit": "Log",
+    "manualPrint": "logged by hand",
+    "deletePrint": "Delete entry",
+    "confirmDeletePrint": "Delete this entry from the history?",
+    "photos": "Photos of the print",
+    "addPhoto": "Add photo",
+    "noPhotos": "No photos yet.",
+    "photoAlt": "Photo of the print, {{date}}",
+    "deletePhoto": "Delete photo",
+    "confirmDeletePhoto": "Delete this photo?",
+    "photoFailed": "The photo could not be processed."
   },
   "filaments": {
     "title": "Filaments",

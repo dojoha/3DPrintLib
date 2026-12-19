@@ -12,6 +12,8 @@ import {
   formatNames,
   formatSize,
   type LibraryConfig,
+  type LibraryFile,
+  modelStages,
 } from './types';
 import AssignDialog from './AssignDialog';
 import FolderTree, { type Selection, type Source } from './FolderTree';
@@ -268,10 +270,34 @@ export default function LibraryPage() {
     );
   })();
 
+  /** What the user noted about a model: favourite, list of things to print, stage, prints and photos. */
+  function badges(file: LibraryFile) {
+    return [
+      file.isFavorite && `★ ${t('library.favoriteMark')}`,
+      file.wantToPrint && t('library.wantToPrintMark'),
+      file.stage !== 'None' && t(`library.stages.${file.stage}`),
+      file.printCount > 0 && t('library.printedTimes', { count: file.printCount }),
+      file.photoCount > 0 && t('library.photos', { count: file.photoCount }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
   function changeLayout(next: string) {
     localStorage.setItem('layout', next);
     setLayout(next);
   }
+
+  const flag = (name: string, label: string) => (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={params.get(name) === 'true'}
+        onChange={(e) => set(name, e.target.checked ? 'true' : '')}
+      />{' '}
+      {label}
+    </label>
+  );
 
   const select = (name: string, label: string, options: [string, string][]) => (
     <label>
@@ -408,6 +434,14 @@ export default function LibraryPage() {
             t('library.status'),
             fileStatuses.map((s) => [s, t(`library.fileStatus.${s}`)]),
           )}
+          {select(
+            'stage',
+            t('library.stage'),
+            modelStages.filter((s) => s !== 'None').map((s) => [s, t(`library.stages.${s}`)]),
+          )}
+          {flag('favorite', t('library.favorite'))}
+          {flag('wantToPrint', t('library.wantToPrint'))}
+          {flag('neverPrinted', t('library.neverPrinted'))}
           {root && (
             <label className="check">
               <input
@@ -447,6 +481,7 @@ export default function LibraryPage() {
                     {file.categoryName && ` · ${file.categoryName}`}
                     {file.status !== 'Available' && ` · ${t(`library.fileStatus.${file.status}`)}`}
                   </small>
+                  {badges(file) && <small className="badges">{badges(file)}</small>}
                   {layout === 'list' && (
                     <small>
                       {file.path}
