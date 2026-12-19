@@ -30,6 +30,9 @@ public interface IProjectReader
     IReadOnlyList<ProjectFilament> ReadFilaments(Stream content);
 }
 
+/// <summary>One finished print of a file, as far as the history needs it.</summary>
+public sealed record FinishedPrint(Guid FileId, PrintJobStatus Status, DateTime AtUtc);
+
 /// <summary>Jobs always come with their slots.</summary>
 public interface IPrintJobRepository
 {
@@ -43,6 +46,12 @@ public interface IPrintJobRepository
 
     /// <summary>The newest job of the user for a project of this name.</summary>
     Task<PrintJob?> FindByNameAsync(Guid ownerId, string projectName, CancellationToken cancellationToken);
+
+    /// <summary>Newest first.</summary>
+    Task<IReadOnlyList<PrintJob>> ListByFileAsync(Guid ownerId, Guid fileId, int count, CancellationToken cancellationToken);
+
+    /// <summary>The finished prints (printed or aborted) of each file; files without any are left out.</summary>
+    Task<IReadOnlyList<FinishedPrint>> ListFinishedAsync(Guid ownerId, IReadOnlyCollection<Guid> fileIds, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<PrintJob>> ListPrintingAsync(CancellationToken cancellationToken);
 

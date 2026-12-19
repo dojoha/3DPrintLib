@@ -18,6 +18,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<LibraryFile> Files => Set<LibraryFile>();
 
+    public DbSet<FilePhoto> FilePhotos => Set<FilePhoto>();
+
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Tag> Tags => Set<Tag>();

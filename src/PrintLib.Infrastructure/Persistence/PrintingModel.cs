@@ -17,6 +17,7 @@ internal static class PrintingModel
             job.Property(j => j.Code).HasMaxLength(32);
             job.Property(j => j.Status).HasConversion<string>().HasMaxLength(16);
             job.Property(j => j.Warning).HasMaxLength(2000);
+            job.Property(j => j.Note).HasMaxLength(500);
             job.Property(j => j.Version).IsConcurrencyToken();
             job.Ignore(j => j.IsBooked);
             job.Ignore(j => j.HasPlan);

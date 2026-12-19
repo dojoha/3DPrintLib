@@ -187,6 +187,23 @@ public sealed class LibraryService(
         return await GetAsync(id, cancellationToken);
     }
 
+    public async Task<LibraryFile> SetMarksAsync(Guid id, MarksRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!Enum.IsDefined(request.Stage))
+        {
+            throw new AppException(ErrorKind.Invalid, "stageUnknown", "Diesen Stand gibt es nicht.");
+        }
+
+        var file = await GetAsync(id, cancellationToken);
+        file.Stage = request.Stage;
+        file.IsFavorite = request.IsFavorite;
+        file.WantToPrint = request.WantToPrint;
+        file.UpdatedAtUtc = UtcNow;
+        await repository.SaveAsync(cancellationToken);
+        return file;
+    }
+
     /// <summary>Gives all the given files a category and/or more tags. Returns the number of changed files.</summary>
     public async Task<int> AssignAsync(AssignRequest request, CancellationToken cancellationToken)
     {

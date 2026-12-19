@@ -42,6 +42,8 @@ internal static class PrintingRegistration
         services.AddScoped<IPrintJobRepository, PrintJobRepository>();
         services.AddScoped<ConsumptionBooker>();
         services.AddScoped<PrintJobService>();
+        services.AddSingleton<FluentValidation.IValidator<LogPrintRequest>, LogPrintValidator>();
+        services.AddScoped<PrintHistoryService>();
         services.AddScoped<PrinterMonitor>();
         services.AddHostedService<BambuWorker>();
     }

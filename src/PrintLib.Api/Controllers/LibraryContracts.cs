@@ -1,4 +1,5 @@
 using PrintLib.Application.Library;
+using PrintLib.Application.Printing;
 using PrintLib.Domain.Library;
 
 namespace PrintLib.Api.Controllers;
@@ -16,12 +17,28 @@ public sealed record FileDto(
     IReadOnlyList<string> Tags,
     string? ThumbnailVersion,
     DateTime CreatedAtUtc,
-    Guid? ProjectId = null)
+    Guid? ProjectId = null,
+    ModelStage Stage = ModelStage.None,
+    bool IsFavorite = false,
+    bool WantToPrint = false,
+    int PrintCount = 0,
+    int FailedCount = 0,
+    DateTime? LastPrintedAtUtc = null,
+    int PhotoCount = 0)
 {
     public static FileDto From(LibraryFile f) => new(
         f.Id, f.Name, f.ProjectId is null ? LibraryService.DisplayPath(f) : "Projekt", f.RootKey, f.Format, f.Status, f.SizeBytes,
-        f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc, f.ProjectId);
+        f.CategoryId, f.Category?.Name, [.. f.Tags.Select(t => t.Name).Order()], f.ThumbnailVersion, f.CreatedAtUtc, f.ProjectId,
+        f.Stage, f.IsFavorite, f.WantToPrint);
+
+    public FileDto With(PrintSummary? summary, int photos) => summary is null
+        ? this with { PhotoCount = photos }
+        : this with { PrintCount = summary.Printed, FailedCount = summary.Failed, LastPrintedAtUtc = summary.LastPrintedAtUtc, PhotoCount = photos };
 }
+
+public sealed record FilePhotoDto(Guid Id, DateTime CreatedAtUtc);
+
+public sealed record LogPrintDto(bool Succeeded, string? Note, DateOnly? Date);
 
 public sealed record FileDetailDto(
     FileDto File,

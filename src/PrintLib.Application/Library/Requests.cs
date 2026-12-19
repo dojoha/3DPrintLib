@@ -17,6 +17,9 @@ public sealed record UpdateFileRequest(
 public sealed record AssignRequest(
     IReadOnlyList<Guid> Ids, bool SetCategory, Guid? CategoryId, IReadOnlyList<string>? AddTags);
 
+/// <summary>Stage, favourite and the list of things to print; changed on their own, without the rest of the entry.</summary>
+public sealed record MarksRequest(ModelStage Stage, bool IsFavorite, bool WantToPrint);
+
 public sealed record MoveFileRequest(string? Folder, string FileName);
 
 public sealed record CategoryRequest(string Name);

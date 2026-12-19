@@ -235,6 +235,14 @@ public sealed class PrintingTests
         public Task<PrintJob?> FindByNameAsync(Guid ownerId, string projectName, CancellationToken cancellationToken) =>
             Task.FromResult(Newest.FirstOrDefault(j => j.OwnerId == ownerId && j.ProjectName == projectName));
 
+        public Task<IReadOnlyList<PrintJob>> ListByFileAsync(Guid ownerId, Guid fileId, int count, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PrintJob>>([.. Newest.Where(j => j.OwnerId == ownerId && j.FileId == fileId).Take(count)]);
+
+        public Task<IReadOnlyList<FinishedPrint>> ListFinishedAsync(Guid ownerId, IReadOnlyCollection<Guid> fileIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<FinishedPrint>>([.. Jobs
+                .Where(j => j.OwnerId == ownerId && j.FileId is { } id && fileIds.Contains(id) && j.Status is PrintJobStatus.Printed or PrintJobStatus.Aborted)
+                .Select(j => new FinishedPrint(j.FileId!.Value, j.Status, j.FinishedAtUtc ?? j.CreatedAtUtc))]);
+
         public Task<IReadOnlyList<PrintJob>> ListPrintingAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<PrintJob>>([.. Jobs.Where(j => j.Status == PrintJobStatus.Printing)]);
 

@@ -34,6 +34,8 @@ internal static class LibraryRegistration
         services.AddSingleton<IValidator<UpdateFileRequest>, UpdateFileValidator>();
         services.AddSingleton<IValidator<CategoryRequest>, CategoryValidator>();
         services.AddScoped<LibraryService>();
+        services.AddScoped<IFilePhotoRepository, FilePhotoRepository>();
+        services.AddScoped<FilePhotoService>();
         services.AddScoped<IUserDataCleanup, ThumbnailCleanup>();
         services.AddImport();
         services.AddArchives();

@@ -7,6 +7,16 @@ public enum ModelFormat
     Gcode,
 }
 
+/// <summary>How far the user got with a model; independent of whether the file is there.</summary>
+public enum ModelStage
+{
+    None,
+    Idea,
+    Tested,
+    Proven,
+    Rejected,
+}
+
 public enum FileStatus
 {
     Available,
@@ -74,6 +84,13 @@ public sealed class LibraryFile
 
     public FileStatus Status { get; set; } = FileStatus.Available;
 
+    public ModelStage Stage { get; set; } = ModelStage.None;
+
+    public bool IsFavorite { get; set; }
+
+    /// <summary>On the list of things to print.</summary>
+    public bool WantToPrint { get; set; }
+
     public required string Name { get; set; }
 
     public string Description { get; set; } = string.Empty;
@@ -111,4 +128,16 @@ public sealed class LibraryFile
     public required DateTime CreatedAtUtc { get; init; }
 
     public required DateTime UpdatedAtUtc { get; set; }
+}
+
+/// <summary>A picture of a finished print. Kept in the database, so that a database backup contains the photos.</summary>
+public sealed class FilePhoto
+{
+    public Guid Id { get; init; } = Guid.CreateVersion7();
+
+    public required Guid FileId { get; init; }
+
+    public required byte[] Jpeg { get; init; }
+
+    public required DateTime CreatedAtUtc { get; init; }
 }

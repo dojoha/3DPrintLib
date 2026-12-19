@@ -37,6 +37,7 @@ internal static class LibraryModel
             file.Property(f => f.Name).HasMaxLength(200);
             file.Property(f => f.Format).HasConversion<string>().HasMaxLength(16);
             file.Property(f => f.Status).HasConversion<string>().HasMaxLength(16);
+            file.Property(f => f.Stage).HasConversion<string>().HasMaxLength(16).HasDefaultValue(ModelStage.None);
             file.Property(f => f.ThumbnailVersion).HasMaxLength(32);
             AsJson(file.Property(f => f.Links));
             AsJson(file.Property(f => f.PrintSettings));
@@ -49,6 +50,14 @@ internal static class LibraryModel
             file.HasOne<AppUser>().WithMany().HasForeignKey(f => f.OwnerId).OnDelete(DeleteBehavior.Cascade);
             file.HasOne(f => f.Category).WithMany().HasForeignKey(f => f.CategoryId).OnDelete(DeleteBehavior.SetNull);
             file.HasMany(f => f.Tags).WithMany().UsingEntity(join => join.ToTable("FileTags"));
+        });
+
+        builder.Entity<FilePhoto>(photo =>
+        {
+            photo.Property(p => p.Id).ValueGeneratedNever();
+            photo.Property(p => p.Jpeg).HasColumnType("mediumblob");
+            photo.HasIndex(p => new { p.FileId, p.CreatedAtUtc });
+            photo.HasOne<LibraryFile>().WithMany().HasForeignKey(p => p.FileId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Ids are set by the application, so that new rows are inserted and not updated.

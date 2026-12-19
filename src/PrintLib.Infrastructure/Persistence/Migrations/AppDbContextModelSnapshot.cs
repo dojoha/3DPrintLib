@@ -17,7 +17,7 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -411,6 +411,28 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Library.FilePhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<byte[]>("Jpeg")
+                        .IsRequired()
+                        .HasColumnType("mediumblob");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId", "CreatedAtUtc");
+
+                    b.ToTable("FilePhotos");
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Library.LibraryFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -433,6 +455,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)");
+
+                    b.Property<bool>("IsFavorite")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Links")
                         .IsRequired()
@@ -483,6 +508,13 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("None");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -500,6 +532,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("WantToPrint")
+                        .HasColumnType("tinyint(1)");
 
                     b.HasKey("Id");
 
@@ -557,6 +592,14 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime?>("FinishedAtUtc")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("Manual")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("char(36)");
@@ -1046,6 +1089,15 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Library.FilePhoto", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Library.LibraryFile", null)
+                        .WithMany()
+                        .HasForeignKey("FileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

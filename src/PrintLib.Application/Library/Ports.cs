@@ -13,6 +13,10 @@ public sealed record FileQuery(
     bool Direct = false,
     bool WithoutCategory = false,
     bool WithoutTags = false,
+    ModelStage? Stage = null,
+    bool? Favorite = null,
+    bool? WantToPrint = null,
+    bool NeverPrinted = false,
     int Page = 1,
     int PageSize = 48);
 

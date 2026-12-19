@@ -54,6 +54,11 @@ public sealed class PrintJob
 
     public string Warning { get; set; } = string.Empty;
 
+    /// <summary>Entered by hand ("printed it"), not created by the slicer; there is no consumption.</summary>
+    public bool Manual { get; init; }
+
+    public string Note { get; set; } = string.Empty;
+
     /// <summary>Changes with every booking, so that two of them at the same time cannot both succeed.</summary>
     public Guid Version { get; set; } = Guid.NewGuid();
 

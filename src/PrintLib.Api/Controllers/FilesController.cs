@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Net.Http.Headers;
 using PrintLib.Api.Infrastructure;
 using PrintLib.Application.Library;
+using PrintLib.Application.Printing;
 using PrintLib.Application.Projects;
 using PrintLib.Domain.Library;
 
@@ -14,7 +15,12 @@ namespace PrintLib.Api.Controllers;
 [ApiController]
 [Route("api/files")]
 public sealed class FilesController(
-    LibraryService library, ProjectService projects, IFileStorage storage, IMemoryCache cache) : ControllerBase
+    LibraryService library,
+    ProjectService projects,
+    PrintHistoryService history,
+    FilePhotoService photos,
+    IFileStorage storage,
+    IMemoryCache cache) : ControllerBase
 {
     private static readonly TimeSpan ArchiveLifetime = TimeSpan.FromMinutes(15);
     private static readonly System.Text.RegularExpressions.Regex ArchiveName = new(@"^[A-Za-z0-9_-]{1,40}.zip$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1));
@@ -62,10 +68,17 @@ public sealed class FilesController(
         var names = page.Items.Any(f => f.ProjectId is not null)
             ? (await projects.ListAsync(cancellationToken)).ToDictionary(p => p.Project.Id, p => p.Project.Name)
             : [];
+        var ids = page.Items.Select(f => f.Id).ToList();
+        var summaries = await history.SummariesAsync(ids, cancellationToken);
+        var photoCounts = await photos.CountsAsync(ids, cancellationToken);
         return new FileListDto(
-            [.. page.Items.Select(f => f.ProjectId is { } id && names.TryGetValue(id, out var name)
-                ? FileDto.From(f) with { Path = $"Projekt: {name}" }
-                : FileDto.From(f))],
+            [.. page.Items.Select(f =>
+            {
+                var dto = f.ProjectId is { } id && names.TryGetValue(id, out var name)
+                    ? FileDto.From(f) with { Path = $"Projekt: {name}" }
+                    : FileDto.From(f);
+                return dto.With(summaries.GetValueOrDefault(f.Id), photoCounts.GetValueOrDefault(f.Id));
+            })],
             page.Total);
     }
 
@@ -127,9 +140,58 @@ public sealed class FilesController(
         return File(content, "image/png", null, new EntityTagHeaderValue($"\"{version}\""));
     }
 
+    /// <summary>Stage, favourite and the list of things to print.</summary>
+    [HttpPut("{id:guid}/marks")]
+    public async Task<FileDetailDto> SetMarks(Guid id, MarksRequest request, CancellationToken cancellationToken) =>
+        await DetailAsync(await library.SetMarksAsync(id, request, cancellationToken), cancellationToken);
+
+    [HttpGet("{id:guid}/prints")]
+    public async Task<IEnumerable<PrintJobDto>> Prints(Guid id, CancellationToken cancellationToken) =>
+        (await history.ListAsync(id, cancellationToken)).Select(j => PrintJobDto.From(j));
+
+    /// <summary>A print that did not go through the slicer helper, entered by hand.</summary>
+    [HttpPost("{id:guid}/prints")]
+    public async Task<PrintJobDto> LogPrint(Guid id, LogPrintDto request, CancellationToken cancellationToken) =>
+        PrintJobDto.From(await history.LogAsync(id, new LogPrintRequest(request.Succeeded, request.Note, request.Date), cancellationToken));
+
+    [HttpGet("{id:guid}/photos")]
+    public async Task<IEnumerable<FilePhotoDto>> Photos(Guid id, CancellationToken cancellationToken) =>
+        (await photos.ListAsync(id, cancellationToken)).Select(p => new FilePhotoDto(p.Id, p.CreatedAtUtc));
+
+    [HttpPost("{id:guid}/photos")]
+    [Consumes("image/jpeg")]
+    [RequestSizeLimit(FilePhotoService.MaximumBytes)]
+    public async Task<FilePhotoDto> AddPhoto(Guid id, CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        await Request.Body.CopyToAsync(buffer, cancellationToken);
+        var photo = await photos.AddAsync(id, buffer.ToArray(), cancellationToken);
+        return new FilePhotoDto(photo.Id, photo.CreatedAtUtc);
+    }
+
+    [HttpGet("{id:guid}/photos/{photoId:guid}")]
+    public async Task<IActionResult> Photo(Guid id, Guid photoId, CancellationToken cancellationToken)
+    {
+        var jpeg = await photos.GetAsync(id, photoId, cancellationToken);
+        Response.Headers.XContentTypeOptions = "nosniff";
+
+        // A photo never changes under its address.
+        Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+        return File(jpeg, "image/jpeg");
+    }
+
+    [HttpDelete("{id:guid}/photos/{photoId:guid}")]
+    public async Task<IActionResult> DeletePhoto(Guid id, Guid photoId, CancellationToken cancellationToken)
+    {
+        await photos.DeleteAsync(id, photoId, cancellationToken);
+        return NoContent();
+    }
+
     private async Task<FileDetailDto> DetailAsync(LibraryFile file, CancellationToken cancellationToken)
     {
         var detail = FileDetailDto.From(file);
+        var summaries = await history.SummariesAsync([file.Id], cancellationToken);
+        detail = detail with { File = detail.File.With(summaries.GetValueOrDefault(file.Id), 0) };
         return await projects.DescribeModelAsync(file, cancellationToken) is var (projectId, name, folder, fileName)
             ? detail with { Project = new ModelProjectDto(projectId, name, folder, fileName) }
             : detail;

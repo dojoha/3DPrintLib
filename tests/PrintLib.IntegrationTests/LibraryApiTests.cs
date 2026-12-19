@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PrintLib.Api.Controllers;
+using PrintLib.Domain.Library;
 using PrintLib.TestData;
 
 namespace PrintLib.IntegrationTests;
@@ -285,6 +286,77 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         again.Path.Should().Be("neu.STL");
         again.Name.Should().Be("Mein Halter");
         otherFormat.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task MarksAndPrintsCanBeSetAndFiltered()
+    {
+        using var client = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl("marken"), "marken-test.stl");
+        var address = $"/api/files/{upload.File!.Id}";
+
+        var marked = await client.PutAsJsonAsync($"{address}/marks", new { stage = "Proven", isFavorite = true, wantToPrint = true }, Ct);
+        var unknown = await client.PutAsJsonAsync($"{address}/marks", new { stage = 99, isFavorite = false, wantToPrint = false }, Ct);
+
+        marked.StatusCode.Should().Be(HttpStatusCode.OK);
+        unknown.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await SearchAsync(client, "favorite=true")).Items.Should().ContainSingle().Which.Stage.Should().Be(ModelStage.Proven);
+        (await SearchAsync(client, "wantToPrint=true")).Total.Should().Be(1);
+        (await SearchAsync(client, "stage=Idea")).Total.Should().Be(0);
+        (await SearchAsync(client, "neverPrinted=true")).Total.Should().Be(1);
+
+        var logged = await client.PostAsJsonAsync($"{address}/prints", new { succeeded = true, note = "PETG, 0.2 mm", date = "2026-01-15" }, Ct);
+        var failed = await client.PostAsJsonAsync($"{address}/prints", new { succeeded = false, note = "", date = (string?)null }, Ct);
+        var future = await client.PostAsJsonAsync($"{address}/prints", new { succeeded = true, note = "", date = "2099-01-01" }, Ct);
+
+        logged.StatusCode.Should().Be(HttpStatusCode.OK);
+        failed.StatusCode.Should().Be(HttpStatusCode.OK);
+        future.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await SearchAsync(client, "neverPrinted=true")).Total.Should().Be(0);
+        var detail = (await client.GetFromJsonAsync<FileDetailDto>(address, Json, Ct))!.File;
+        detail.PrintCount.Should().Be(1);
+        detail.FailedCount.Should().Be(1);
+        detail.LastPrintedAtUtc.Should().Be(new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc));
+        var prints = (await client.GetFromJsonAsync<PrintJobDto[]>($"{address}/prints", Json, Ct))!;
+        prints.Should().HaveCount(2);
+        prints.Should().OnlyContain(p => p.Manual);
+        prints.Should().Contain(p => p.Note == "PETG, 0.2 mm");
+
+        (await client.DeleteAsync(new Uri($"/api/print-jobs/{prints[0].Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.GetFromJsonAsync<PrintJobDto[]>($"{address}/prints", Json, Ct))!.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task PhotosAreStoredPerFileAndOnlyForTheOwner()
+    {
+        using var client = await NewUserAsync();
+        using var stranger = await NewUserAsync();
+        var (_, upload) = await UploadAsync(client, TestModels.BinaryStl("foto"), "foto-test.stl");
+        var address = $"/api/files/{upload.File!.Id}/photos";
+        byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 0xFF, 0xD9];
+
+        async Task<HttpResponseMessage> PostAsync(HttpClient who, byte[] bytes)
+        {
+            using var content = new ByteArrayContent(bytes);
+            content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+            return await who.PostAsync(new Uri(address, UriKind.Relative), content, Ct);
+        }
+
+        var added = await PostAsync(client, jpeg);
+        var notAJpeg = await PostAsync(client, "GIF89a-not-a-jpeg"u8.ToArray());
+        var foreign = await PostAsync(stranger, jpeg);
+
+        added.StatusCode.Should().Be(HttpStatusCode.OK);
+        notAJpeg.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        foreign.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var photo = (await added.Content.ReadFromJsonAsync<FilePhotoDto>(Json, Ct))!;
+        (await client.GetFromJsonAsync<FilePhotoDto[]>(address, Json, Ct)).Should().ContainSingle().Which.Id.Should().Be(photo.Id);
+        (await client.GetByteArrayAsync($"{address}/{photo.Id}", Ct)).Should().Equal(jpeg);
+        (await stranger.GetAsync(new Uri($"{address}/{photo.Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await SearchAsync(client)).Items.Single().PhotoCount.Should().Be(1);
+
+        (await client.DeleteAsync(new Uri($"{address}/{photo.Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.GetFromJsonAsync<FilePhotoDto[]>(address, Json, Ct)).Should().BeEmpty();
     }
 
     [Fact]

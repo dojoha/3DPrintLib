@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using PrintLib.Application.Library;
 using PrintLib.Domain.Library;
+using PrintLib.Domain.Printing;
 
 namespace PrintLib.Infrastructure.Persistence;
 
@@ -49,6 +50,26 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
         if (query.Status is { } status)
         {
             files = files.Where(f => f.Status == status);
+        }
+
+        if (query.Stage is { } stage)
+        {
+            files = files.Where(f => f.Stage == stage);
+        }
+
+        if (query.Favorite is true)
+        {
+            files = files.Where(f => f.IsFavorite);
+        }
+
+        if (query.WantToPrint is true)
+        {
+            files = files.Where(f => f.WantToPrint);
+        }
+
+        if (query.NeverPrinted)
+        {
+            files = files.Where(f => !db.PrintJobs.Any(j => j.FileId == f.Id && j.Status == PrintJobStatus.Printed));
         }
 
         if (query.Root is null)
