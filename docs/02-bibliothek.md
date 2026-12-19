@@ -31,6 +31,14 @@ In der Liste zeigt jede Kachel Favorit, Merkliste, Stand, Zahl der Drucke und Fo
 
 Der Verlauf gehört zum Eintrag des Modells. Wird der Eintrag entfernt, verschwinden Fotos und Markierungen mit; die Druckjobs bleiben unter „Drucke“ stehen.
 
+## Angaben aus G-Code
+Beim Einlesen werden nur Anfang und Ende der Datei gelesen (dort schreiben OrcaSlicer, Bambu Studio, PrusaSlicer und Cura ihre Werte hin), große Dateien bleiben also schnell. Übernommen werden, soweit vorhanden: Slicer, **Druckzeit**, **Filamentverbrauch** (Summe aller Filamente), Schichtzahl, Höhe sowie die Druckeinstellungen (Schichthöhe, Füllung, Stützen, Düse, Wandlinien, **Material**, Drucker). Was die Datei nicht angibt, bleibt leer. Die Druckzeit eines geslicten 3MF wird ebenfalls übernommen.
+
+Auf der Seite eines Modells zeigt „Passende Dateien im Ordner“ andere Dateien mit gleichem Namen, etwa `halter.stl` zu `halter.gcode`. Dadurch findet man zu einem Modell seine fertigen G-Codes und umgekehrt.
+
+## Suche und Filter
+Die Suche findet Treffer in Name, Beschreibung, Notizen, Tags und im **Ordnerpfad**. Zusätzlich lässt sich filtern nach **Material** (Teiltreffer, etwa „PETG“), **maximaler Druckzeit** in Stunden und nach dem **Druckbett**: Sind X, Y und Z (mm) angegeben, bleiben nur Modelle mit bekannten Maßen, die darauf passen (auch um 90° gedreht). Dateien ohne Maße oder ohne Druckzeit fallen bei dem jeweiligen Filter heraus. Alle Filter lassen sich kombinieren; der Stand der Filter steht in der Adresse und ist so als Lesezeichen speicherbar.
+
 ## Verzeichnisbaum
 - Links der Baum, rechts die Dateien. Die Breite lässt sich mit dem Trenner ziehen (Pfeiltasten, Doppelklick = 20 %) und wird im Browser gemerkt.
 - „Alle Dateien“ zeigt alles. Ein Ordner zeigt nur seine eigenen Dateien, mit „Unterordner einbeziehen“ auch alles darunter. Suche und Filter wirken auf diese Auswahl.
@@ -41,7 +49,7 @@ Der Verlauf gehört zum Eintrag des Modells. Wird der Eintrag entfernt, verschwi
 | Format | Daten |
 |---|---|
 | STL (binär, ASCII) | Dreiecke, Abmessungen (Einheit mm angenommen), Größe |
-| G-Code (.gcode) | nur Größe; keine Vorschau (stilisiertes Druckersymbol), kein Slicer-Öffnen. In Projekten bleibt G-Code eine normale Projektdatei |
+| G-Code (.gcode) | Größe und die **Kommentare des Slicers** (siehe unten); keine Vorschau (stilisiertes Druckersymbol), kein Slicer-Öffnen. In Projekten bleibt G-Code eine normale Projektdatei |
 | 3MF | Dreiecke, Abmessungen aller Objekte auf den Platten, Modell-Metadaten, Vorschaubild |
 | 3MF aus Bambu Studio / OrcaSlicer | zusätzlich Schichthöhe, Infill, Stützen, Düse, Wandlinien, Material, Drucker, Druckzeit und Gewicht (falls gesliced) |
 

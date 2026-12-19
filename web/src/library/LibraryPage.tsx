@@ -299,6 +299,20 @@ export default function LibraryPage() {
     </label>
   );
 
+  const number = (name: string, label: string, step = '1') => (
+    <label>
+      {label}
+      <input
+        type="number"
+        min="0"
+        step={step}
+        className="narrow"
+        value={params.get(name) ?? ''}
+        onChange={(e) => set(name, e.target.value)}
+      />
+    </label>
+  );
+
   const select = (name: string, label: string, options: [string, string][]) => (
     <label>
       {label}
@@ -439,6 +453,22 @@ export default function LibraryPage() {
             t('library.stage'),
             modelStages.filter((s) => s !== 'None').map((s) => [s, t(`library.stages.${s}`)]),
           )}
+          <label>
+            {t('library.material')}
+            <input
+              type="search"
+              className="narrow"
+              value={params.get('material') ?? ''}
+              onChange={(e) => set('material', e.target.value)}
+            />
+          </label>
+          {number('maxPrintHours', t('library.maxPrintHours'), '0.5')}
+          <fieldset className="bed">
+            <legend>{t('library.bed')}</legend>
+            {number('bedX', 'X')}
+            {number('bedY', 'Y')}
+            {number('bedZ', 'Z')}
+          </fieldset>
           {flag('favorite', t('library.favorite'))}
           {flag('wantToPrint', t('library.wantToPrint'))}
           {flag('neverPrinted', t('library.neverPrinted'))}

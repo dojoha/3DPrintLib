@@ -17,6 +17,11 @@ public sealed record FileQuery(
     bool? Favorite = null,
     bool? WantToPrint = null,
     bool NeverPrinted = false,
+    string? Material = null,
+    double? MaxPrintHours = null,
+    int? BedX = null,
+    int? BedY = null,
+    int? BedZ = null,
     int Page = 1,
     int PageSize = 48);
 

@@ -38,6 +38,7 @@ internal static class LibraryModel
             file.Property(f => f.Format).HasConversion<string>().HasMaxLength(16);
             file.Property(f => f.Status).HasConversion<string>().HasMaxLength(16);
             file.Property(f => f.Stage).HasConversion<string>().HasMaxLength(16).HasDefaultValue(ModelStage.None);
+            file.Property(f => f.Material).HasMaxLength(LibraryFile.MaterialLength);
             file.Property(f => f.ThumbnailVersion).HasMaxLength(32);
             AsJson(file.Property(f => f.Links));
             AsJson(file.Property(f => f.PrintSettings));

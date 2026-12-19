@@ -14,5 +14,6 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Microting.EntityFrameworkCore.MySql" />
     <ProjectReference Include="..\PrintLib.Application\PrintLib.Application.csproj" />
+    <InternalsVisibleTo Include="PrintLib.UnitTests" />
   </ItemGroup>
 </Project>

@@ -140,6 +140,11 @@ public sealed class FilesController(
         return File(content, "image/png", null, new EntityTagHeaderValue($"\"{version}\""));
     }
 
+    /// <summary>Files of the same folder with the same name, such as the G-code of a model.</summary>
+    [HttpGet("{id:guid}/related")]
+    public async Task<IEnumerable<FileDto>> Related(Guid id, CancellationToken cancellationToken) =>
+        (await library.ListRelatedAsync(id, cancellationToken)).Select(FileDto.From);
+
     /// <summary>Stage, favourite and the list of things to print.</summary>
     [HttpPut("{id:guid}/marks")]
     public async Task<FileDetailDto> SetMarks(Guid id, MarksRequest request, CancellationToken cancellationToken) =>

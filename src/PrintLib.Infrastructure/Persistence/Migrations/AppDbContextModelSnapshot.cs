@@ -463,6 +463,10 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Material")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Metadata")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -478,6 +482,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("char(36)");
+
+                    b.Property<int?>("PrintSeconds")
+                        .HasColumnType("int");
 
                     b.Property<string>("PrintSettings")
                         .IsRequired()
@@ -507,6 +514,15 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint");
+
+                    b.Property<double?>("SizeX")
+                        .HasColumnType("double");
+
+                    b.Property<double?>("SizeY")
+                        .HasColumnType("double");
+
+                    b.Property<double?>("SizeZ")
+                        .HasColumnType("double");
 
                     b.Property<string>("Stage")
                         .IsRequired()

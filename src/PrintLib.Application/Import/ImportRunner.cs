@@ -367,6 +367,7 @@ public sealed partial class ImportRunner(
             Name = name.Length > 200 ? name[..200] : name,
             CategoryId = job.Settings.CategoryId,
             TriangleCount = info.TriangleCount,
+            PrintSeconds = info.PrintSeconds,
             Dimensions = info.Dimensions,
             Metadata = info.Metadata,
             PrintSettings = info.PrintSettings,

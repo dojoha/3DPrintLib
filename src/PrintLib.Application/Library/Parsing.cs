@@ -8,7 +8,8 @@ public sealed record ModelInfo(
     Dimensions? Dimensions,
     Dictionary<string, string> Metadata,
     PrintSettings PrintSettings,
-    byte[]? ThumbnailPng);
+    byte[]? ThumbnailPng,
+    int? PrintSeconds = null);
 
 /// <summary>Reads one file format. New formats are added by registering further implementations.</summary>
 public interface IModelFileParser

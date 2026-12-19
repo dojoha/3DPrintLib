@@ -66,13 +66,14 @@ public sealed class ThreeMfParser : IModelFileParser
             }
 
             var settings = ReadProjectSettings(zip, model.Metadata);
-            ReadSliceInfo(zip, model.Metadata);
+            var printSeconds = ReadSliceInfo(zip, model.Metadata);
             return new ModelInfo(
                 triangles,
                 bounds.ToDimensions(model.MillimetresPerUnit),
                 model.Metadata,
                 settings,
-                ReadThumbnail(zip, relationships));
+                ReadThumbnail(zip, relationships),
+                printSeconds);
         }
         catch (Exception exception) when (exception is InvalidDataException or XmlException or FormatException or OverflowException)
         {
@@ -325,23 +326,27 @@ public sealed class ThreeMfParser : IModelFileParser
             : null;
 
     /// <summary>Predictions of an already sliced project, summed over all plates.</summary>
-    private static void ReadSliceInfo(ZipArchive zip, Dictionary<string, string> metadata)
+    private static int? ReadSliceInfo(ZipArchive zip, Dictionary<string, string> metadata)
     {
         if (ReadXml(zip, "Metadata/slice_info.config")?.Root is not { } root)
         {
-            return;
+            return null;
         }
 
+        int? printSeconds = null;
         if (Sum(root, "prediction") is > 0 and < 100_000_000 and var seconds)
         {
             var duration = TimeSpan.FromSeconds(seconds);
             metadata["Geschätzte Druckzeit"] = $"{(int)duration.TotalHours} h {duration.Minutes} min";
+            printSeconds = (int)seconds;
         }
 
         if (Sum(root, "weight") is > 0 and var grams)
         {
             metadata["Geschätztes Gewicht"] = string.Create(CultureInfo.InvariantCulture, $"{grams:0.#} g");
         }
+
+        return printSeconds;
     }
 
     private static double Sum(XElement root, string key) => root.Elements("plate")

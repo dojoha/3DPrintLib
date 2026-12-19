@@ -820,6 +820,7 @@ public sealed class ProjectService(
             Sha256 = file.Sha256,
             Name = displayName.Length > 200 ? displayName[..200] : displayName,
             TriangleCount = info.TriangleCount,
+            PrintSeconds = info.PrintSeconds,
             Dimensions = info.Dimensions,
             Metadata = info.Metadata,
             PrintSettings = info.PrintSettings,

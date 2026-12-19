@@ -385,7 +385,10 @@
     "photos_one": "{{count}} Foto",
     "photos_other": "{{count}} Fotos",
     "favoriteMark": "Favorit",
-    "wantToPrintMark": "Auf der Merkliste"
+    "wantToPrintMark": "Auf der Merkliste",
+    "material": "Material",
+    "maxPrintHours": "Max. Druckzeit (h)",
+    "bed": "Druckbett (mm), Modell muss passen"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",
@@ -476,7 +479,8 @@
     "photoAlt": "Foto vom Druck, {{date}}",
     "deletePhoto": "Foto löschen",
     "confirmDeletePhoto": "Dieses Foto löschen?",
-    "photoFailed": "Das Foto konnte nicht verarbeitet werden."
+    "photoFailed": "Das Foto konnte nicht verarbeitet werden.",
+    "related": "Passende Dateien im Ordner"
   },
   "filaments": {
     "title": "Filamente",

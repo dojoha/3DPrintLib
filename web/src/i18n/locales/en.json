@@ -385,7 +385,10 @@
     "photos_one": "{{count}} photo",
     "photos_other": "{{count}} photos",
     "favoriteMark": "Favourite",
-    "wantToPrintMark": "On the to-print list"
+    "wantToPrintMark": "On the to-print list",
+    "material": "Material",
+    "maxPrintHours": "Max. print time (h)",
+    "bed": "Print bed (mm), model must fit"
   },
   "assign": {
     "title": "Assign category and tags",
@@ -476,7 +479,8 @@
     "photoAlt": "Photo of the print, {{date}}",
     "deletePhoto": "Delete photo",
     "confirmDeletePhoto": "Delete this photo?",
-    "photoFailed": "The photo could not be processed."
+    "photoFailed": "The photo could not be processed.",
+    "related": "Matching files in the folder"
   },
   "filaments": {
     "title": "Filaments",

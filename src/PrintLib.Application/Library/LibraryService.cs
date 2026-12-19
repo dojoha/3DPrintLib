@@ -84,6 +84,7 @@ public sealed class LibraryService(
             Sha256 = staged.Sha256,
             Name = displayName.Length > 200 ? displayName[..200] : displayName,
             TriangleCount = info.TriangleCount,
+            PrintSeconds = info.PrintSeconds,
             Dimensions = info.Dimensions,
             Metadata = info.Metadata,
             PrintSettings = info.PrintSettings,
@@ -185,6 +186,32 @@ public sealed class LibraryService(
         file.UpdatedAtUtc = UtcNow;
         await repository.SaveAsync(cancellationToken);
         return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>Other files of the same folder with the same name ("halter.stl", "halter.gcode", "halter.gcode.3mf").</summary>
+    public async Task<IReadOnlyList<LibraryFile>> ListRelatedAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        if (file.ProjectId is not null)
+        {
+            // The files of a project are shown together on its page.
+            return [];
+        }
+
+        var split = file.RelativePath.LastIndexOf('/');
+        var neighbours = await repository.SearchAsync(
+            Owner,
+            new FileQuery(Root: file.RootKey, Direct: true, PageSize: 500),
+            split < 0 ? string.Empty : file.RelativePath[..(split + 1)],
+            cancellationToken);
+        var stem = RelatedStem(file.RelativePath);
+        return [.. neighbours.Items.Where(f => f.Id != file.Id && RelatedStem(f.RelativePath) == stem)];
+    }
+
+    private static string RelatedStem(string path)
+    {
+        var stem = Stem(path).ToLowerInvariant();
+        return stem.EndsWith(".gcode", StringComparison.Ordinal) ? stem[..^".gcode".Length] : stem;
     }
 
     public async Task<LibraryFile> SetMarksAsync(Guid id, MarksRequest request, CancellationToken cancellationToken)

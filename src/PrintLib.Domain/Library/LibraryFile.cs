@@ -105,11 +105,47 @@ public sealed class LibraryFile
 
     public List<ExternalLink> Links { get; set; } = [];
 
-    public PrintSettings PrintSettings { get; set; } = new();
+    private PrintSettings _printSettings = new();
+    private Dimensions? _dimensions;
+
+    public PrintSettings PrintSettings
+    {
+        get => _printSettings;
+        set
+        {
+            _printSettings = value;
+            Material = value?.Material is { Length: > 0 } material ? (material.Length > MaterialLength ? material[..MaterialLength] : material) : null;
+        }
+    }
+
+    public const int MaterialLength = 100;
+
+    /// <summary>A copy of the material of the print settings, so that the list can be filtered by it.</summary>
+    public string? Material { get; private set; }
+
+    /// <summary>The estimated print time, if the file knows it (G-code, sliced 3MF).</summary>
+    public int? PrintSeconds { get; set; }
 
     public long TriangleCount { get; set; }
 
-    public Dimensions? Dimensions { get; set; }
+    public Dimensions? Dimensions
+    {
+        get => _dimensions;
+        set
+        {
+            _dimensions = value;
+            SizeX = value?.X;
+            SizeY = value?.Y;
+            SizeZ = value?.Z;
+        }
+    }
+
+    /// <summary>Copies of the dimensions, so that the list can be filtered by them.</summary>
+    public double? SizeX { get; private set; }
+
+    public double? SizeY { get; private set; }
+
+    public double? SizeZ { get; private set; }
 
     /// <summary>Further values read from the file, for display only.</summary>
     public Dictionary<string, string> Metadata { get; set; } = [];

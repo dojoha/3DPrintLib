@@ -11,6 +11,22 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
     public async Task<Page<LibraryFile>> SearchAsync(
         Guid ownerId, FileQuery query, string? folderPrefix, CancellationToken cancellationToken)
     {
+        var files = Filter(ownerId, query, folderPrefix);
+        var total = await files.CountAsync(cancellationToken);
+        var items = await files
+            .OrderBy(f => f.Name).ThenBy(f => f.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Include(f => f.Tags)
+            .Include(f => f.Category)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+        return new Page<LibraryFile>(items, total);
+    }
+
+    /// <summary>All the conditions of a search; separate, so that a test can look at the SQL.</summary>
+    internal IQueryable<LibraryFile> Filter(Guid ownerId, FileQuery query, string? folderPrefix)
+    {
         var files = db.Files.AsNoTracking().Where(f => f.OwnerId == ownerId);
 
         // Every word has to occur somewhere. The columns use a case insensitive collation.
@@ -19,7 +35,8 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             files = files.Where(f => f.Name.Contains(word)
                 || f.Description.Contains(word)
                 || f.Notes.Contains(word)
-                || f.Tags.Any(t => t.Name.Contains(word)));
+                || f.Tags.Any(t => t.Name.Contains(word))
+                || (f.ProjectId == null && EF.Functions.Collate(f.RelativePath, "utf8mb4_general_ci").Contains(word)));
         }
 
         foreach (var tag in query.Tags ?? [])
@@ -50,6 +67,25 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
         if (query.Status is { } status)
         {
             files = files.Where(f => f.Status == status);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Material))
+        {
+            var material = query.Material.Trim();
+            files = files.Where(f => f.Material != null && f.Material.Contains(material));
+        }
+
+        if (query.MaxPrintHours is { } hours and > 0)
+        {
+            var seconds = hours * 3600;
+            files = files.Where(f => f.PrintSeconds != null && f.PrintSeconds <= seconds);
+        }
+
+        if (query.BedX is > 0 and var bedX && query.BedY is > 0 and var bedY && query.BedZ is > 0 and var bedZ)
+        {
+            // Rotating the model on the bed is allowed; only files with known dimensions can fit.
+            files = files.Where(f => f.SizeZ <= bedZ
+                && ((f.SizeX <= bedX && f.SizeY <= bedY) || (f.SizeX <= bedY && f.SizeY <= bedX)));
         }
 
         if (query.Stage is { } stage)
@@ -95,16 +131,7 @@ internal sealed class LibraryRepository(AppDbContext db) : ILibraryRepository
             }
         }
 
-        var total = await files.CountAsync(cancellationToken);
-        var items = await files
-            .OrderBy(f => f.Name).ThenBy(f => f.Id)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Include(f => f.Tags)
-            .Include(f => f.Category)
-            .AsSplitQuery()
-            .ToListAsync(cancellationToken);
-        return new Page<LibraryFile>(items, total);
+        return files;
     }
 
     /// <summary>

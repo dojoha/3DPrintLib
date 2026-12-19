@@ -12,6 +12,7 @@ import { readableText } from './readableText';
 import OpenInOrca from '../printing/OpenInOrca';
 import Marks from './Marks';
 import Photos from './Photos';
+import Related from './Related';
 import PrintHistory from './PrintHistory';
 import { describeProblem } from '../preview/problem';
 import Thumbnail from '../preview/Thumbnail';
@@ -146,6 +147,7 @@ export default function FilePage() {
                           </div>
                         </div>
                         <Marks file={file} onChanged={show} />
+                        <Related key={`${file.id}-related`} fileId={file.id} />
                         <dl>
                           {detail.project ? (
                             <>
