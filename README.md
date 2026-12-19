@@ -90,6 +90,7 @@ Werte in `.env` (Docker):
 | `TRUSTED_PROXIES` | leer | Adressen eines Reverse-Proxys |
 | `MAX_UPLOAD_MB` | `500` | Größte Datei beim Hochladen |
 | `MAX_ARCHIVE_MB` | `2048` | Größtes Archiv (zip, rar, 7z) beim Hochladen |
+| `BACKUP_HOST_PATH`, `BACKUP_INTERVAL_HOURS`, `BACKUP_KEEP_DAYS` | leer / `24` / `14` | Automatische Datenbanksicherung: Ordner, Abstand in Stunden, Aufbewahrung in Tagen |
 | `PREVIEW_WARN_MB` | `50` | Ab dieser Größe fragt die 3D-Ansicht vor dem Laden |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | leer / `587` | E-Mail-Versand |
 
@@ -243,6 +244,7 @@ Values in `.env` (Docker):
 | `TRUSTED_PROXIES` | empty | Addresses of a reverse proxy |
 | `MAX_UPLOAD_MB` | `500` | Largest file accepted on upload |
 | `MAX_ARCHIVE_MB` | `2048` | Largest archive (zip, rar, 7z) accepted on upload |
+| `BACKUP_HOST_PATH`, `BACKUP_INTERVAL_HOURS`, `BACKUP_KEEP_DAYS` | empty / `24` / `14` | Automatic database backup: folder, interval in hours, retention in days |
 | `PREVIEW_WARN_MB` | `50` | From this size, the 3D view asks before loading |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | empty / `587` | Email sending |
 

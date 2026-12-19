@@ -70,6 +70,7 @@ Die wichtigsten:
 | `TRUSTED_PROXIES` | Adresse des Reverse-Proxys |
 | `MAX_UPLOAD_MB` | Größter Upload pro Datei |
 | `MAX_ARCHIVE_MB` | Größtes Archiv (zip, rar, 7z) |
+| `BACKUP_HOST_PATH` | Ordner für die automatische Datenbanksicherung (siehe unten) |
 
 ### Das Modell-Verzeichnis
 
@@ -146,6 +147,32 @@ Gesichert werden muss alles zusammen:
 - die Datei `.env`.
 
 Die Vorschaubilder (`thumbnail-data`) kannst du weglassen, sie werden neu erzeugt.
+
+### Automatische Sicherung der Datenbank
+
+Der Dienst `backup` (in `docker-compose.yml`) schreibt alle `BACKUP_INTERVAL_HOURS` Stunden (Standard 24) einen komprimierten Auszug der Datenbank nach `printlib-<Datum>-<Uhrzeit>.sql.gz` und löscht Dateien, die älter als `BACKUP_KEEP_DAYS` Tage (Standard 14) sind. Der erste Auszug entsteht beim Start.
+
+In der Datenbank liegen **alle Angaben, die du in 3DPrintLib pflegst**: Tags, Notizen, Kategorien, Druckhistorie, Spulenbestand, Projekte und Benutzer. Die Modelldateien liegen nicht darin.
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| `BACKUP_HOST_PATH` | Ordner auf dem Rechner, am besten auf einem anderen Datenträger oder dem NAS. Leer: Docker-Volume `backup-data` |
+| `BACKUP_INTERVAL_HOURS` | Abstand zwischen zwei Sicherungen |
+| `BACKUP_KEEP_DAYS` | So lange werden Sicherungen aufbewahrt |
+
+Prüfen, ob es läuft: `docker compose logs backup` zeigt „Backup written: …“.
+
+Aus einer Sicherung wiederherstellen (die Anwendung vorher anhalten, damit sie nicht schreibt):
+
+```sh
+docker compose stop app
+zcat /pfad/printlib-20261212-030000.sql.gz | docker compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" printlib'
+docker compose start app
+```
+
+Die Sicherung ersetzt den aktuellen Inhalt der Datenbank.
+
+### Von Hand sichern
 
 Datenbank sichern:
 
