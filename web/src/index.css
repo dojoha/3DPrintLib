@@ -614,7 +614,9 @@ form .edit-layout fieldset label:not(.field label) {
 
 .filters .bed {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 0.5rem;
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   padding: 0.25rem 0.5rem;
