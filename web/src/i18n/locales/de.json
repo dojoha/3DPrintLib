@@ -398,7 +398,8 @@
     "groupVersions": "Als Versionen gruppieren",
     "versionsGrouped_one": "{{count}} Datei als Versionen gruppiert.",
     "versionsGrouped_other": "{{count}} Dateien als Versionen gruppiert.",
-    "hasVersions": "Version"
+    "hasVersions": "Version",
+    "moreFilters": "Weitere Filter"
   },
   "assign": {
     "title": "Kategorie und Tags zuweisen",

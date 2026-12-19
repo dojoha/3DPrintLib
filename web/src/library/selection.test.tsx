@@ -182,3 +182,29 @@ it('adds the selected files to a project', async () => {
   expect(await screen.findByText(/1 Datei zum Projekt hinzugefügt/)).toBeInTheDocument();
   expect(screen.getByText(/1 übersprungen/)).toBeInTheDocument();
 });
+
+it('keeps the extra filters in a closed section until one of them is used', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(path.startsWith('/api/files') ? { items: [], total: 0 } : []), {
+          status: 200,
+        }),
+      ),
+    ),
+  );
+  const view = (search: string) => (
+    <MemoryRouter initialEntries={[`/${search}`]}>
+      <LibraryPage />
+    </MemoryRouter>
+  );
+
+  const { unmount } = render(view(''));
+  expect(screen.getByRole('searchbox', { name: 'Suche' })).toBeVisible();
+  expect(screen.getByText('Weitere Filter').closest('details')).not.toHaveAttribute('open');
+  unmount();
+
+  render(view('?favorite=true'));
+  expect(screen.getByText('Weitere Filter (1)').closest('details')).toHaveAttribute('open');
+});

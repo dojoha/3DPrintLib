@@ -300,6 +300,22 @@ export default function LibraryPage() {
     setLayout(next);
   }
 
+  const moreFilters = [
+    'status',
+    'stage',
+    'material',
+    'maxPrintHours',
+    'bedX',
+    'bedY',
+    'bedZ',
+    'favorite',
+    'wantToPrint',
+    'neverPrinted',
+    'subfolders',
+  ];
+  const activeMore = moreFilters.filter((name) => params.get(name)).length;
+  const [moreOpen, setMoreOpen] = useState(activeMore > 0);
+
   const flag = (name: string, label: string) => (
     <label className="check">
       <input
@@ -458,45 +474,57 @@ export default function LibraryPage() {
             tags.map((t) => [t, t]),
           )}
           {select('format', t('library.type'), Object.entries(formatNames))}
-          {select(
-            'status',
-            t('library.status'),
-            fileStatuses.map((s) => [s, t(`library.fileStatus.${s}`)]),
-          )}
-          {select(
-            'stage',
-            t('library.stage'),
-            modelStages.filter((s) => s !== 'None').map((s) => [s, t(`library.stages.${s}`)]),
-          )}
-          <label>
-            {t('library.material')}
-            <input
-              type="search"
-              className="narrow"
-              value={params.get('material') ?? ''}
-              onChange={(e) => set('material', e.target.value)}
-            />
-          </label>
-          {number('maxPrintHours', t('library.maxPrintHours'), '0.5')}
-          <fieldset className="bed">
-            <legend>{t('library.bed')}</legend>
-            {number('bedX', 'X')}
-            {number('bedY', 'Y')}
-            {number('bedZ', 'Z')}
-          </fieldset>
-          {flag('favorite', t('library.favorite'))}
-          {flag('wantToPrint', t('library.wantToPrint'))}
-          {flag('neverPrinted', t('library.neverPrinted'))}
-          {root && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={subfolders}
-                onChange={(e) => set('subfolders', e.target.checked ? '1' : '')}
-              />{' '}
-              {t('library.subfolders')}
-            </label>
-          )}
+          <details
+            className="more-filters"
+            open={moreOpen || undefined}
+            onToggle={(e) => setMoreOpen(e.currentTarget.open)}
+          >
+            <summary>
+              {t('library.moreFilters')}
+              {activeMore > 0 && ` (${activeMore})`}
+            </summary>
+            <div className="filters">
+              {select(
+                'status',
+                t('library.status'),
+                fileStatuses.map((s) => [s, t(`library.fileStatus.${s}`)]),
+              )}
+              {select(
+                'stage',
+                t('library.stage'),
+                modelStages.filter((s) => s !== 'None').map((s) => [s, t(`library.stages.${s}`)]),
+              )}
+              <label>
+                {t('library.material')}
+                <input
+                  type="search"
+                  className="narrow"
+                  value={params.get('material') ?? ''}
+                  onChange={(e) => set('material', e.target.value)}
+                />
+              </label>
+              {number('maxPrintHours', t('library.maxPrintHours'), '0.5')}
+              <fieldset className="bed">
+                <legend>{t('library.bed')}</legend>
+                {number('bedX', 'X')}
+                {number('bedY', 'Y')}
+                {number('bedZ', 'Z')}
+              </fieldset>
+              {flag('favorite', t('library.favorite'))}
+              {flag('wantToPrint', t('library.wantToPrint'))}
+              {flag('neverPrinted', t('library.neverPrinted'))}
+              {root && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={subfolders}
+                    onChange={(e) => set('subfolders', e.target.checked ? '1' : '')}
+                  />{' '}
+                  {t('library.subfolders')}
+                </label>
+              )}
+            </div>
+          </details>
         </div>
 
         {(error || loadError) && (

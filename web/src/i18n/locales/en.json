@@ -398,7 +398,8 @@
     "groupVersions": "Group as versions",
     "versionsGrouped_one": "{{count}} file grouped as versions.",
     "versionsGrouped_other": "{{count}} files grouped as versions.",
-    "hasVersions": "Version"
+    "hasVersions": "Version",
+    "moreFilters": "More filters"
   },
   "assign": {
     "title": "Assign category and tags",

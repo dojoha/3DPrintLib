@@ -694,3 +694,16 @@ form .edit-layout fieldset label:not(.field label) {
     border-color: #ccc;
   }
 }
+
+.more-filters {
+  flex-basis: 100%;
+}
+
+.more-filters > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.more-filters .filters {
+  margin-top: 0.5rem;
+}
