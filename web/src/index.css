@@ -709,3 +709,14 @@ form .edit-layout fieldset label:not(.field label) {
 .more-filters .filters {
   margin-top: 0.5rem;
 }
+
+.file-page .thumb-actions button {
+  background: #90ee90;
+  color: #000000;
+}
+
+.file-page input:not([type='checkbox'], [type='radio'], [type='file']),
+.file-page select,
+.file-page textarea {
+  background: #87cefa;
+}

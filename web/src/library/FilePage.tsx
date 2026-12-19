@@ -104,7 +104,7 @@ export default function FilePage() {
   }
 
   return (
-    <>
+    <div className="file-page">
       <p>
         <Link to={{ pathname: '/', search: lastView.search }}>{t('file.back')}</Link>
       </p>
@@ -498,6 +498,6 @@ export default function FilePage() {
           },
         ]}
       />
-    </>
+    </div>
   );
 }
