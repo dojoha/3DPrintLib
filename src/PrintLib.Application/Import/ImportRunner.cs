@@ -73,7 +73,14 @@ public sealed partial class ImportRunner(
             // Duplicates among the files of this run, which a dry run does not find in the database.
             var seen = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            await ImportAllAsync(job, items, known, seen, cancellationToken);
+            // Files that were started are finished even after a stop; only the app shutting down interrupts them.
+            await ImportAllAsync(job, items, known, seen, stoppingToken);
+            if (job.Cancellation.IsCancellationRequested)
+            {
+                job.Finish(ImportJobState.Cancelled);
+                return;
+            }
+
             await RemoveMissingAsync(job, items, cancellationToken);
 
             if (!job.DryRun)
@@ -115,6 +122,12 @@ public sealed partial class ImportRunner(
             foreach (var item in items)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (job.Cancellation.IsCancellationRequested)
+                {
+                    // Nothing new is started; the files that are being read are stored below.
+                    break;
+                }
+
                 if (item.Problem is not null)
                 {
                     job.Add(item.RelativePath, ImportOutcome.Failed, item.Problem);

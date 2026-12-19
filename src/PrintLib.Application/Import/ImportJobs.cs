@@ -43,7 +43,8 @@ public sealed record ImportJobSnapshot(
     string? CurrentPath,
     Localized? Error,
     DateTime CreatedAtUtc,
-    IReadOnlyList<ImportEntry> Entries);
+    IReadOnlyList<ImportEntry> Entries,
+    bool CancelRequested = false);
 
 /// <summary>State of one run. Written by the worker, read by requests.</summary>
 public sealed class ImportJob : IDisposable
@@ -78,6 +79,10 @@ public sealed class ImportJob : IDisposable
 
     public required DateTime CreatedAtUtc { get; init; }
 
+    /// <summary>
+    /// Set when the user stops the run. The runner then starts no further file; files that are already being read
+    /// or stored are finished first.
+    /// </summary>
     public CancellationToken Cancellation => _cancellation.Token;
 
     public bool IsActive
@@ -173,7 +178,7 @@ public sealed class ImportJob : IDisposable
                 Id, RootKey, Folder, DryRun, _state, _found,
                 _counts[(int)ImportOutcome.Imported], _counts[(int)ImportOutcome.Duplicate],
                 _counts[(int)ImportOutcome.Skipped], _counts[(int)ImportOutcome.Failed],
-                _counts[(int)ImportOutcome.Removed], _notice, _currentPath, _error, CreatedAtUtc, withEntries ? [.. _entries] : []);
+                _counts[(int)ImportOutcome.Removed], _notice, _currentPath, _error, CreatedAtUtc, withEntries ? [.. _entries] : [], _cancellation.IsCancellationRequested);
         }
     }
 

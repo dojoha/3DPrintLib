@@ -2,6 +2,8 @@ import { createContext, useContext } from 'react';
 
 export interface Activity {
   import: {
+    id: string;
+    cancelRequested: boolean;
     dryRun: boolean;
     state: 'Queued' | 'Running';
     found: number;

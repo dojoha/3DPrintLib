@@ -300,7 +300,8 @@
     "progress": "{{done}} of {{total}} ({{percent}} %)",
     "failures": " {{count, number}} errors",
     "importProgress": "Import progress",
-    "thumbnails": "Preview images: {{count, number}} to go"
+    "thumbnails": "Preview images: {{count, number}} to go",
+    "stopping": "stopping, files already started are being finished …"
   },
   "upload": {
     "dropHere": "Drop files here to upload them to the library",

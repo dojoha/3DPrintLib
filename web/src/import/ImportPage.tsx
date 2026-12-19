@@ -25,6 +25,7 @@ interface Job {
   notice: Localized | null;
   failed: number;
   currentPath: string | null;
+  cancelRequested: boolean;
   error: Localized | null;
   entries: { path: string; outcome: Outcome; reason: Localized | null }[];
 }
@@ -341,9 +342,10 @@ export default function ImportPage() {
                       <p>{job.currentPath}</p>
                       <button
                         type="button"
+                        disabled={job.cancelRequested}
                         onClick={() => void api('DELETE', `/api/import/jobs/${job.id}`).catch(fail)}
                       >
-                        {t('common.cancel')}
+                        {job.cancelRequested ? t('activity.stopping') : t('common.cancel')}
                       </button>
                     </>
                   )}

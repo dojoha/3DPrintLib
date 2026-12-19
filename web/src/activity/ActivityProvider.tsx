@@ -53,6 +53,7 @@ export default function ActivityProvider({ children }: { children: ReactNode }) 
 export function ActivityBar({ activity }: { activity: Activity | null }) {
   const { t } = useTranslation();
   const job = activity?.import;
+  const [asked, setAsked] = useState<string | null>(null);
   const pending = activity?.pendingThumbnails ?? 0;
   if (!job && pending === 0) return null;
 
@@ -79,6 +80,19 @@ export function ActivityBar({ activity }: { activity: Activity | null }) {
               />
               {job.failed > 0 && t('activity.failures', { count: job.failed })}
             </>
+          )}{' '}
+          {job.cancelRequested || asked === job.id ? (
+            t('activity.stopping')
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setAsked(job.id);
+                void api('DELETE', `/api/import/jobs/${job.id}`).catch(() => setAsked(null));
+              }}
+            >
+              {t('common.cancel')}
+            </button>
           )}
         </span>
       )}

@@ -9,6 +9,9 @@ Das **Modell-Verzeichnis** ist für alle Benutzer dasselbe Verzeichnis. Es nimmt
    Es muss für UID 1654 les- und schreibbar sein (`chown -R 1654 …`).
 2. Unter **Import** im Ordnerbaum den Ordner anklicken, der importiert werden soll (samt Unterordnern; die Unterordner werden beim Aufklappen geladen), **Vorschau** prüfen, dann **Importieren**. Ohne Auswahl wird das ganze Modell-Verzeichnis durchsucht.
 
+## Abbrechen
+Ein laufender Import (und eine Vorschau) lässt sich **jederzeit abbrechen**: mit „Abbrechen“ unter der Navigation, auf jeder Seite, und auf der Import-Seite. Dateien, die schon gelesen oder gespeichert werden, werden noch **fertig verarbeitet**; danach beginnt keine weitere. Währenddessen steht „wird abgebrochen …“, am Ende der Zustand „abgebrochen“. Die bis dahin importierten Einträge bleiben, fehlende Einträge werden nicht aufgeräumt, und der Ordner wird nicht für den automatischen Neuscan gemerkt. Ein erneuter Import überspringt bereits bekannte Dateien und macht dort weiter.
+
 Weitere, nur lesbare Verzeichnisse: ein Volume in `docker-compose.yml` ergänzen und in `IMPORT_ROOTS` eintragen, z. B. `archiv=/import/archiv`. Sie dürfen sich weder untereinander noch mit dem Modell-Verzeichnis überlappen. Der Name vor dem `=` wird in der Oberfläche angezeigt. Ein Admin gibt solche Verzeichnisse unter **Benutzer** je Konto frei; das Modell-Verzeichnis selbst steht allen offen.
 
 ## Verhalten

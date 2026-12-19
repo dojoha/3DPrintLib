@@ -39,12 +39,13 @@ public sealed class ImportRunnerTests : IDisposable
 
     public void Dispose() => Directory.Delete(_base, recursive: true);
 
-    private async Task<ImportJobSnapshot> Run(bool dryRun = false, ImportSettings? settings = null)
+    private async Task<ImportJobSnapshot> Run(
+        bool dryRun = false, ImportSettings? settings = null, Action<ImportJob>? onFirstStored = null, int parallelism = 4)
     {
         var runner = new ImportRunner(
             _library, _store, new DirectoryScanner(), new FileStorage(_layout), new ThumbnailStore(_layout),
             [new StlParser(), new ThreeMfParser()], _layout, TimeProvider.System,
-            Options.Create(new LibraryOptions()), Options.Create(new ProcessingOptions { ImportParallelism = 4 }),
+            Options.Create(new LibraryOptions()), Options.Create(new ProcessingOptions { ImportParallelism = parallelism }),
             new MemoryBudget(1024 * 1024), NullLogger<ImportRunner>.Instance);
         using var job = new ImportJob
         {
@@ -55,6 +56,15 @@ public sealed class ImportRunnerTests : IDisposable
             DryRun = dryRun,
             CreatedAtUtc = DateTime.UtcNow,
         };
+        if (onFirstStored is not null)
+        {
+            _library.OnAdd = () =>
+            {
+                _library.OnAdd = null;
+                onFirstStored(job);
+            };
+        }
+
         await runner.RunAsync(job, TestContext.Current.CancellationToken);
         return job.Snapshot(withEntries: true);
     }
@@ -69,6 +79,28 @@ public sealed class ImportRunnerTests : IDisposable
         _library.Files.Select(f => (f.RootKey, f.RelativePath)).Should().Equal(("daten", "a.stl"), ("daten", "z.3mf"));
         result.Entries.Single(e => e.Outcome == ImportOutcome.Failed).Reason.Should().NotBeNull();
         Directory.Exists(Path.Combine(_base, "library")).Should().BeFalse("nothing is copied");
+    }
+
+    [Fact]
+    public async Task AStoppedRunFinishesTheFilesItStartedAndSavesNothingElse()
+    {
+        // With four workers all files are already being read when the first one is stored.
+        var result = await Run(onFirstStored: job => job.Cancel());
+
+        result.State.Should().Be(ImportJobState.Cancelled);
+        result.CancelRequested.Should().BeTrue();
+        _library.Files.Should().HaveCount(2, "the files that were started are finished");
+        _store.Sources.Should().BeEmpty("a stopped run does not remember the folder");
+    }
+
+    [Fact]
+    public async Task AStoppedRunStartsNoFurtherFile()
+    {
+        var result = await Run(onFirstStored: job => job.Cancel(), parallelism: 1);
+
+        result.State.Should().Be(ImportJobState.Cancelled);
+        result.Imported.Should().BeLessThan(2);
+        (result.Imported + result.Duplicates + result.Failed + result.Skipped).Should().BeLessThan(4);
     }
 
     [Fact]
@@ -180,6 +212,8 @@ public sealed class ImportRunnerTests : IDisposable
     {
         public List<LibraryFile> Files { get; } = [];
 
+        public Action? OnAdd { get; set; }
+
         public Task<IReadOnlyList<LibraryFile>> ListVersionGroupsAsync(Guid ownerId, IReadOnlyCollection<Guid> groupIds, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<LibraryFile>>([.. Files.Where(f => f.VersionGroupId is { } g && groupIds.Contains(g))]);
 
@@ -192,7 +226,11 @@ public sealed class ImportRunnerTests : IDisposable
         public Task<IReadOnlyList<Tag>> GetOrCreateTagsAsync(Guid ownerId, IReadOnlyList<string> names, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Tag>>([.. names.Select(n => new Tag { OwnerId = ownerId, Name = n })]);
 
-        public void Add(LibraryFile file) => Files.Add(file);
+        public void Add(LibraryFile file)
+        {
+            Files.Add(file);
+            OnAdd?.Invoke();
+        }
 
         public Task SaveAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 

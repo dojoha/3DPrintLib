@@ -300,7 +300,8 @@
     "progress": "{{done}} von {{total}} ({{percent}} %)",
     "failures": " {{count, number}} Fehler",
     "importProgress": "Fortschritt des Imports",
-    "thumbnails": "Vorschaubilder: noch {{count, number}}"
+    "thumbnails": "Vorschaubilder: noch {{count, number}}",
+    "stopping": "wird abgebrochen, begonnene Dateien werden noch fertig …"
   },
   "upload": {
     "dropHere": "Dateien hier ablassen, um sie in die Bibliothek hochzuladen",
