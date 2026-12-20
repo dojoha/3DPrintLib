@@ -977,3 +977,41 @@ textarea {
   flex-basis: auto;
   max-height: 10rem;
 }
+
+/* Overview of the projects: the gap between two rows is half a row. */
+.project-list {
+  --row: 2.75rem;
+  border-collapse: separate;
+  border-spacing: 0 calc(var(--row) * 0.5);
+  background: transparent;
+}
+
+.project-list th,
+.project-list td {
+  height: var(--row);
+  padding: 0 0.75rem;
+  text-align: left;
+  border: 0;
+  border-block: 1px solid var(--line);
+  background: var(--paper-deep);
+}
+
+.project-list tbody th {
+  font-weight: normal;
+}
+
+.project-list tbody td:nth-child(2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-list tbody td:last-child {
+  white-space: nowrap;
+}
+
+.project-list thead th {
+  height: auto;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}

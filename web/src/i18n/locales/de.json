@@ -716,7 +716,9 @@
       "coverAlt": "Titelbild"
     },
     "noExtension": "DATEI",
-    "addFromLibrary": "Aus Bibliothek hinzufügen…"
+    "addFromLibrary": "Aus Bibliothek hinzufügen…",
+    "filesCol": "Dateien",
+    "downloadZip": "Herunterladen (Zip)"
   },
   "addToProject": {
     "title": "Zu Projekt hinzufügen",

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -142,4 +142,56 @@ it('adds files from the library to the chosen folder', async () => {
     expect(requests).toContain('POST /api/projects/p1/library-files {"ids":["1"],"folder":""}'),
   );
   expect(await screen.findByText(/1 Datei zum Projekt hinzugefügt/)).toBeInTheDocument();
+});
+
+it('lists the projects in a table with download and delete buttons', async () => {
+  const calls: string[] = [];
+  let deleted = false;
+  const project = {
+    id: 'p1',
+    name: 'Drache',
+    description: '',
+    notes: '',
+    categoryId: null,
+    categoryName: null,
+    tags: [],
+    links: [],
+    coverFileId: null,
+    files: 2,
+    trashed: 0,
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? 'GET'} ${path}`);
+      if (init?.method === 'DELETE') deleted = true;
+      const body = path.endsWith('/tree')
+        ? deleted
+          ? []
+          : [{ id: 'p1', name: 'Drache', folders: [], trashed: 0 }]
+        : path === '/api/projects'
+          ? deleted
+            ? []
+            : [project]
+          : path.endsWith('/archive')
+            ? { path: '/downloads/x.zip' }
+            : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  window.confirm = () => true;
+  render(
+    <MemoryRouter>
+      <ProjectsPage />
+    </MemoryRouter>,
+  );
+
+  const row = (await screen.findByRole('row', { name: /Drache/ })) as HTMLElement;
+  expect(row).toHaveTextContent('2');
+  await userEvent.click(within(row).getByRole('button', { name: 'Herunterladen (Zip)' }));
+  await vi.waitFor(() => expect(calls).toContain('POST /api/projects/p1/archive'));
+
+  await userEvent.click(within(row).getByRole('button', { name: 'Löschen' }));
+  await vi.waitFor(() => expect(calls).toContain('DELETE /api/projects/p1'));
+  await vi.waitFor(() => expect(screen.queryByRole('row', { name: /Drache/ })).toBeNull());
 });

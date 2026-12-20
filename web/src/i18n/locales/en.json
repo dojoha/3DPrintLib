@@ -716,7 +716,9 @@
       "coverAlt": "Cover image"
     },
     "noExtension": "FILE",
-    "addFromLibrary": "Add from library…"
+    "addFromLibrary": "Add from library…",
+    "filesCol": "Files",
+    "downloadZip": "Download (zip)"
   },
   "addToProject": {
     "title": "Add to project",

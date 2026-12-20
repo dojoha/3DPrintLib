@@ -8,6 +8,7 @@ import SplitPane from '../components/SplitPane';
 import Tree, { type TreeNode } from '../components/Tree';
 import type { ArchiveLink, Category } from '../library/types';
 import { formatSize } from '../library/types';
+import { formatNumber as number } from '../i18n/format';
 import Thumbnail from '../preview/Thumbnail';
 import { type Entry, useUpload } from '../upload/context';
 import FilePreview from './FilePreview';
@@ -222,11 +223,19 @@ export default function ProjectsPage() {
     URL.revokeObjectURL(anchor.href);
   }
 
-  async function zip(body: { folder?: string; ids?: string[] }) {
-    const archive = await api<ArchiveLink>('POST', `/api/projects/${project!.id}/archive`, body);
+  async function zip(body: { folder?: string; ids?: string[] }, projectId = project!.id) {
+    const archive = await api<ArchiveLink>('POST', `/api/projects/${projectId}/archive`, body);
     const anchor = document.createElement('a');
     anchor.href = archive.path;
     anchor.click();
+  }
+
+  function deleteProject(target: Project) {
+    if (!window.confirm(t('projects.info.confirmDelete', { name: target.name }))) return;
+    void run(async () => {
+      await api('DELETE', `/api/projects/${target.id}`);
+      await loadTree();
+    });
   }
 
   function renameFile(file: ProjectFile) {
@@ -321,28 +330,54 @@ export default function ProjectsPage() {
           <>
             <p>{projects.length === 0 ? t('projects.empty') : t('projects.choose')}</p>
             {projects.length > 0 && (
-              <ul>
-                {projects.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      className="link"
-                      onClick={() =>
-                        select({
-                          id: `p:${p.id}`,
-                          label: p.name,
-                          project: p.id,
-                          folder: '',
-                          children: [],
-                        })
-                      }
-                    >
-                      {p.name}
-                    </button>{' '}
-                    ({t('library.files', { count: p.files })})
-                  </li>
-                ))}
-              </ul>
+              <table className="project-list">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('projects.nameCol')}</th>
+                    <th scope="col">{t('projects.filesCol')}</th>
+                    <th scope="col">
+                      <span className="visually-hidden">{t('common.actions')}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map((p) => (
+                    <tr key={p.id}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() =>
+                            select({
+                              id: `p:${p.id}`,
+                              label: p.name,
+                              project: p.id,
+                              folder: '',
+                              children: [],
+                            })
+                          }
+                        >
+                          {p.name}
+                        </button>
+                      </th>
+                      <td>{number(p.files)}</td>
+                      <td className="actions">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void zip({}, p.id).catch((e: Error) => setError(e.message))
+                          }
+                        >
+                          {t('projects.downloadZip')}
+                        </button>{' '}
+                        <button type="button" onClick={() => deleteProject(p)}>
+                          {t('common.delete')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </>
         )}
