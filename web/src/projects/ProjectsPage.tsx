@@ -370,7 +370,7 @@ export default function ProjectsPage() {
                         >
                           {t('projects.downloadZip')}
                         </button>{' '}
-                        <button type="button" onClick={() => deleteProject(p)}>
+                        <button type="button" className="danger" onClick={() => deleteProject(p)}>
                           {t('common.delete')}
                         </button>
                       </td>
