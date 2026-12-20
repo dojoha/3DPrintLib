@@ -45,7 +45,13 @@ public sealed class PrintJob
 
     public DateTime? SlicedAtUtc { get; set; }
 
+    /// <summary>When the printer was first seen working on the job.</summary>
+    public DateTime? StartedAtUtc { get; set; }
+
     public DateTime? FinishedAtUtc { get; set; }
+
+    /// <summary>Error code of the printer when the print failed; null if none.</summary>
+    public int? ErrorCode { get; set; }
 
     public int? PrintTimeSeconds { get; set; }
 

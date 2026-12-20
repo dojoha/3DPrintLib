@@ -36,6 +36,17 @@ internal static class PrintingRegistration
                 options.CertificateSha256 = config["BAMBU_CERT_SHA256"]?.Trim() ?? string.Empty;
             });
 
+        services.AddOptions<NotifyOptions>()
+            .Configure<IConfiguration>((options, config) =>
+            {
+                options.Url = config["PRINT_NOTIFY_URL"]?.Trim() ?? string.Empty;
+                options.Language = config["PRINT_NOTIFY_LANGUAGE"]?.Trim() is { Length: > 0 } language ? language : "de";
+            })
+            .Validate(o => o.Url.Length == 0 || o.IsConfigured, "PRINT_NOTIFY_URL must be an http or https address.")
+            .ValidateOnStart();
+        services.AddHttpClient(WebhookNotifier.ClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IPrintNotifier, WebhookNotifier>();
+        services.AddSingleton<PrinterStatusStore>();
         services.AddSingleton<PrinterConnection>();
         services.AddSingleton<IPrinterConnection>(p => p.GetRequiredService<PrinterConnection>());
         services.AddSingleton<IProjectReader, ProjectReader>();

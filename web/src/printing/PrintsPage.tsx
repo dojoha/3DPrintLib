@@ -3,7 +3,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Stock } from '../filaments/types';
 import JobCard from './JobCard';
+import PrinterPanel from './PrinterPanel';
 import type { JobList } from './types';
+
+/** Asks once for the permission to show a message when a print ends. */
+function NotificationSwitch() {
+  const { t } = useTranslation();
+  const [permission, setPermission] = useState(
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
+  if (permission === 'unsupported') return null;
+  if (permission === 'granted') return <p>{t('printing.notifyOn')}</p>;
+  if (permission === 'denied') return <p>{t('printing.notifyDenied')}</p>;
+  return (
+    <p>
+      <button
+        type="button"
+        onClick={() => void Notification.requestPermission().then(setPermission)}
+      >
+        {t('printing.notifyEnable')}
+      </button>
+    </p>
+  );
+}
 
 export default function PrintsPage() {
   const { t } = useTranslation();
@@ -48,6 +70,8 @@ export default function PrintsPage() {
               : t('printing.printerUnreachable')}
         </p>
       )}
+      {list?.printerConnected && <NotificationSwitch />}
+      <PrinterPanel stock={stock?.filaments ?? []} onChanged={load} />
       {list?.jobs.length === 0 && <p>{t('printing.noPrints')}</p>}
       {list?.jobs.map((job) => (
         <JobCard key={job.id} job={job} stock={stock?.filaments ?? []} onChanged={load} />

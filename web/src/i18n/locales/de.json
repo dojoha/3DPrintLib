@@ -291,7 +291,56 @@
       "NeedsReview": "Bitte prüfen",
       "Reverted": "Zurückgenommen"
     },
-    "manual": "von Hand"
+    "manual": "von Hand",
+    "runtime": "Laufzeit {{time}}",
+    "runtimePlanned": "geplant {{time}}",
+    "errorCode": "Fehlercode des Druckers: {{code}}",
+    "notifyEnable": "Browser-Benachrichtigungen einschalten",
+    "notifyOn": "Browser-Benachrichtigung bei Druckende: an.",
+    "notifyDenied": "Browser-Benachrichtigungen sind für diese Seite gesperrt (in den Browser-Einstellungen änderbar).",
+    "event": {
+      "Finished": "Druck fertig",
+      "Failed": "Druck fehlgeschlagen",
+      "Paused": "Druck pausiert"
+    },
+    "panel": {
+      "title": "Drucker",
+      "progress": "Fortschritt des Drucks",
+      "remaining": "noch {{time}}",
+      "layer": "Schicht {{layer}} von {{total}}",
+      "error": "Fehler {{code}}",
+      "nozzle": "Düse",
+      "bed": "Druckbett",
+      "speed": "Geschwindigkeit",
+      "wifi": "WLAN-Signal",
+      "speedLevel": {
+        "1": "leise",
+        "2": "Standard",
+        "3": "sportlich",
+        "4": "Ludicrous"
+      },
+      "state": {
+        "IDLE": "Bereit",
+        "PREPARE": "Bereitet vor",
+        "SLICING": "Bereitet vor",
+        "RUNNING": "Druckt",
+        "PAUSE": "Pausiert",
+        "FINISH": "Fertig",
+        "FAILED": "Fehlgeschlagen"
+      },
+      "ams": "Filamentwechsler (AMS)",
+      "slot": "Slot",
+      "fill": "Füllstand",
+      "active": "in Benutzung",
+      "unknownFill": "unbekannt",
+      "spoolFor": "Spule für Slot {{slot}}",
+      "compare": "Laut Drucker",
+      "printerSays": "≈ {{grams}}",
+      "adjust": "Bestand angleichen",
+      "adjusted": "Bestand der Spule auf {{grams}} gesetzt.",
+      "reason": "Angleich an den Füllstand des Druckers ({{percent}} %)",
+      "amsHint": "Die Zuordnung gilt nur in diesem Browser. Der Füllstand ist nur bei Spulen mit Etikett bekannt und eine Schätzung."
+    }
   },
   "activity": {
     "preview": "Vorschau",
@@ -302,7 +351,10 @@
     "failures": " {{count, number}} Fehler",
     "importProgress": "Fortschritt des Imports",
     "thumbnails": "Vorschaubilder: noch {{count, number}}",
-    "stopping": "wird abgebrochen, begonnene Dateien werden noch fertig …"
+    "stopping": "wird abgebrochen, begonnene Dateien werden noch fertig …",
+    "printer": "Drucker",
+    "printerProgress": "Fortschritt des Drucks",
+    "printerRemaining": " · noch {{time}}"
   },
   "upload": {
     "dropHere": "Dateien hier ablassen, um sie in die Bibliothek hochzuladen",

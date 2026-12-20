@@ -25,6 +25,9 @@ export interface Job {
   manual: boolean;
   note: string;
   finishedAtUtc: string | null;
+  startedAtUtc: string | null;
+  /** Error code of the printer when the print failed. */
+  errorCode: number | null;
 }
 
 export interface JobList {

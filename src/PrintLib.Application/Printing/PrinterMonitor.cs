@@ -5,7 +5,7 @@ using PrintLib.Domain.Printing;
 namespace PrintLib.Application.Printing;
 
 /// <summary>What the printer says about itself, with all earlier partial reports merged in.</summary>
-public sealed record PrinterState(string GcodeState, string JobName, int Percent);
+public sealed record PrinterState(string GcodeState, string JobName, int Percent, int ErrorCode = 0);
 
 /// <summary>
 /// Turns printer states into job states. A job is only booked automatically after it was seen printing:
@@ -39,6 +39,8 @@ public sealed partial class PrinterMonitor(
                 LogBooked(job.Code, job.ProjectName, 100);
                 break;
             case "FAILED" when job is { Status: PrintJobStatus.Printing }:
+                job.ErrorCode = state.ErrorCode > 0 ? state.ErrorCode : null;
+                job.FinishedAtUtc ??= time.GetUtcNow().UtcDateTime;
                 // The report of a failure may carry a progress of 0; the last one while printing counts.
                 var percent = Math.Max(state.Percent, job.ProgressPercent);
                 if (options.Value.AbortBooking == AbortBooking.Ask || !job.HasPlan)
@@ -69,12 +71,14 @@ public sealed partial class PrinterMonitor(
             var next = Repeat(job, time.GetUtcNow().UtcDateTime);
             next.Status = PrintJobStatus.Printing;
             next.ProgressPercent = percent;
+            next.StartedAtUtc = time.GetUtcNow().UtcDateTime;
             jobs.Add(next);
             return;
         }
 
         job.Status = PrintJobStatus.Printing;
         job.ProgressPercent = percent;
+        job.StartedAtUtc ??= time.GetUtcNow().UtcDateTime;
     }
 
     /// <summary>Another print has started, so the end of these was missed.</summary>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { type Filament, grams } from '../filaments/types';
 import { formatDateTime } from '../i18n/format';
+import { formatError, minutesText } from './printerStatus';
 import { describeWarning, type Job, openLinks } from './types';
 
 /** One print job: how to open it, where the filament comes from and what was booked. */
@@ -55,6 +56,26 @@ export default function JobCard({
         {job.printTimeSeconds !== null &&
           ` · ${t('printing.printTime', { hours: Math.floor(job.printTimeSeconds / 3600), minutes: Math.round((job.printTimeSeconds % 3600) / 60) })}`}
       </p>
+      {job.startedAtUtc && job.finishedAtUtc && (
+        <p>
+          {t('printing.runtime', {
+            time: minutesText(
+              Math.max(
+                1,
+                Math.round(
+                  (Date.parse(job.finishedAtUtc + 'Z') - Date.parse(job.startedAtUtc + 'Z')) /
+                    60000,
+                ),
+              ),
+            ),
+          })}
+          {job.printTimeSeconds !== null &&
+            ` (${t('printing.runtimePlanned', { time: minutesText(Math.round(job.printTimeSeconds / 60)) })})`}
+        </p>
+      )}
+      {(job.errorCode ?? 0) > 0 && (
+        <p className="warning">{t('printing.errorCode', { code: formatError(job.errorCode!) })}</p>
+      )}
       {job.note && <p>{job.note}</p>}
       {job.warning && <p className="warning">{describeWarning(job.warning)}</p>}
       {error && (

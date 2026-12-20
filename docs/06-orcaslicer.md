@@ -74,6 +74,32 @@ PRINT_ABORT_BOOKING=Proportional
 Optional pinnt `BAMBU_CERT_SHA256` das Zertifikat des Druckers. Ohne diesen Wert wird jedes Zertifikat
 akzeptiert, weil der Drucker keines einer öffentlichen Stelle hat.
 
+### Live-Status
+Auf der Seite „Drucke“ steht, solange der Drucker verbunden ist, oben der Bereich **Drucker**. Er zeigt Zustand,
+Auftrag, Fortschritt, Restzeit, Schicht, Temperaturen von Düse und Bett (Ist/Soll), Geschwindigkeit und WLAN-Signal.
+Der Status wird alle 4 Sekunden aktualisiert. Läuft ein Druck, steht sein Fortschritt auch im Overlay unten rechts.
+
+### Filamentwechsler (AMS) und Bestand
+Unter dem Status listet die Lib die Slots des AMS mit Material, Farbe und Füllstand. Zu jedem Slot schlägt sie
+eine Spule aus dem Bestand vor (gleiches Material, ähnlichste Farbe, angebrochene zuerst); die Zuordnung lässt
+sich ändern und gilt im jeweiligen Browser. „Bestand angleichen“ setzt die Restmenge der Spule auf den Füllstand
+des Druckers (Prozent mal Gewicht der vollen Spule) und legt dazu eine Korrekturbuchung an. Der Füllstand ist nur
+bei Spulen mit Etikett bekannt und eine Schätzung; ohne Etikett zeigt der Drucker „unbekannt“.
+
+### Laufzeit und Fehlercode
+Bei Jobs, die der Drucker laufen sah, steht auf der Karte die tatsächliche Laufzeit (zusammen mit der geplanten).
+Bricht ein Druck ab, steht dort der Fehlercode des Druckers, geschrieben wie in der Dokumentation von Bambu Lab
+(zum Beispiel `0500_400C`). Die Lib übersetzt ihn nicht in Klartext.
+
+### Benachrichtigungen
+Endet, scheitert oder pausiert ein Druck, gibt es zwei Wege:
+- **Im Browser:** Auf der Seite „Drucke“ „Browser-Benachrichtigungen einschalten“ wählen. Die Meldung erscheint,
+  solange die Lib in einem Tab geöffnet ist. Ein Druck, der schon vor dem Öffnen der Seite endete, meldet nichts.
+- **Auf das Handy oder an einen Dienst:** `PRINT_NOTIFY_URL` in der `.env` setzen. Die Lib schickt den Text per
+  POST an diese Adresse, zum Beispiel an ein Thema bei ntfy (`https://ntfy.sh/dein-geheimes-thema`, besser am
+  eigenen ntfy-Server). `PRINT_NOTIFY_LANGUAGE` wählt `de` oder `en`. Das funktioniert auch bei geschlossenem
+  Browser. Leer lassen schaltet es aus. Die Meldung enthält den Namen des Projekts; wer das Thema kennt, liest sie mit.
+
 Abgebucht wird nur ein Druck, den die Lib laufen gesehen hat. War sie die ganze Zeit aus, buche auf der
 Seite „Drucke“ von Hand.
 

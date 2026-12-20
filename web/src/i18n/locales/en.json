@@ -291,7 +291,56 @@
       "NeedsReview": "Please check",
       "Reverted": "Reverted"
     },
-    "manual": "by hand"
+    "manual": "by hand",
+    "runtime": "Run time {{time}}",
+    "runtimePlanned": "planned {{time}}",
+    "errorCode": "Error code of the printer: {{code}}",
+    "notifyEnable": "Turn on browser notifications",
+    "notifyOn": "Browser notification when a print ends: on.",
+    "notifyDenied": "Browser notifications are blocked for this site (change it in the browser settings).",
+    "event": {
+      "Finished": "Print finished",
+      "Failed": "Print failed",
+      "Paused": "Print paused"
+    },
+    "panel": {
+      "title": "Printer",
+      "progress": "Progress of the print",
+      "remaining": "{{time}} left",
+      "layer": "Layer {{layer}} of {{total}}",
+      "error": "Error {{code}}",
+      "nozzle": "Nozzle",
+      "bed": "Bed",
+      "speed": "Speed",
+      "wifi": "Wi-Fi signal",
+      "speedLevel": {
+        "1": "silent",
+        "2": "standard",
+        "3": "sport",
+        "4": "ludicrous"
+      },
+      "state": {
+        "IDLE": "Ready",
+        "PREPARE": "Preparing",
+        "SLICING": "Preparing",
+        "RUNNING": "Printing",
+        "PAUSE": "Paused",
+        "FINISH": "Finished",
+        "FAILED": "Failed"
+      },
+      "ams": "Filament changer (AMS)",
+      "slot": "Slot",
+      "fill": "Fill level",
+      "active": "in use",
+      "unknownFill": "unknown",
+      "spoolFor": "Spool for slot {{slot}}",
+      "compare": "According to the printer",
+      "printerSays": "≈ {{grams}}",
+      "adjust": "Adjust stock",
+      "adjusted": "Stock of the spool set to {{grams}}.",
+      "reason": "Adjusted to the fill level of the printer ({{percent}} %)",
+      "amsHint": "The assignment only applies in this browser. The fill level is only known for spools with a tag and is an estimate."
+    }
   },
   "activity": {
     "preview": "Preview",
@@ -302,7 +351,10 @@
     "failures": " {{count, number}} errors",
     "importProgress": "Import progress",
     "thumbnails": "Preview images: {{count, number}} to go",
-    "stopping": "stopping, files already started are being finished …"
+    "stopping": "stopping, files already started are being finished …",
+    "printer": "Printer",
+    "printerProgress": "Progress of the print",
+    "printerRemaining": " · {{time}} left"
   },
   "upload": {
     "dropHere": "Drop files here to upload them to the library",

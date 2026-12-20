@@ -35,7 +35,12 @@ public sealed class PrinterConnection : IPrinterConnection
 
 /// <summary>Watches the printer and books finished prints.</summary>
 internal sealed partial class BambuWorker(
-    IOptions<BambuOptions> options, PrinterConnection connection, IServiceScopeFactory scopes, ILogger<BambuWorker> logger)
+    IOptions<BambuOptions> options,
+    PrinterConnection connection,
+    PrinterStatusStore store,
+    IPrintNotifier notifier,
+    IServiceScopeFactory scopes,
+    ILogger<BambuWorker> logger)
     : BackgroundService
 {
     private static readonly TimeSpan Retry = TimeSpan.FromSeconds(30);
@@ -67,6 +72,7 @@ internal sealed partial class BambuWorker(
 #pragma warning restore CA1031
 
             connection.IsConnected = false;
+            store.Clear();
             await Task.Delay(Retry, stoppingToken);
         }
     }
@@ -75,13 +81,32 @@ internal sealed partial class BambuWorker(
     {
         var report = new BambuReport();
         // The handler only queues; states are processed one after the other.
-        var states = Channel.CreateUnbounded<PrinterState>();
+        var states = Channel.CreateUnbounded<Update>();
+        string? previous = null;
         using var client = new MqttClientFactory().CreateMqttClient();
         client.ApplicationMessageReceivedAsync += message =>
         {
-            if (report.Apply(System.Buffers.BuffersExtensions.ToArray(message.ApplicationMessage.Payload)) is { } state)
+            var state = report.Apply(System.Buffers.BuffersExtensions.ToArray(message.ApplicationMessage.Payload));
+            var status = report.Status;
+            if (status.GcodeState.Length > 0)
             {
-                states.Writer.TryWrite(state);
+                store.Publish(status);
+            }
+
+            PrintEvent? printEvent = null;
+            if (status.GcodeState.Length > 0)
+            {
+                if (PrintEvents.Detect(previous, status.GcodeState) is { } kind)
+                {
+                    printEvent = store.Record(kind, status.JobName, status.ErrorCode);
+                }
+
+                previous = status.GcodeState;
+            }
+
+            if (state is not null || printEvent is not null)
+            {
+                states.Writer.TryWrite(new Update(state, printEvent));
             }
 
             return Task.CompletedTask;
@@ -108,12 +133,21 @@ internal sealed partial class BambuWorker(
         connection.IsConnected = true;
         LogConnected(printer.Host);
 
-        await foreach (var state in states.Reader.ReadAllAsync(stoppingToken))
+        await foreach (var update in states.Reader.ReadAllAsync(stoppingToken))
         {
+            var state = update.State ?? new PrinterState(string.Empty, string.Empty, 0);
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<PrinterMonitor>().HandleAsync(state, stoppingToken);
+                if (update.State is not null)
+                {
+                    await using var scope = scopes.CreateAsyncScope();
+                    await scope.ServiceProvider.GetRequiredService<PrinterMonitor>().HandleAsync(update.State, stoppingToken);
+                }
+
+                if (update.Event is not null)
+                {
+                    await notifier.NotifyAsync(update.Event, stoppingToken);
+                }
             }
 #pragma warning disable CA1031 // A failed booking must not end the watching; the job stays unbooked.
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -123,6 +157,8 @@ internal sealed partial class BambuWorker(
 #pragma warning restore CA1031
         }
     }
+
+    private sealed record Update(PrinterState? State, PrintEvent? Event);
 
     private static bool IsAccepted(BambuOptions printer, X509Certificate certificate) =>
         printer.CertificateSha256.Length == 0

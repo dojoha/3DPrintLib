@@ -14,15 +14,18 @@ public sealed record PrintJobSlotDto(
 
 public sealed record PrintJobDto(
     Guid Id, Guid? FileId, string ProjectName, PrintJobStatus Status, DateTime CreatedAtUtc, int? PrintTimeSeconds,
-    int ProgressPercent, string Warning, IReadOnlyList<PrintJobSlotDto> Slots, string? DownloadPath, bool Manual = false, string Note = "", DateTime? FinishedAtUtc = null)
+    int ProgressPercent, string Warning, IReadOnlyList<PrintJobSlotDto> Slots, string? DownloadPath, bool Manual = false, string Note = "", DateTime? FinishedAtUtc = null,
+    DateTime? StartedAtUtc = null, int? ErrorCode = null)
 {
     public static PrintJobDto From(PrintJob job, string? downloadPath = null) => new(
         job.Id, job.FileId, job.ProjectName, job.Status, job.CreatedAtUtc, job.PrintTimeSeconds, job.ProgressPercent,
         job.Warning,
         [.. job.Slots.OrderBy(s => s.Slot).Select(s => new PrintJobSlotDto(
             s.Slot, s.Material, s.ColorHex, s.SpoolId, s.PlannedGrams, s.BookedGrams))],
-        downloadPath, job.Manual, job.Note, job.FinishedAtUtc);
+        downloadPath, job.Manual, job.Note, job.FinishedAtUtc, job.StartedAtUtc, job.ErrorCode);
 }
+
+public sealed record PrinterStatusDto(bool Configured, bool Connected, PrinterStatus? Status);
 
 public sealed record PrintJobList(bool PrinterConfigured, bool PrinterConnected, IReadOnlyList<PrintJobDto> Jobs);
 
@@ -39,6 +42,7 @@ public sealed class PrintingController(
     PrintJobService printing,
     ICurrentUser currentUser,
     IPrinterConnection printer,
+    PrinterStatusStore printerStatus,
     IFileStorage storage,
     IDataProtectionProvider protection) : ControllerBase
 {
@@ -61,6 +65,9 @@ public sealed class PrintingController(
         printer.IsConfigured,
         printer.IsConnected,
         [.. (await printing.ListAsync(currentUser.Id, cancellationToken)).Select(j => PrintJobDto.From(j, DownloadPath(j)))]);
+
+    [HttpGet("printer/status")]
+    public PrinterStatusDto Status() => new(printer.IsConfigured, printer.IsConnected, printerStatus.Status);
 
     [HttpPut("print-jobs/{id:guid}/slots/{slot:int}")]
     public async Task<IActionResult> Assign(Guid id, int slot, AssignSpoolRequest request, CancellationToken cancellationToken)

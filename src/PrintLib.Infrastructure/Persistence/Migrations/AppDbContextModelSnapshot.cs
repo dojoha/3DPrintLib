@@ -657,6 +657,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("ErrorCode")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("FileId")
                         .HasColumnType("char(36)");
 
@@ -686,6 +689,9 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(200)");
 
                     b.Property<DateTime?>("SlicedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("StartedAtUtc")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Status")

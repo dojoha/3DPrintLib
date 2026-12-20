@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { PrinterEvent } from '../printing/notify';
 
 export interface Activity {
   import: {
@@ -13,6 +14,13 @@ export interface Activity {
     failed: number;
   } | null;
   pendingThumbnails: number;
+  printer?: {
+    state: string;
+    jobName: string;
+    percent: number;
+    remainingMinutes: number | null;
+  } | null;
+  printerEvent?: PrinterEvent | null;
 }
 
 export interface ActivityState {
@@ -26,4 +34,5 @@ export const ActivityContext = createContext<ActivityState>({ activity: null, ch
 export const useActivity = () => useContext(ActivityContext);
 
 export const activityVisible = (activity: Activity | null) =>
-  activity !== null && (activity.import !== null || activity.pendingThumbnails > 0);
+  activity !== null &&
+  (activity.import !== null || activity.pendingThumbnails > 0 || !!activity.printer);

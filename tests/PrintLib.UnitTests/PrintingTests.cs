@@ -68,6 +68,34 @@ public sealed class PrintingTests
     }
 
     [Fact]
+    public async Task NotesWhenAPrintStartedAndEnded()
+    {
+        var job = Job();
+
+        await Printer("RUNNING", 10);
+        var started = job.StartedAtUtc;
+        await Printer("RUNNING", 50);
+        await Printer("FINISH", 100);
+
+        started.Should().NotBeNull();
+        job.StartedAtUtc.Should().Be(started);
+        job.FinishedAtUtc.Should().BeOnOrAfter(started!.Value);
+        job.ErrorCode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task KeepsTheErrorCodeOfAFailedPrint()
+    {
+        var job = Job();
+
+        await Printer("RUNNING", 30);
+        await Monitor.HandleAsync(new PrinterState("FAILED", "PL-0A1B2C3D_Halter_PLA_1h", 30, 83902476), Token);
+
+        job.Status.Should().Be(PrintJobStatus.Aborted);
+        job.ErrorCode.Should().Be(83902476);
+    }
+
+    [Fact]
     public async Task AnOldFinishDoesNotBookAJobThatWasNeverSeenPrinting()
     {
         var job = Job();
