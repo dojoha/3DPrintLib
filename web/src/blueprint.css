@@ -978,11 +978,11 @@ textarea {
   max-height: 10rem;
 }
 
-/* Overview of the projects: the gap between two rows is half a row. */
+/* Overview of the projects: the gap between two rows is a quarter of a row. */
 .project-list {
   --row: 2.75rem;
   border-collapse: separate;
-  border-spacing: 0 calc(var(--row) * 0.5);
+  border-spacing: 0 calc(var(--row) * 0.25);
   background: transparent;
 }
 
@@ -992,7 +992,6 @@ textarea {
   padding: 0 0.75rem;
   text-align: left;
   border: 0;
-  border-block: 1px solid var(--line);
   background: var(--paper-deep);
 }
 
