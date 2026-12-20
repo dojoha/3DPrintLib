@@ -789,7 +789,8 @@
       "ink": "Text",
       "inkSoft": "Text, gedämpft",
       "line": "Linien und Rahmen",
-      "accent": "Akzent und Links",
+      "accent": "Akzent",
+      "link": "Links (Textverweise)",
       "mark": "Markierung und Fokus"
     },
     "importTitle": "Theme importieren",

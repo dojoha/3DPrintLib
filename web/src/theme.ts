@@ -9,6 +9,7 @@ export const colorKeys = [
   'inkSoft',
   'line',
   'accent',
+  'link',
   'mark',
 ] as const;
 export type ColorKey = (typeof colorKeys)[number];
@@ -35,6 +36,7 @@ export const builtInThemes: Theme[] = [
       inkSoft: '#b5d3ee',
       line: '#bee0ff',
       accent: '#7fe0ff',
+      link: '#7fe0ff',
       mark: '#ffd479',
     },
   },
@@ -50,6 +52,7 @@ export const builtInThemes: Theme[] = [
       inkSoft: '#3b5878',
       line: '#4a6d94',
       accent: '#0a5f9e',
+      link: '#0a5f9e',
       mark: '#b05a00',
     },
   },
@@ -65,7 +68,24 @@ export const builtInThemes: Theme[] = [
       inkSoft: '#b3b6ba',
       line: '#9aa0a6',
       accent: '#6cc4ff',
+      link: '#6cc4ff',
       mark: '#ffd479',
+    },
+  },
+  {
+    id: 'beige',
+    name: 'Bauplan Beige',
+    scheme: 'light',
+    grid: true,
+    colors: {
+      paper: '#efe6d2',
+      paperDeep: '#f8f2e4',
+      ink: '#241b12',
+      inkSoft: '#5e4e3a',
+      line: '#8a7656',
+      accent: '#9a3b12',
+      link: '#1b3f73',
+      mark: '#8a5a00',
     },
   },
   {
@@ -80,6 +100,7 @@ export const builtInThemes: Theme[] = [
       inkSoft: '#f0f0f0',
       line: '#ffffff',
       accent: '#ffff00',
+      link: '#ffff00',
       mark: '#00ffff',
     },
   },
@@ -105,7 +126,8 @@ function isTheme(value: unknown): value is Theme {
     typeof theme.grid === 'boolean' &&
     typeof theme.colors === 'object' &&
     theme.colors !== null &&
-    colorKeys.every((key) => hex.test(theme.colors?.[key] ?? ''))
+    colorKeys.every((key) => key === 'link' || hex.test(theme.colors?.[key] ?? '')) &&
+    (theme.colors?.link === undefined || hex.test(theme.colors.link))
   );
 }
 
@@ -117,10 +139,9 @@ export function parseTheme(value: unknown): Theme | null {
         name: value.name.trim().slice(0, 60) || 'Theme',
         scheme: value.scheme,
         grid: value.grid,
-        colors: Object.fromEntries(colorKeys.map((key) => [key, value.colors[key]])) as Record<
-          ColorKey,
-          string
-        >,
+        colors: Object.fromEntries(
+          colorKeys.map((key) => [key, value.colors[key] ?? value.colors.accent]),
+        ) as Record<ColorKey, string>,
       }
     : null;
 }
@@ -157,6 +178,7 @@ const variables: Record<ColorKey, string> = {
   inkSoft: '--ink-soft',
   line: '',
   accent: '--accent',
+  link: '--link',
   mark: '--mark',
 };
 

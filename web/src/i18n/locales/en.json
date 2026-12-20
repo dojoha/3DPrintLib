@@ -789,7 +789,8 @@
       "ink": "Text",
       "inkSoft": "Text, muted",
       "line": "Lines and borders",
-      "accent": "Accent and links",
+      "accent": "Accent",
+      "link": "Links (text links)",
       "mark": "Highlight and focus"
     },
     "importTitle": "Import a theme",

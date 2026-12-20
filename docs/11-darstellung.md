@@ -2,7 +2,7 @@
 
 Unter **Einstellungen → Darstellung** lässt sich das Aussehen der Oberfläche wählen und verwalten.
 
-- **Mitgeliefert:** Blueprint (Standard), Tageslicht (hell), Graphit (dunkel, ohne Gitter) und Hoher Kontrast.
+- **Mitgeliefert:** Blueprint (Standard), Tageslicht (hell), Graphit (dunkel, ohne Gitter), Bauplan Beige (hell, Papier und Tinte) und Hoher Kontrast.
 - **Wechseln:** „Verwenden“ übernimmt das Theme sofort, ohne Neuladen.
 - **Eigenes Theme:** „Eigenes Theme anlegen“ startet mit einer Kopie des aktiven Themes. Einstellbar sind Name, Grundhelligkeit (hell/dunkel, für Eingabefelder und Scrollleisten des Browsers), das Zeichengitter und sieben Farben (Hintergrund, Flächen und Reiter, Text, gedämpfter Text, Linien, Akzent, Markierung). Während der Bearbeitung ist die Vorschau live; „Abbrechen“ stellt das vorherige Aussehen wieder her.
 - **Duplizieren, Bearbeiten, Löschen:** Mitgelieferte Themes bleiben unverändert, sie lassen sich nur duplizieren.
