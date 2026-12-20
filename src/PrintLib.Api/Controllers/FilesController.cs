@@ -170,13 +170,20 @@ public sealed class FilesController(
         await DetailAsync(await library.SetMarksAsync(id, request, cancellationToken), cancellationToken);
 
     [HttpGet("{id:guid}/prints")]
-    public async Task<IEnumerable<PrintJobDto>> Prints(Guid id, CancellationToken cancellationToken) =>
-        (await history.ListAsync(id, cancellationToken)).Select(j => PrintJobDto.From(j));
+    public async Task<IEnumerable<PrintEntryDto>> Prints(Guid id, CancellationToken cancellationToken) =>
+        (await history.ListAsync(id, cancellationToken)).Select(PrintEntryDto.From);
 
-    /// <summary>A print that did not go through the slicer helper, entered by hand.</summary>
+    /// <summary>A print of the model, entered by hand.</summary>
     [HttpPost("{id:guid}/prints")]
-    public async Task<PrintJobDto> LogPrint(Guid id, LogPrintDto request, CancellationToken cancellationToken) =>
-        PrintJobDto.From(await history.LogAsync(id, new LogPrintRequest(request.Succeeded, request.Note, request.Date), cancellationToken));
+    public async Task<PrintEntryDto> LogPrint(Guid id, LogPrintDto request, CancellationToken cancellationToken) =>
+        PrintEntryDto.From(await history.LogAsync(id, new LogPrintRequest(request.Succeeded, request.Note, request.Date), cancellationToken));
+
+    [HttpDelete("prints/{printId:guid}")]
+    public async Task<IActionResult> DeletePrint(Guid printId, CancellationToken cancellationToken)
+    {
+        await history.DeleteAsync(printId, cancellationToken);
+        return NoContent();
+    }
 
     [HttpGet("{id:guid}/photos")]
     public async Task<IEnumerable<FilePhotoDto>> Photos(Guid id, CancellationToken cancellationToken) =>

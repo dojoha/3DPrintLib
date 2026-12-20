@@ -43,19 +43,3 @@ it('appears with running work, can be folded, and disappears when it is done', a
   rerender(show({ import: null, pendingThumbnails: 0 }));
   expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
 });
-
-it('shows a running print of the printer and hides when it is over', () => {
-  const printing: Activity = {
-    import: null,
-    pendingThumbnails: 0,
-    printer: { state: 'RUNNING', jobName: 'PL-0A1B2C3D_Halter', percent: 42, remainingMinutes: 75 },
-  };
-  const { rerender } = render(show(printing));
-
-  expect(screen.getByText(/Drucker: Halter/)).toBeInTheDocument();
-  expect(screen.getByText(/42 %/)).toBeInTheDocument();
-  expect(screen.getByText(/noch 1 h 15 min/)).toBeInTheDocument();
-
-  rerender(show({ import: null, pendingThumbnails: 0, printer: null }));
-  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
-});

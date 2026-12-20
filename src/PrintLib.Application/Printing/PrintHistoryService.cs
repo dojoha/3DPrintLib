@@ -22,7 +22,7 @@ public sealed class LogPrintValidator : AbstractValidator<LogPrintRequest>
     }
 }
 
-/// <summary>The prints of a model: the ones of the slicer and the ones entered by hand.</summary>
+/// <summary>The prints of a model, as the user entered them.</summary>
 public sealed class PrintHistoryService(
     IPrintJobRepository jobs,
     ILibraryRepository library,
@@ -60,7 +60,7 @@ public sealed class PrintHistoryService(
         return await jobs.ListByFileAsync(Owner, fileId, ListedPrints, cancellationToken);
     }
 
-    /// <summary>"Printed it": for prints that did not go through the slicer helper. Nothing is booked.</summary>
+    /// <summary>"Printed it": notes a print of the model. The stock of filament is not touched.</summary>
     public async Task<PrintJob> LogAsync(Guid fileId, LogPrintRequest request, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
@@ -79,17 +79,22 @@ public sealed class PrintHistoryService(
             OwnerId = Owner,
             FileId = file.Id,
             ProjectName = file.Name,
-            Code = JobCode.Create(),
             Status = request.Succeeded ? PrintJobStatus.Printed : PrintJobStatus.Aborted,
             CreatedAtUtc = at,
             FinishedAtUtc = at,
-            ProgressPercent = request.Succeeded ? 100 : 0,
-            Manual = true,
             Note = request.Note?.Trim() ?? string.Empty,
         };
         jobs.Add(job);
         await jobs.SaveAsync(cancellationToken);
         return job;
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        jobs.Remove(
+            await jobs.FindAsync(Owner, id, cancellationToken)
+            ?? throw new AppException(ErrorKind.NotFound, "printNotFound", "Der Eintrag wurde nicht gefunden."));
+        await jobs.SaveAsync(cancellationToken);
     }
 
     private async Task<Domain.Library.LibraryFile> EnsureFileAsync(Guid fileId, CancellationToken cancellationToken) =>

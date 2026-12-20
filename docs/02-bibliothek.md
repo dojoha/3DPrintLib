@@ -24,12 +24,12 @@ Auf der Seite eines Modells (Reiter **Modell**) stehen drei Markierungen, die so
 
 Der Reiter **Verlauf und Fotos** zeigt:
 
-- den **Druckverlauf**: Drucke, die über OrcaSlicer und den PrintLib-Helfer liefen (siehe [06-orcaslicer.md](06-orcaslicer.md)), und Drucke, die du **von Hand** mit „Vermerken“ einträgst (hat geklappt oder Fehldruck, Datum, Notiz). Von Hand vermerkte Drucke buchen kein Filament. Ein Eintrag lässt sich löschen. Gezählt werden nur gelungene Drucke; Fehldrucke stehen daneben.
+- den **Druckverlauf**: Drucke, die du mit „Vermerken“ einträgst (hat geklappt oder Fehldruck, Datum, Notiz). Sie buchen kein Filament. Ein Eintrag lässt sich löschen. Gezählt werden nur gelungene Drucke; Fehldrucke stehen daneben.
 - die **Fotos vom Druck**: bis zu 12 je Modell. Bilder werden im Browser auf höchstens 1280 Pixel verkleinert und als JPEG in der **Datenbank** gespeichert, sind also in der automatischen Sicherung enthalten (siehe [09-installation.md](09-installation.md)). Ein Klick öffnet das Foto groß.
 
 In der Liste zeigt jede Kachel Favorit, Merkliste, Stand, Zahl der Drucke und Fotos. Die Filter **Stand**, **Favoriten**, **Merkliste** und **Noch nie gedruckt** grenzen die Liste ein und lassen sich mit Suche, Kategorie und Tags kombinieren.
 
-Der Verlauf gehört zum Eintrag des Modells. Wird der Eintrag entfernt, verschwinden Fotos und Markierungen mit; die Druckjobs bleiben unter „Drucke“ stehen.
+Der Verlauf gehört zum Eintrag des Modells. Wird der Eintrag entfernt, verschwinden Fotos und Markierungen mit.
 
 ## Angaben aus G-Code
 Beim Einlesen werden nur Anfang und Ende der Datei gelesen (dort schreiben OrcaSlicer, Bambu Studio, PrusaSlicer und Cura ihre Werte hin), große Dateien bleiben also schnell. Übernommen werden, soweit vorhanden: Slicer, **Druckzeit**, **Filamentverbrauch** (Summe aller Filamente), Schichtzahl, Höhe sowie die Druckeinstellungen (Schichthöhe, Füllung, Stützen, Düse, Wandlinien, **Material**, Drucker). Was die Datei nicht angibt, bleibt leer. Die Druckzeit eines geslicten 3MF wird ebenfalls übernommen.
@@ -66,7 +66,7 @@ Auf der Modellseite (Reiter **Modell**, ganz unten) erzeugt „Link erstellen“
 | Format | Daten |
 |---|---|
 | STL (binär, ASCII) | Dreiecke, Abmessungen (Einheit mm angenommen), Größe |
-| G-Code (.gcode) | Größe und die **Kommentare des Slicers** (siehe unten); keine Vorschau (stilisiertes Druckersymbol), kein Slicer-Öffnen. In Projekten bleibt G-Code eine normale Projektdatei |
+| G-Code (.gcode) | Größe und die **Kommentare des Slicers** (siehe unten); keine Vorschau (stilisiertes Druckersymbol). In Projekten bleibt G-Code eine normale Projektdatei |
 | 3MF | Dreiecke, Abmessungen aller Objekte auf den Platten, Modell-Metadaten, Vorschaubild |
 | 3MF aus Bambu Studio / OrcaSlicer | zusätzlich Schichthöhe, Infill, Stützen, Düse, Wandlinien, Material, Drucker, Druckzeit und Gewicht (falls gesliced) |
 

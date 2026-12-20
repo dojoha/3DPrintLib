@@ -14,7 +14,7 @@ Der Server schickt bei Fehlern einen Code mit Werten (`code`, `args` im Problem-
 
 - Prüfregeln (`NotEmptyValidator`, `MaximumLengthValidator`, `maxTags` …),
 - Fehler beim Lesen von Modellen (`stlInvalid`, `threeMfBroken` …), die in anderen Meldungen als Grund eingebettet sind,
-- Meldungen zu Importläufen und Warnungen von Druckjobs. Warnungen stehen als JSON-Liste in der Datenbank; ältere Einträge mit Klartext werden unverändert angezeigt.
+- Meldungen zu Importläufen.
 
 Neue Fehler im Code: `new AppException(ErrorKind.…, "code", "Deutscher Text", new { wert })` und den Code in beiden Sprachdateien unter `errors` eintragen.
 

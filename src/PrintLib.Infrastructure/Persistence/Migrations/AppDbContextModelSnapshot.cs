@@ -649,25 +649,14 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("varchar(32)");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
-
-                    b.Property<int?>("ErrorCode")
-                        .HasColumnType("int");
 
                     b.Property<Guid?>("FileId")
                         .HasColumnType("char(36)");
 
                     b.Property<DateTime?>("FinishedAtUtc")
                         .HasColumnType("datetime(6)");
-
-                    b.Property<bool>("Manual")
-                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Note")
                         .IsRequired()
@@ -677,40 +666,17 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("char(36)");
 
-                    b.Property<int?>("PrintTimeSeconds")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProgressPercent")
-                        .HasColumnType("int");
-
                     b.Property<string>("ProjectName")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
-
-                    b.Property<DateTime?>("SlicedAtUtc")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<DateTime?>("StartedAtUtc")
-                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)");
 
-                    b.Property<Guid>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("char(36)");
-
-                    b.Property<string>("Warning")
-                        .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("varchar(2000)");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("Code");
 
                     b.HasIndex("FileId");
 
@@ -719,72 +685,6 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.HasIndex("OwnerId", "CreatedAtUtc");
 
                     b.ToTable("PrintJobs");
-                });
-
-            modelBuilder.Entity("PrintLib.Domain.Printing.PrintJobSlot", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("char(36)");
-
-                    b.Property<decimal>("BookedGrams")
-                        .HasPrecision(9, 1)
-                        .HasColumnType("decimal(9,1)");
-
-                    b.Property<string>("ColorHex")
-                        .IsRequired()
-                        .HasMaxLength(9)
-                        .HasColumnType("varchar(9)");
-
-                    b.Property<Guid>("JobId")
-                        .HasColumnType("char(36)");
-
-                    b.Property<string>("Material")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
-
-                    b.Property<decimal?>("PlannedGrams")
-                        .HasPrecision(9, 2)
-                        .HasColumnType("decimal(9,2)");
-
-                    b.Property<decimal?>("PlannedMillimetres")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
-
-                    b.Property<int>("Slot")
-                        .HasColumnType("int");
-
-                    b.Property<Guid?>("SpoolId")
-                        .HasColumnType("char(36)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("JobId");
-
-                    b.HasIndex("SpoolId");
-
-                    b.ToTable("PrintJobSlots");
-                });
-
-            modelBuilder.Entity("PrintLib.Domain.Printing.SlicerToken", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("char(36)");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("varchar(64)");
-
-                    b.HasKey("UserId");
-
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
-
-                    b.ToTable("SlicerTokens");
                 });
 
             modelBuilder.Entity("PrintLib.Domain.Projects.Project", b =>
@@ -1226,29 +1126,6 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PrintLib.Domain.Printing.PrintJobSlot", b =>
-                {
-                    b.HasOne("PrintLib.Domain.Printing.PrintJob", null)
-                        .WithMany("Slots")
-                        .HasForeignKey("JobId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PrintLib.Domain.Filaments.Spool", null)
-                        .WithMany()
-                        .HasForeignKey("SpoolId")
-                        .OnDelete(DeleteBehavior.SetNull);
-                });
-
-            modelBuilder.Entity("PrintLib.Domain.Printing.SlicerToken", b =>
-                {
-                    b.HasOne("PrintLib.Infrastructure.Identity.AppUser", null)
-                        .WithOne()
-                        .HasForeignKey("PrintLib.Domain.Printing.SlicerToken", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("PrintLib.Domain.Projects.Project", b =>
                 {
                     b.HasOne("PrintLib.Domain.Library.Category", "Category")
@@ -1310,11 +1187,6 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PrintLib.Domain.Filaments.Filament", b =>
                 {
                     b.Navigation("Spools");
-                });
-
-            modelBuilder.Entity("PrintLib.Domain.Printing.PrintJob", b =>
-                {
-                    b.Navigation("Slots");
                 });
 #pragma warning restore 612, 618
         }

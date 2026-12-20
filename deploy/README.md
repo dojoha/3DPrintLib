@@ -9,7 +9,7 @@ unzip printlib-<version>.zip -d printlib && cd printlib
 
 Das Skript fragt nach der Admin-E-Mail und der Adresse, erzeugt `.env` mit zufälligen Passwörtern, lädt das Image und startet die Dienste. Danach ist die Oberfläche unter der angegebenen Adresse (Standard `http://<IP-des-Hosts>:8080`) erreichbar.
 
-Weitere Einstellungen (SMTP, Registrierung, Reverse-Proxy, Bibliothekspfad, Bambu-Drucker …) stehen in `.env`; jede Zeile ist dort erklärt. Nach einer Änderung: `docker compose up -d`.
+Weitere Einstellungen (SMTP, Registrierung, Reverse-Proxy, Bibliothekspfad …) stehen in `.env`; jede Zeile ist dort erklärt. Nach einer Änderung: `docker compose up -d`.
 
 ## Aktualisieren
 

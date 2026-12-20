@@ -22,4 +22,3 @@ PrintLib.Api ──► PrintLib.Application ──► PrintLib.Domain
 - Ein späterer MCP-Server nutzt `Application` und `Infrastructure` und dupliziert keine Logik.
   Services lesen den aktuellen Benutzer deshalb über eine Schnittstelle, nicht aus dem `HttpContext`.
 - Neue Dateiformate sind zusätzliche `IModelFileParser`-Implementierungen in der DI-Registrierung.
-- "In Slicer öffnen" wird später ein eigener Dienst mit Schnittstelle in `Application`.

@@ -317,13 +317,12 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         detail.PrintCount.Should().Be(1);
         detail.FailedCount.Should().Be(1);
         detail.LastPrintedAtUtc.Should().Be(new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc));
-        var prints = (await client.GetFromJsonAsync<PrintJobDto[]>($"{address}/prints", Json, Ct))!;
+        var prints = (await client.GetFromJsonAsync<PrintEntryDto[]>($"{address}/prints", Json, Ct))!;
         prints.Should().HaveCount(2);
-        prints.Should().OnlyContain(p => p.Manual);
         prints.Should().Contain(p => p.Note == "PETG, 0.2 mm");
 
-        (await client.DeleteAsync(new Uri($"/api/print-jobs/{prints[0].Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await client.GetFromJsonAsync<PrintJobDto[]>($"{address}/prints", Json, Ct))!.Should().ContainSingle();
+        (await client.DeleteAsync(new Uri($"/api/files/prints/{prints[0].Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.GetFromJsonAsync<PrintEntryDto[]>($"{address}/prints", Json, Ct))!.Should().ContainSingle();
     }
 
     [Fact]

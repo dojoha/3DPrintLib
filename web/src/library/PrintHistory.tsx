@@ -1,23 +1,30 @@
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
-import { grams } from '../filaments/types';
 import { formatDateTime } from '../i18n/format';
-import { type Job } from '../printing/types';
+
+/** One print of the model as the server lists it. */
+interface PrintEntry {
+  id: string;
+  status: 'Printed' | 'Aborted';
+  createdAtUtc: string;
+  finishedAtUtc: string | null;
+  note: string;
+}
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** The prints of one model: those of the slicer helper and those entered by hand. */
+/** The prints of one model, entered by hand. */
 export default function PrintHistory({ fileId }: { fileId: string }) {
   const { t } = useTranslation();
-  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [jobs, setJobs] = useState<PrintEntry[] | null>(null);
   const [error, setError] = useState('');
   const [succeeded, setSucceeded] = useState(true);
   const [date, setDate] = useState(today);
   const [note, setNote] = useState('');
 
   const load = useCallback(() => {
-    api<Job[]>('GET', `/api/files/${fileId}/prints`)
+    api<PrintEntry[]>('GET', `/api/files/${fileId}/prints`)
       .then(setJobs)
       .catch((e: Error) => setError(e.message));
   }, [fileId]);
@@ -41,11 +48,11 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
     }
   }
 
-  async function remove(job: Job) {
+  async function remove(job: PrintEntry) {
     if (!window.confirm(t('file.confirmDeletePrint'))) return;
     setError('');
     try {
-      await api('DELETE', `/api/print-jobs/${job.id}`);
+      await api('DELETE', `/api/files/prints/${job.id}`);
       load();
     } catch (e) {
       setError((e as Error).message);
@@ -83,11 +90,8 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
           {jobs.map((job) => (
             <li key={job.id}>
               <span>
-                <strong>{t(`printing.status.${job.status}`)}</strong> ·{' '}
+                <strong>{t(`file.printStatus.${job.status}`)}</strong> ·{' '}
                 {formatDateTime(job.finishedAtUtc ?? job.createdAtUtc)}
-                {job.manual && ` · ${t('file.manualPrint')}`}
-                {job.slots.some((s) => s.bookedGrams > 0) &&
-                  ` · ${grams(job.slots.reduce((sum, s) => sum + s.bookedGrams, 0))}`}
               </span>
               {job.note && <span className="note">{job.note}</span>}
               <button type="button" onClick={() => void remove(job)}>

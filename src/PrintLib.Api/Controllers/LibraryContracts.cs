@@ -1,6 +1,7 @@
 using PrintLib.Application.Library;
 using PrintLib.Application.Printing;
 using PrintLib.Domain.Library;
+using PrintLib.Domain.Printing;
 
 namespace PrintLib.Api.Controllers;
 
@@ -42,6 +43,12 @@ public sealed record FileDto(
 public sealed record FilePhotoDto(Guid Id, DateTime CreatedAtUtc);
 
 public sealed record LogPrintDto(bool Succeeded, string? Note, DateOnly? Date);
+
+/// <summary>One entry of the history of prints of a model.</summary>
+public sealed record PrintEntryDto(Guid Id, PrintJobStatus Status, DateTime CreatedAtUtc, DateTime? FinishedAtUtc, string Note)
+{
+    public static PrintEntryDto From(PrintJob job) => new(job.Id, job.Status, job.CreatedAtUtc, job.FinishedAtUtc, job.Note);
+}
 
 public sealed record FileDetailDto(
     FileDto File,

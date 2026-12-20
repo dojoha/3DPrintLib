@@ -48,16 +48,6 @@
     "categoryNotFound": "Category not found.",
     "belongsToProject": "This file belongs to a project and is managed there.",
     "extensionChange": "The file extension cannot change.",
-    "orcaOnly3mf": "Opening in OrcaSlicer only works with 3MF projects.",
-    "jobBooked": "The job is booked. Undo the booking first.",
-    "jobAlreadyBooked": "The job is already booked.",
-    "jobNotFound": "Print job not found.",
-    "jobChanged": "The print job was changed at the same time. Please reload.",
-    "slotUnknown": "This slot does not exist.",
-    "shareRange": "The share must be between 0 and 100.",
-    "noUsage": "No consumption has been reported for this job yet.",
-    "reportInvalid": "The report is invalid.",
-    "noJobMatches": "No print job matches '{{name}}'.",
     "projectNotFound": "Project not found.",
     "projectNameTaken": "A project with this name already exists.",
     "coverInvalid": "The cover image must be a file of the project.",
@@ -137,7 +127,8 @@
     "versionLabelTooLong": "The label may have at most {{max}} characters.",
     "shareNotFound": "This link is not valid (any more).",
     "shareDays": "The validity must be between 1 and {{max}} days.",
-    "tooManyShares": "At most {{max}} links per model."
+    "tooManyShares": "At most {{max}} links per model.",
+    "printNotFound": "The entry was not found."
   },
   "common": {
     "language": "Language",
@@ -170,7 +161,6 @@
     "projects": "Projects",
     "filaments": "Filaments",
     "import": "Import",
-    "prints": "Prints",
     "settings": "Settings",
     "users": "Users",
     "signOut": "Sign out"
@@ -226,7 +216,6 @@
     "categories": "Categories",
     "tags": "Tags",
     "account": "Account",
-    "orca": "OrcaSlicer",
     "themes": "Appearance"
   },
   "categories": {
@@ -250,98 +239,6 @@
     "rename": "Rename",
     "suggestions": "Suggestions:"
   },
-  "slicer": {
-    "title": "OrcaSlicer connection",
-    "intro": "The helper on your PC reports the consumption with this token. A new token invalidates the old one.",
-    "newToken": "Create new token",
-    "copyHint": "Content for printlib-orca.json (copy it now, it will not be shown again):"
-  },
-  "printing": {
-    "title": "Prints",
-    "openInOrca": "Open in OrcaSlicer",
-    "allPrints": "All prints",
-    "printer": "Printer:",
-    "printerNone": "not set up",
-    "printerConnected": "connected",
-    "printerUnreachable": "not reachable",
-    "noPrints": "No prints yet. Open a 3MF project in OrcaSlicer from the library.",
-    "job": "Print job {{name}}",
-    "printTime": "Print time {{hours}} h {{minutes}} min",
-    "openHelper": "open with the PrintLib helper",
-    "download": "download",
-    "slotFilament": "Filament in the project",
-    "slotSpool": "Spool from stock",
-    "planned": "Planned",
-    "booked": "Booked",
-    "unknown": "unknown",
-    "spoolFor": "Spool for filament {{slot}}",
-    "noSpool": "none",
-    "spoolLabel": "{{material}} {{color}}, spool {{number}} ({{grams}})",
-    "share": "Share used in %",
-    "bookNow": "Book now",
-    "revert": "Undo booking",
-    "confirmDelete": "Delete the print job? The stock stays as it is.",
-    "delete": "Delete job",
-    "status": {
-      "Opened": "Opened",
-      "Sliced": "Sliced",
-      "Printing": "Printing",
-      "Printed": "Printed",
-      "Aborted": "Aborted",
-      "NeedsReview": "Please check",
-      "Reverted": "Reverted"
-    },
-    "manual": "by hand",
-    "runtime": "Run time {{time}}",
-    "runtimePlanned": "planned {{time}}",
-    "errorCode": "Error code of the printer: {{code}}",
-    "notifyEnable": "Turn on browser notifications",
-    "notifyOn": "Browser notification when a print ends: on.",
-    "notifyDenied": "Browser notifications are blocked for this site (change it in the browser settings).",
-    "event": {
-      "Finished": "Print finished",
-      "Failed": "Print failed",
-      "Paused": "Print paused"
-    },
-    "panel": {
-      "title": "Printer",
-      "progress": "Progress of the print",
-      "remaining": "{{time}} left",
-      "layer": "Layer {{layer}} of {{total}}",
-      "error": "Error {{code}}",
-      "nozzle": "Nozzle",
-      "bed": "Bed",
-      "speed": "Speed",
-      "wifi": "Wi-Fi signal",
-      "speedLevel": {
-        "1": "silent",
-        "2": "standard",
-        "3": "sport",
-        "4": "ludicrous"
-      },
-      "state": {
-        "IDLE": "Ready",
-        "PREPARE": "Preparing",
-        "SLICING": "Preparing",
-        "RUNNING": "Printing",
-        "PAUSE": "Paused",
-        "FINISH": "Finished",
-        "FAILED": "Failed"
-      },
-      "ams": "Filament changer (AMS)",
-      "slot": "Slot",
-      "fill": "Fill level",
-      "active": "in use",
-      "unknownFill": "unknown",
-      "spoolFor": "Spool for slot {{slot}}",
-      "compare": "According to the printer",
-      "printerSays": "≈ {{grams}}",
-      "adjust": "Adjust stock",
-      "adjusted": "Stock of the spool set to {{grams}}.",
-      "reason": "Adjusted to the fill level of the printer ({{percent}} %)",
-      "amsHint": "The assignment only applies in this browser. The fill level is only known for spools with a tag and is an estimate."
-    }
-  },
   "activity": {
     "preview": "Preview",
     "import": "Import",
@@ -351,10 +248,7 @@
     "failures": " {{count, number}} errors",
     "importProgress": "Import progress",
     "thumbnails": "Preview images: {{count, number}} to go",
-    "stopping": "stopping, files already started are being finished …",
-    "printer": "Printer",
-    "printerProgress": "Progress of the print",
-    "printerRemaining": " · {{time}} left"
+    "stopping": "stopping, files already started are being finished …"
   },
   "upload": {
     "dropHere": "Drop files here to upload them to the library",
@@ -535,7 +429,6 @@
     "logDate": "Date",
     "logNote": "Note (material, settings, what stood out)",
     "logSubmit": "Log",
-    "manualPrint": "logged by hand",
     "deletePrint": "Delete entry",
     "confirmDeletePrint": "Delete this entry from the history?",
     "photos": "Photos of the print",
@@ -552,7 +445,11 @@
     "sourceUrl": "Source (address)",
     "versions": "Versions of this part",
     "versionLabel": "Label of this version",
-    "leaveVersions": "Leave group"
+    "leaveVersions": "Leave group",
+    "printStatus": {
+      "Printed": "Printed",
+      "Aborted": "Failed"
+    }
   },
   "filaments": {
     "title": "Filaments",

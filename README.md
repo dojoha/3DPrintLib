@@ -9,7 +9,7 @@
 
 ## 🇩🇪 Deutsch
 
-**3D-Druck Bibliothek** ist eine selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten. Du behältst deine Daten auf deinem eigenen Server, und der Drucker-Workflow mit OrcaSlicer ist direkt eingebunden.
+**3D-Druck Bibliothek** ist eine selbst gehostete Web-Anwendung zur Verwaltung von 3D-Druck-Dateien und Filamenten. Du behältst deine Daten auf deinem eigenen Server, und Filamentbestand und Druckverlauf sind direkt eingebunden.
 
 ### Warum 3DPrintLib?
 
@@ -21,7 +21,6 @@ Wer regelmäßig druckt, verliert schnell den Überblick: Welches Modell liegt a
 - **Bibliothek:** 3D-Druck-Dateien und Projekte mit Vorschau in der 3D-Ansicht, Ordnerstruktur, Papierkorb und ZIP-Export.
 - **Verzeichnis-Import:** Dateien aus einem freigegebenen Verzeichnis übernehmen, auch über wiederkehrende Rescans.
 - **Filamente:** Spulen mit Material, Farbe und Restmenge verwalten.
-- **OrcaSlicer und Bambu Lab A1:** Projekte aus der Bibliothek in OrcaSlicer öffnen. Der Verbrauch wird nach dem Druck vom Spulenbestand abgezogen.
 
 ### Stand
 
@@ -98,16 +97,6 @@ Die Datenbankpasswörter gelten ab der ersten Initialisierung des Volumes. Eine 
 
 Ohne Docker liest die Anwendung `ConnectionStrings__Default`, `Database__MigrateOnStartup`, `LIBRARY_PATH`, `THUMBNAIL_PATH`, `IMPORT_ROOTS`, `KEYS_PATH` und die obigen Variablen aus der Umgebung.
 
-### OrcaSlicer und Bambu Lab A1
-
-Projekte lassen sich aus der Bibliothek in OrcaSlicer öffnen. Der Verbrauch wird nach dem Druck vom Spulenbestand abgezogen. Dafür trägst du in Orca unter *Nachbearbeitungs-Skripte* den Helfer ein:
-
-```
-"C:\Tools\PrintLib\printlib-orca.exe" post
-```
-
-Den Statusdienst für den Drucker enthält die Bibliothek selbst. Dafür setzt du `BAMBU_HOST`, `BAMBU_SERIAL` und `BAMBU_ACCESS_CODE` in der `.env`. Einrichtung, Betrieb auf Debian mit systemd und ein Testlauf ohne Druck stehen in `docs/06-orcaslicer.md`.
-
 ### Weitere Dokumentation
 
 - `docs/07-projekte.md`: Projekte (mehrere Dateien zu einem Modell, Ordnerstruktur, Papierkorb, ZIP)
@@ -163,7 +152,7 @@ MIT-Lizenz, siehe [LICENSE](LICENSE).
 
 ## 🇬🇧 English
 
-**3D-Druck Bibliothek** (3DPrintLib) is a self-hosted web application for managing 3D printing files and filaments. Your data stays on your own server, and the workflow with OrcaSlicer is built in.
+**3D-Druck Bibliothek** (3DPrintLib) is a self-hosted web application for managing 3D printing files and filaments. Your data stays on your own server, and the filament stock and the print history are built in.
 
 ### Why 3DPrintLib?
 
@@ -175,7 +164,6 @@ If you print regularly, it's easy to lose track: Which model sits as a 3MF file 
 - **Library:** 3D printing files and projects with a preview in the 3D view, folder structure, trash and ZIP export.
 - **Directory import:** Take over files from a shared directory, including recurring rescans.
 - **Filaments:** Manage spools with material, colour and remaining amount.
-- **OrcaSlicer and Bambu Lab A1:** Open projects from the library in OrcaSlicer. Usage is deducted from the spool stock after printing.
 
 ### Status
 
@@ -251,16 +239,6 @@ Values in `.env` (Docker):
 Database passwords apply from the first initialisation of the volume. Changing them later in `.env` does not change the passwords in the database.
 
 Without Docker, the application reads `ConnectionStrings__Default`, `Database__MigrateOnStartup`, `LIBRARY_PATH`, `THUMBNAIL_PATH`, `IMPORT_ROOTS`, `KEYS_PATH` and the variables above from the environment.
-
-### OrcaSlicer and Bambu Lab A1
-
-You can open projects from the library in OrcaSlicer. After printing, the usage is deducted from the spool stock. To do this, add the helper under *Post-processing scripts* in Orca:
-
-```
-"C:\Tools\PrintLib\printlib-orca.exe" post
-```
-
-The library includes the status service for the printer itself. Set `BAMBU_HOST`, `BAMBU_SERIAL` and `BAMBU_ACCESS_CODE` in `.env`. Setup, operation on Debian with systemd, and a test run without printing are described in `docs/06-orcaslicer.md`.
 
 ### Further documentation
 

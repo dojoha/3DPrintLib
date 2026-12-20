@@ -9,7 +9,6 @@ import ModelViewer from '../preview/ModelViewer';
 import { lastView } from './useFiles';
 import { parseLinks } from './links';
 import { readableText } from './readableText';
-import OpenInOrca from '../printing/OpenInOrca';
 import Marks from './Marks';
 import Photos from './Photos';
 import Related from './Related';
@@ -121,165 +120,145 @@ export default function FilePage() {
             id: 'model',
             label: t('file.tab.model'),
             content: (
-              <OpenInOrca key={file.id} fileId={file.id}>
-                {({ button, card }) => (
-                  <>
-                    <div className="model-layout">
-                      <div>
-                        {config && file.format !== 'Gcode' && (
-                          <ModelViewer
-                            file={file}
-                            warningMegabytes={config.previewWarningMegabytes}
-                            onReady={addThumbnail}
-                          />
-                        )}
-                      </div>
-                      <section aria-labelledby="properties">
-                        <h2 id="properties">{t('file.properties')}</h2>
-                        <div className="thumb-row">
-                          <Thumbnail
-                            id={file.id}
-                            version={file.thumbnailVersion}
-                            format={file.format}
-                          />
-                          <div className="thumb-actions">
-                            <button type="button" onClick={() => void download()}>
-                              {t('file.download')}
-                            </button>
-                            {file.format === 'ThreeMf' && button}
-                          </div>
-                        </div>
-                        <Marks file={file} onChanged={show} />
-                        <Related key={`${file.id}-related`} fileId={file.id} />
-                        <Versions
-                          key={`${file.id}-versions`}
-                          file={file}
-                          onChanged={() =>
-                            void api<FileDetail>('GET', `/api/files/${file.id}`).then(show)
-                          }
-                        />
-                        <dl>
-                          {detail.project ? (
-                            <>
-                              <dt>{t('file.project')}</dt>
-                              <dd>
-                                <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
-                                {[detail.project.folder, detail.project.fileName]
-                                  .filter(Boolean)
-                                  .join('/')}
-                              </dd>
-                            </>
-                          ) : (
-                            <>
-                              <dt>{t('file.path')}</dt>
-                              <dd>{file.path}</dd>
-                            </>
-                          )}
-                          <dt>{t('file.typeSize')}</dt>
-                          <dd>
-                            {formatNames[file.format]}, {formatSize(file.sizeBytes)}
-                          </dd>
-                          {detail.author && (
-                            <>
-                              <dt>{t('file.author')}</dt>
-                              <dd>{detail.author}</dd>
-                            </>
-                          )}
-                          {detail.license && (
-                            <>
-                              <dt>{t('file.license')}</dt>
-                              <dd>{detail.license}</dd>
-                            </>
-                          )}
-                          {detail.sourceUrl && (
-                            <>
-                              <dt>{t('file.source')}</dt>
-                              <dd>
-                                <a
-                                  href={detail.sourceUrl}
-                                  target="_blank"
-                                  rel="noreferrer noopener"
-                                >
-                                  {detail.sourceUrl}
-                                </a>
-                              </dd>
-                            </>
-                          )}
-                          <dt>{t('file.status')}</dt>
-                          <dd>{t(`library.fileStatus.${file.status}`)}</dd>
-                          <dt>{t('file.triangles')}</dt>
-                          <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
-                          {detail.dimensions && (
-                            <>
-                              <dt>{t('file.dimensions')}</dt>
-                              <dd>
-                                {detail.dimensions.x} × {detail.dimensions.y} ×{' '}
-                                {detail.dimensions.z}
-                              </dd>
-                            </>
-                          )}
-                          {Object.entries(detail.metadata).map(([key, value]) => (
-                            <div key={key} className="contents">
-                              <dt>{key}</dt>
-                              <dd>
-                                {/description$/i.test(key) ? (
-                                  <details>
-                                    <summary>{t('file.show')}</summary>
-                                    <p className="description">{readableText(value)}</p>
-                                  </details>
-                                ) : (
-                                  value
-                                )}
-                              </dd>
-                            </div>
-                          ))}
-                          <dt>SHA-256</dt>
-                          <dd className="hash">{detail.sha256}</dd>
-                        </dl>
-                        <div className="toolbar toolbar-right">
-                          {!detail.project && (
-                            <button
-                              type="button"
-                              className="warn"
-                              onClick={() => void remove(false)}
-                            >
-                              {t('file.removeEntry')}
-                            </button>
-                          )}
-                          {!detail.project && file.root === 'library' && (
-                            <button
-                              type="button"
-                              className="danger"
-                              onClick={() => void remove(true)}
-                            >
-                              {t('file.deleteBoth')}
-                            </button>
-                          )}
-                        </div>
-                      </section>
-                    </div>
-
-                    {file.format === 'ThreeMf' && card}
-
-                    {!detail.project && <Share key={`${file.id}-share`} fileId={file.id} />}
-
-                    {detail.links.length > 0 && (
-                      <>
-                        <h2>{t('file.links')}</h2>
-                        <ul>
-                          {detail.links.map((link) => (
-                            <li key={link.url}>
-                              <a href={link.url} target="_blank" rel="noreferrer noopener">
-                                {link.title || link.url}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
+              <>
+                <div className="model-layout">
+                  <div>
+                    {config && file.format !== 'Gcode' && (
+                      <ModelViewer
+                        file={file}
+                        warningMegabytes={config.previewWarningMegabytes}
+                        onReady={addThumbnail}
+                      />
                     )}
+                  </div>
+                  <section aria-labelledby="properties">
+                    <h2 id="properties">{t('file.properties')}</h2>
+                    <div className="thumb-row">
+                      <Thumbnail
+                        id={file.id}
+                        version={file.thumbnailVersion}
+                        format={file.format}
+                      />
+                      <div className="thumb-actions">
+                        <button type="button" onClick={() => void download()}>
+                          {t('file.download')}
+                        </button>
+                      </div>
+                    </div>
+                    <Marks file={file} onChanged={show} />
+                    <Related key={`${file.id}-related`} fileId={file.id} />
+                    <Versions
+                      key={`${file.id}-versions`}
+                      file={file}
+                      onChanged={() =>
+                        void api<FileDetail>('GET', `/api/files/${file.id}`).then(show)
+                      }
+                    />
+                    <dl>
+                      {detail.project ? (
+                        <>
+                          <dt>{t('file.project')}</dt>
+                          <dd>
+                            <Link to="/projekte">{detail.project.projectName}</Link> /{' '}
+                            {[detail.project.folder, detail.project.fileName]
+                              .filter(Boolean)
+                              .join('/')}
+                          </dd>
+                        </>
+                      ) : (
+                        <>
+                          <dt>{t('file.path')}</dt>
+                          <dd>{file.path}</dd>
+                        </>
+                      )}
+                      <dt>{t('file.typeSize')}</dt>
+                      <dd>
+                        {formatNames[file.format]}, {formatSize(file.sizeBytes)}
+                      </dd>
+                      {detail.author && (
+                        <>
+                          <dt>{t('file.author')}</dt>
+                          <dd>{detail.author}</dd>
+                        </>
+                      )}
+                      {detail.license && (
+                        <>
+                          <dt>{t('file.license')}</dt>
+                          <dd>{detail.license}</dd>
+                        </>
+                      )}
+                      {detail.sourceUrl && (
+                        <>
+                          <dt>{t('file.source')}</dt>
+                          <dd>
+                            <a href={detail.sourceUrl} target="_blank" rel="noreferrer noopener">
+                              {detail.sourceUrl}
+                            </a>
+                          </dd>
+                        </>
+                      )}
+                      <dt>{t('file.status')}</dt>
+                      <dd>{t(`library.fileStatus.${file.status}`)}</dd>
+                      <dt>{t('file.triangles')}</dt>
+                      <dd>{detail.triangleCount.toLocaleString(i18n.language)}</dd>
+                      {detail.dimensions && (
+                        <>
+                          <dt>{t('file.dimensions')}</dt>
+                          <dd>
+                            {detail.dimensions.x} × {detail.dimensions.y} × {detail.dimensions.z}
+                          </dd>
+                        </>
+                      )}
+                      {Object.entries(detail.metadata).map(([key, value]) => (
+                        <div key={key} className="contents">
+                          <dt>{key}</dt>
+                          <dd>
+                            {/description$/i.test(key) ? (
+                              <details>
+                                <summary>{t('file.show')}</summary>
+                                <p className="description">{readableText(value)}</p>
+                              </details>
+                            ) : (
+                              value
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                      <dt>SHA-256</dt>
+                      <dd className="hash">{detail.sha256}</dd>
+                    </dl>
+                    <div className="toolbar toolbar-right">
+                      {!detail.project && (
+                        <button type="button" className="warn" onClick={() => void remove(false)}>
+                          {t('file.removeEntry')}
+                        </button>
+                      )}
+                      {!detail.project && file.root === 'library' && (
+                        <button type="button" className="danger" onClick={() => void remove(true)}>
+                          {t('file.deleteBoth')}
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                </div>
+
+                {!detail.project && <Share key={`${file.id}-share`} fileId={file.id} />}
+
+                {detail.links.length > 0 && (
+                  <>
+                    <h2>{t('file.links')}</h2>
+                    <ul>
+                      {detail.links.map((link) => (
+                        <li key={link.url}>
+                          <a href={link.url} target="_blank" rel="noreferrer noopener">
+                            {link.title || link.url}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 )}
-              </OpenInOrca>
+              </>
             ),
           },
           {

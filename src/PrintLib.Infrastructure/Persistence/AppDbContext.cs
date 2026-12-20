@@ -42,10 +42,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<PrintJob> PrintJobs => Set<PrintJob>();
 
-    public DbSet<PrintJobSlot> PrintJobSlots => Set<PrintJobSlot>();
-
-    public DbSet<SlicerToken> SlicerTokens => Set<SlicerToken>();
-
     public DbSet<Project> Projects => Set<Project>();
 
     public DbSet<ProjectFolder> ProjectFolders => Set<ProjectFolder>();

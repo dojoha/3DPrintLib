@@ -48,16 +48,6 @@
     "categoryNotFound": "Kategorie nicht gefunden.",
     "belongsToProject": "Diese Datei gehört zu einem Projekt und wird dort verwaltet.",
     "extensionChange": "Die Dateiendung darf sich nicht ändern.",
-    "orcaOnly3mf": "In OrcaSlicer öffnen geht nur mit 3MF-Projekten.",
-    "jobBooked": "Der Job ist gebucht. Nimm zuerst die Buchung zurück.",
-    "jobAlreadyBooked": "Der Job ist schon gebucht.",
-    "jobNotFound": "Druckjob nicht gefunden.",
-    "jobChanged": "Der Druckjob wurde gleichzeitig geändert. Bitte neu laden.",
-    "slotUnknown": "Diesen Slot gibt es nicht.",
-    "shareRange": "Der Anteil muss zwischen 0 und 100 liegen.",
-    "noUsage": "Für den Job ist noch kein Verbrauch gemeldet.",
-    "reportInvalid": "Die Meldung ist ungültig.",
-    "noJobMatches": "Kein Druckjob passt zu '{{name}}'.",
     "projectNotFound": "Projekt nicht gefunden.",
     "projectNameTaken": "Ein Projekt mit diesem Namen gibt es schon.",
     "coverInvalid": "Das Titelbild muss eine Datei des Projekts sein.",
@@ -137,7 +127,8 @@
     "versionLabelTooLong": "Die Bezeichnung darf höchstens {{max}} Zeichen haben.",
     "shareNotFound": "Dieser Link ist nicht (mehr) gültig.",
     "shareDays": "Die Gültigkeit muss zwischen 1 und {{max}} Tagen liegen.",
-    "tooManyShares": "Höchstens {{max}} Links je Modell."
+    "tooManyShares": "Höchstens {{max}} Links je Modell.",
+    "printNotFound": "Der Eintrag wurde nicht gefunden."
   },
   "common": {
     "language": "Sprache",
@@ -170,7 +161,6 @@
     "projects": "Projekte",
     "filaments": "Filamente",
     "import": "Import",
-    "prints": "Drucke",
     "settings": "Einstellungen",
     "users": "Benutzer",
     "signOut": "Abmelden"
@@ -226,7 +216,6 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "account": "Benutzerkonto",
-    "orca": "OrcaSlicer",
     "themes": "Darstellung"
   },
   "categories": {
@@ -250,98 +239,6 @@
     "rename": "Umbenennen",
     "suggestions": "Vorschläge:"
   },
-  "slicer": {
-    "title": "OrcaSlicer-Anbindung",
-    "intro": "Der Helfer auf deinem PC meldet mit diesem Token den Verbrauch. Ein neues Token macht das alte ungültig.",
-    "newToken": "Neues Token erzeugen",
-    "copyHint": "Inhalt für printlib-orca.json (jetzt kopieren, er wird nicht wieder angezeigt):"
-  },
-  "printing": {
-    "title": "Drucke",
-    "openInOrca": "In OrcaSlicer öffnen",
-    "allPrints": "Alle Drucke",
-    "printer": "Drucker:",
-    "printerNone": "nicht eingerichtet",
-    "printerConnected": "verbunden",
-    "printerUnreachable": "nicht erreichbar",
-    "noPrints": "Noch keine Drucke. Öffne in der Bibliothek ein 3MF-Projekt in OrcaSlicer.",
-    "job": "Druckjob {{name}}",
-    "printTime": "Druckzeit {{hours}} h {{minutes}} min",
-    "openHelper": "über den PrintLib-Helfer öffnen",
-    "download": "herunterladen",
-    "slotFilament": "Filament im Projekt",
-    "slotSpool": "Spule aus dem Bestand",
-    "planned": "Geplant",
-    "booked": "Gebucht",
-    "unknown": "unbekannt",
-    "spoolFor": "Spule für Filament {{slot}}",
-    "noSpool": "keine",
-    "spoolLabel": "{{material}} {{color}}, Spule {{number}} ({{grams}})",
-    "share": "Verbrauchter Anteil in %",
-    "bookNow": "Jetzt abbuchen",
-    "revert": "Buchung zurücknehmen",
-    "confirmDelete": "Den Druckjob löschen? Der Bestand bleibt, wie er ist.",
-    "delete": "Job löschen",
-    "status": {
-      "Opened": "Geöffnet",
-      "Sliced": "Geslict",
-      "Printing": "Druckt",
-      "Printed": "Gedruckt",
-      "Aborted": "Abgebrochen",
-      "NeedsReview": "Bitte prüfen",
-      "Reverted": "Zurückgenommen"
-    },
-    "manual": "von Hand",
-    "runtime": "Laufzeit {{time}}",
-    "runtimePlanned": "geplant {{time}}",
-    "errorCode": "Fehlercode des Druckers: {{code}}",
-    "notifyEnable": "Browser-Benachrichtigungen einschalten",
-    "notifyOn": "Browser-Benachrichtigung bei Druckende: an.",
-    "notifyDenied": "Browser-Benachrichtigungen sind für diese Seite gesperrt (in den Browser-Einstellungen änderbar).",
-    "event": {
-      "Finished": "Druck fertig",
-      "Failed": "Druck fehlgeschlagen",
-      "Paused": "Druck pausiert"
-    },
-    "panel": {
-      "title": "Drucker",
-      "progress": "Fortschritt des Drucks",
-      "remaining": "noch {{time}}",
-      "layer": "Schicht {{layer}} von {{total}}",
-      "error": "Fehler {{code}}",
-      "nozzle": "Düse",
-      "bed": "Druckbett",
-      "speed": "Geschwindigkeit",
-      "wifi": "WLAN-Signal",
-      "speedLevel": {
-        "1": "leise",
-        "2": "Standard",
-        "3": "sportlich",
-        "4": "Ludicrous"
-      },
-      "state": {
-        "IDLE": "Bereit",
-        "PREPARE": "Bereitet vor",
-        "SLICING": "Bereitet vor",
-        "RUNNING": "Druckt",
-        "PAUSE": "Pausiert",
-        "FINISH": "Fertig",
-        "FAILED": "Fehlgeschlagen"
-      },
-      "ams": "Filamentwechsler (AMS)",
-      "slot": "Slot",
-      "fill": "Füllstand",
-      "active": "in Benutzung",
-      "unknownFill": "unbekannt",
-      "spoolFor": "Spule für Slot {{slot}}",
-      "compare": "Laut Drucker",
-      "printerSays": "≈ {{grams}}",
-      "adjust": "Bestand angleichen",
-      "adjusted": "Bestand der Spule auf {{grams}} gesetzt.",
-      "reason": "Angleich an den Füllstand des Druckers ({{percent}} %)",
-      "amsHint": "Die Zuordnung gilt nur in diesem Browser. Der Füllstand ist nur bei Spulen mit Etikett bekannt und eine Schätzung."
-    }
-  },
   "activity": {
     "preview": "Vorschau",
     "import": "Import",
@@ -351,10 +248,7 @@
     "failures": " {{count, number}} Fehler",
     "importProgress": "Fortschritt des Imports",
     "thumbnails": "Vorschaubilder: noch {{count, number}}",
-    "stopping": "wird abgebrochen, begonnene Dateien werden noch fertig …",
-    "printer": "Drucker",
-    "printerProgress": "Fortschritt des Drucks",
-    "printerRemaining": " · noch {{time}}"
+    "stopping": "wird abgebrochen, begonnene Dateien werden noch fertig …"
   },
   "upload": {
     "dropHere": "Dateien hier ablassen, um sie in die Bibliothek hochzuladen",
@@ -535,7 +429,6 @@
     "logDate": "Datum",
     "logNote": "Notiz (Material, Einstellungen, was auffiel)",
     "logSubmit": "Vermerken",
-    "manualPrint": "von Hand vermerkt",
     "deletePrint": "Eintrag löschen",
     "confirmDeletePrint": "Diesen Eintrag im Verlauf löschen?",
     "photos": "Fotos vom Druck",
@@ -552,7 +445,11 @@
     "sourceUrl": "Quelle (Adresse)",
     "versions": "Versionen dieses Teils",
     "versionLabel": "Bezeichnung dieser Version",
-    "leaveVersions": "Aus Gruppe lösen"
+    "leaveVersions": "Aus Gruppe lösen",
+    "printStatus": {
+      "Printed": "Gedruckt",
+      "Aborted": "Fehlgeschlagen"
+    }
   },
   "filaments": {
     "title": "Filamente",

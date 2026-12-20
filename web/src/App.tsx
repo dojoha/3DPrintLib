@@ -17,7 +17,6 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
-import PrintsPage from './printing/PrintsPage';
 import SettingsPage from './settings/SettingsPage';
 import UsersPage from './pages/UsersPage';
 
@@ -75,7 +74,6 @@ export default function App() {
             <NavLink to="/projekte">{t('nav.projects')}</NavLink>
             <NavLink to="/filamente">{t('nav.filaments')}</NavLink>
             <NavLink to="/import">{t('nav.import')}</NavLink>
-            <NavLink to="/drucke">{t('nav.prints')}</NavLink>
             <NavLink to="/einstellungen">{t('nav.settings')}</NavLink>
             {user.isAdmin && <NavLink to="/benutzer">{t('nav.users')}</NavLink>}
             <LanguageSelect />
@@ -94,7 +92,6 @@ export default function App() {
             <Route path="/import" element={<ImportPage />} />
             <Route path="/filamente" element={<FilamentsPage />} />
             <Route path="/filamente/etiketten" element={<SpoolLabels />} />
-            <Route path="/drucke" element={<PrintsPage />} />
             <Route path="/einstellungen" element={<SettingsPage />} />
             <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
             {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

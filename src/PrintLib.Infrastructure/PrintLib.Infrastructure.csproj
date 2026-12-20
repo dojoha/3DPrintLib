@@ -4,7 +4,6 @@
     <PackageReference Include="MailKit" />
     <!-- Newer than what MailKit brings along: the older one has a known vulnerability. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="MQTTnet" />
     <PackageReference Include="SharpCompress" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />

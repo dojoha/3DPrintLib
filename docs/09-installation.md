@@ -120,10 +120,6 @@ druck.example.org {
 
 Die Datenbank ist nicht von außen erreichbar. Nur der Port der Anwendung wird veröffentlicht.
 
-### Drucker und OrcaSlicer
-
-Die Anbindung eines Bambu-Lab-Druckers und von OrcaSlicer steht in [06-orcaslicer.md](06-orcaslicer.md).
-
 ## Aktualisieren
 
 1. Neue Version laden und entpacken, oder nur `docker-compose.yml` aus dem neuen Archiv übernehmen.
