@@ -6,6 +6,9 @@ import App from './App';
 import AuthProvider from './auth/AuthProvider';
 import './index.css';
 import './blueprint.css';
+import { applyStoredTheme } from './theme';
+
+applyStoredTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

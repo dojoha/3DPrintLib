@@ -226,7 +226,8 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "account": "Benutzerkonto",
-    "orca": "OrcaSlicer"
+    "orca": "OrcaSlicer",
+    "themes": "Darstellung"
   },
   "categories": {
     "title": "Kategorien",
@@ -763,5 +764,39 @@
     "confirmRevoke": "Link widerrufen? Er funktioniert dann nicht mehr.",
     "gone": "Dieser Link ist nicht (mehr) gültig.",
     "download": "{{name}} herunterladen"
+  },
+  "themes": {
+    "title": "Darstellung",
+    "hint": "Wähle ein Farbschema oder lege ein eigenes an. Die Änderung gilt sofort.",
+    "active": "aktiv",
+    "builtIn": "mitgeliefert",
+    "use": "Verwenden",
+    "duplicate": "Duplizieren",
+    "export": "Exportieren",
+    "create": "Eigenes Theme anlegen",
+    "creating": "Neues Theme",
+    "editing": "Theme bearbeiten",
+    "copyName": "{{name}} (Kopie)",
+    "nameRequired": "Bitte einen Namen eingeben.",
+    "confirmDelete": "Theme \"{{name}}\" löschen?",
+    "scheme": "Grundhelligkeit",
+    "dark": "dunkel",
+    "light": "hell",
+    "grid": "Zeichengitter im Hintergrund",
+    "color": {
+      "paper": "Hintergrund",
+      "paperDeep": "Flächen und Reiter",
+      "ink": "Text",
+      "inkSoft": "Text, gedämpft",
+      "line": "Linien und Rahmen",
+      "accent": "Akzent und Links",
+      "mark": "Markierung und Fokus"
+    },
+    "importTitle": "Theme importieren",
+    "importHint": "Exportierten Theme-Text hier einfügen",
+    "import": "Importieren",
+    "importInvalid": "Das ist kein gültiges Theme.",
+    "imported": "Theme \"{{name}}\" importiert.",
+    "storedHere": "Die Themes werden in diesem Browser gespeichert und gelten nur hier."
   }
 }

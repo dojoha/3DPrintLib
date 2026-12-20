@@ -8,8 +8,9 @@
   --paper-deep: #082a4d;
   --ink: #eaf5ff;
   --ink-soft: #b5d3ee;
-  --line: rgb(190 224 255 / 45%);
-  --line-soft: rgb(190 224 255 / 18%);
+  --line: color-mix(in srgb, #bee0ff 45%, transparent);
+  --line-soft: color-mix(in srgb, #bee0ff 18%, transparent);
+  --line-faint: color-mix(in srgb, #bee0ff 7%, transparent);
   --accent: #7fe0ff;
   --mark: #ffd479;
   --mono: 'Cascadia Mono', 'DejaVu Sans Mono', ui-monospace, Consolas, monospace;
@@ -26,8 +27,8 @@ body {
   background-image:
     linear-gradient(var(--line-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
-    linear-gradient(rgb(190 224 255 / 7%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(190 224 255 / 7%) 1px, transparent 1px);
+    linear-gradient(var(--line-faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-faint) 1px, transparent 1px);
   background-size:
     100px 100px,
     100px 100px,
@@ -297,7 +298,7 @@ progress {
   position: relative;
   border: 1px solid var(--line-soft);
   border-radius: 0;
-  background: rgb(8 42 77 / 85%);
+  background: color-mix(in srgb, var(--paper-deep) 85%, transparent);
 }
 .tiles a::before,
 .list a::before,
@@ -325,7 +326,7 @@ progress {
 .tiles .card:hover,
 .tiles .card:focus-visible {
   border-color: var(--accent);
-  background-color: rgb(20 80 135 / 90%);
+  background-color: color-mix(in srgb, var(--accent) 22%, var(--paper-deep));
 }
 
 .tiles strong,
@@ -449,7 +450,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(3 16 32 / 70%);
+  background: color-mix(in srgb, var(--paper-deep) 75%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -511,7 +512,7 @@ dialog::backdrop {
 .spools li {
   position: relative;
   /* Same ground as the cards of the overview. */
-  background: rgb(8 42 77 / 85%);
+  background: color-mix(in srgb, var(--paper-deep) 85%, transparent);
   border: 1px dashed var(--line);
   padding: 0 0.75rem;
 }
@@ -685,7 +686,7 @@ dialog fieldset {
 /* Print jobs */
 .job {
   border: 1px solid var(--line);
-  background: rgb(8 42 77 / 85%);
+  background: color-mix(in srgb, var(--paper-deep) 85%, transparent);
   padding: 0 1rem 0.5rem;
   margin: 0.75rem 0;
 }
@@ -867,4 +868,61 @@ dialog .file-frame {
 
 .folder-sheet [role='tabpanel'] > :first-child {
   margin-top: 0;
+}
+
+/* Switched off in the theme settings. */
+:root[data-grid='off'] body {
+  background-image: none;
+}
+
+/* Theme settings */
+.manage.themes {
+  max-width: 52rem;
+}
+
+.themes li.chosen {
+  border-bottom-style: solid;
+  border-bottom-color: var(--accent);
+}
+
+.swatches {
+  flex: 0 0 auto !important;
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid;
+}
+
+.swatches i {
+  width: 0.9rem;
+  height: 0.9rem;
+  display: block;
+}
+
+.theme-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  max-width: 52rem;
+}
+
+.theme-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  width: 100%;
+}
+
+.theme-colors label,
+.theme-editor > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+textarea {
+  width: 100%;
+  max-width: 40rem;
+  font-family: var(--mono);
 }

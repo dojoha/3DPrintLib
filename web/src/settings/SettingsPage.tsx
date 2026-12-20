@@ -5,6 +5,7 @@ import SlicerToken from '../printing/SlicerToken';
 import FolderTabs from '../components/FolderTabs';
 import CategoriesTab from './CategoriesTab';
 import TagsTab from './TagsTab';
+import ThemesTab from './ThemesTab';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -12,6 +13,7 @@ export default function SettingsPage() {
   const tabs = [
     { id: 'kategorien', label: t('settings.categories'), content: <CategoriesTab /> },
     { id: 'tags', label: t('settings.tags'), content: <TagsTab /> },
+    { id: 'darstellung', label: t('settings.themes'), content: <ThemesTab /> },
     { id: 'konto', label: t('settings.account'), content: <AccountPage /> },
     { id: 'orca', label: t('settings.orca'), content: <SlicerToken /> },
   ];
