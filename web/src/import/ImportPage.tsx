@@ -103,7 +103,12 @@ export default function ImportPage() {
         setRoot(r[0]?.key ?? '');
         // Coming back to the page shows the running or last import again.
         const latest = jobs[0];
-        if (latest) return api<Job>('GET', `/api/import/jobs/${latest.id}`).then(setJob);
+        if (latest) {
+          return api<Job>('GET', `/api/import/jobs/${latest.id}`).then((found) => {
+            setJob(found);
+            if (isActive(found)) setTab('run');
+          });
+        }
       })
       .catch(fail);
     void loadSources();
@@ -305,6 +310,15 @@ export default function ImportPage() {
                 >
                   {t('import.run')}
                 </button>
+                {job !== null && isActive(job) && (
+                  <button
+                    type="button"
+                    disabled={job.cancelRequested}
+                    onClick={() => void api('DELETE', `/api/import/jobs/${job.id}`).catch(fail)}
+                  >
+                    {job.cancelRequested ? t('activity.stopping') : t('common.cancel')}
+                  </button>
+                )}
               </div>
             </form>
 
