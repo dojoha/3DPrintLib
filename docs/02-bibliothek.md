@@ -37,7 +37,7 @@ Beim Einlesen werden nur Anfang und Ende der Datei gelesen (dort schreiben OrcaS
 Auf der Seite eines Modells zeigt „Passende Dateien im Ordner“ andere Dateien mit gleichem Namen, etwa `halter.stl` zu `halter.gcode`. Dadurch findet man zu einem Modell seine fertigen G-Codes und umgekehrt.
 
 ## Suche und Filter
-Die Suche findet Treffer in Name, Beschreibung, Notizen, Tags und im **Ordnerpfad**. Zusätzlich lässt sich filtern nach **Material** (Teiltreffer, etwa „PETG“), **maximaler Druckzeit** in Stunden und nach dem **Druckbett**: Sind X, Y und Z (mm) angegeben, bleiben nur Modelle mit bekannten Maßen, die darauf passen (auch um 90° gedreht). Dateien ohne Maße oder ohne Druckzeit fallen bei dem jeweiligen Filter heraus. Suche, Kategorie, Tag und Dateityp stehen immer sichtbar; alle anderen Filter (Status, Stand, Material, Druckzeit, Druckbett, Favoriten, Merkliste, Noch nie gedruckt, Unterordner) liegen im ausklappbaren Bereich „Weitere Filter“, der die Zahl der aktiven Filter zeigt und bei aktivem Filter offen bleibt. Alle Filter lassen sich kombinieren; der Stand der Filter steht in der Adresse und ist so als Lesezeichen speicherbar.
+Die Suche findet Treffer in Name, Beschreibung, Notizen, Tags und im **Ordnerpfad**. Zusätzlich lässt sich filtern nach **Material** (Teiltreffer, etwa „PETG“), **maximaler Druckzeit** in Stunden und nach dem **Druckbett**: Sind X, Y und Z (mm) angegeben, bleiben nur Modelle mit bekannten Maßen, die darauf passen (auch um 90° gedreht). Dateien ohne Maße oder ohne Druckzeit fallen bei dem jeweiligen Filter heraus. Suche, Kategorie, Tag und Dateityp stehen immer sichtbar; alle anderen Filter (Status, Stand, Material, Druckzeit, Druckbett, Favoriten, Merkliste, Noch nie gedruckt, Unterordner einbeziehen) liegen im ausklappbaren Bereich „Weitere Filter“, der die Zahl der aktiven Filter zeigt und bei aktivem Filter offen bleibt. Alle Filter lassen sich kombinieren; der Stand der Filter steht in der Adresse und ist so als Lesezeichen speicherbar.
 
 ## Quelle und Lizenz
 Im Reiter **Bearbeiten** lassen sich je Modell **Urheber**, **Quelle** (Adresse, nur `http://` oder `https://`) und **Lizenz** (etwa „CC BY 4.0“) eintragen. Sie stehen auf der Modellseite und in der Suche (Urheber, Lizenz). Daran erkennst du später, was du weitergeben darfst.
@@ -58,7 +58,7 @@ Auf der Modellseite (Reiter **Modell**, ganz unten) erzeugt „Link erstellen“
 
 ## Verzeichnisbaum
 - Links der Baum, rechts die Dateien. Die Breite lässt sich mit dem Trenner ziehen (Pfeiltasten, Doppelklick = 20 %) und wird im Browser gemerkt.
-- „Alle Dateien“ zeigt alles. Ein Ordner zeigt nur seine eigenen Dateien, mit „Unterordner einbeziehen“ auch alles darunter. Suche und Filter wirken auf diese Auswahl.
+- „Alle Dateien“ zeigt alles. Ein Ordner zeigt standardmäßig auch alles darunter („Unterordner einbeziehen“ ist vorgewählt); wird der Haken in den weiteren Filtern entfernt, erscheinen nur die eigenen Dateien des Ordners. Suche und Filter wirken auf diese Auswahl.
 - Der Baum enthält nur Ordner, in denen Dateien liegen. Auf schmalen Bildschirmen steht er über den Dateien.
 - Die Dateiliste lädt beim Scrollen jeweils 50 weitere Modelle nach.
 

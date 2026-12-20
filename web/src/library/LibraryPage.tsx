@@ -53,11 +53,11 @@ export default function LibraryPage() {
 
   const root = params.get('root') ?? '';
   const folder = params.get('folder') ?? '';
-  const subfolders = params.get('subfolders') === '1';
+  // A folder shows everything below it as well; only when asked, just its own files.
+  const directOnly = params.get('directOnly') === '1';
   const query = new URLSearchParams(params);
-  query.delete('subfolders');
-  // Like a file manager: a folder shows its own files, the top of the tree shows everything.
-  if (root && !subfolders) query.set('direct', 'true');
+  query.delete('directOnly');
+  if (root && directOnly) query.set('direct', 'true');
   const queryString = query.toString();
   const search = params.toString();
 
@@ -212,7 +212,7 @@ export default function LibraryPage() {
   const treeParams = [
     'root',
     'folder',
-    'subfolders',
+    'directOnly',
     'categoryId',
     'tags',
     'withoutCategory',
@@ -311,7 +311,7 @@ export default function LibraryPage() {
     'favorite',
     'wantToPrint',
     'neverPrinted',
-    'subfolders',
+    'directOnly',
   ];
   const activeMore = moreFilters.filter((name) => params.get(name)).length;
   const [moreOpen, setMoreOpen] = useState(activeMore > 0);
@@ -517,8 +517,8 @@ export default function LibraryPage() {
                 <label className="check">
                   <input
                     type="checkbox"
-                    checked={subfolders}
-                    onChange={(e) => set('subfolders', e.target.checked ? '1' : '')}
+                    checked={!directOnly}
+                    onChange={(e) => set('directOnly', e.target.checked ? '' : '1')}
                   />{' '}
                   {t('library.subfolders')}
                 </label>
