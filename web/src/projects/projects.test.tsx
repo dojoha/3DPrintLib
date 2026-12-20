@@ -132,7 +132,7 @@ it('adds files from the library to the chosen folder', async () => {
     </MemoryRouter>,
   );
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Drache' }));
+  await userEvent.click(await screen.findByRole('rowheader', { name: /Drache/ }));
   await userEvent.click(await screen.findByRole('button', { name: 'Aus Bibliothek hinzufügen…' }));
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Halter auswählen' }));
   expect(screen.queryByRole('checkbox', { name: 'Teil im Projekt auswählen' })).toBeNull();

@@ -342,35 +342,42 @@ export default function ProjectsPage() {
                 </thead>
                 <tbody>
                   {projects.map((p) => (
-                    <tr key={p.id}>
+                    <tr
+                      key={p.id}
+                      className="project-row"
+                      onClick={() =>
+                        select({
+                          id: `p:${p.id}`,
+                          label: p.name,
+                          project: p.id,
+                          folder: '',
+                          children: [],
+                        })
+                      }
+                    >
                       <th scope="row">
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() =>
-                            select({
-                              id: `p:${p.id}`,
-                              label: p.name,
-                              project: p.id,
-                              folder: '',
-                              children: [],
-                            })
-                          }
-                        >
-                          {p.name}
-                        </button>
+                        <span aria-hidden="true">🗂 </span>
+                        {p.name}
                       </th>
                       <td>{number(p.files)}</td>
                       <td className="actions">
                         <button
                           type="button"
-                          onClick={() =>
-                            void zip({}, p.id).catch((e: Error) => setError(e.message))
-                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void zip({}, p.id).catch((err: Error) => setError(err.message));
+                          }}
                         >
                           {t('projects.downloadZip')}
                         </button>{' '}
-                        <button type="button" className="danger" onClick={() => deleteProject(p)}>
+                        <button
+                          type="button"
+                          className="danger"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteProject(p);
+                          }}
+                        >
                           {t('common.delete')}
                         </button>
                       </td>

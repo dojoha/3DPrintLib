@@ -1014,3 +1014,12 @@ textarea {
   border: 0;
   border-bottom: 1px solid var(--line);
 }
+
+.project-row {
+  cursor: pointer;
+}
+
+.project-row:hover th,
+.project-row:hover td {
+  background: color-mix(in srgb, var(--accent) 22%, var(--paper-deep));
+}
