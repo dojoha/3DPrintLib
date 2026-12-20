@@ -238,6 +238,27 @@ export default function ProjectsPage() {
     });
   }
 
+  async function deleteMarkedProjects() {
+    const chosen = projects.filter((p) => marked.has(p.id));
+    if (!window.confirm(t('projects.confirmDeleteMany', { count: chosen.length }))) return;
+    const failed: string[] = [];
+    for (const target of chosen) {
+      try {
+        await api('DELETE', `/api/projects/${target.id}`);
+      } catch (e) {
+        failed.push(`${target.name}: ${(e as Error).message}`);
+      }
+    }
+    setMarked(new Set());
+    setError(failed.join(' | '));
+    setNotice(failed.length ? '' : t('projects.deletedMany', { count: chosen.length }));
+    try {
+      await loadTree();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   function renameFile(file: ProjectFile) {
     const name = window.prompt(t('projects.promptRename'), file.name);
     if (name?.trim())
@@ -330,9 +351,35 @@ export default function ProjectsPage() {
           <>
             <p>{projects.length === 0 ? t('projects.empty') : t('projects.choose')}</p>
             {projects.length > 0 && (
+              <div className="toolbar">
+                <button
+                  type="button"
+                  className="danger"
+                  disabled={projects.every((p) => !marked.has(p.id))}
+                  onClick={() => void deleteMarkedProjects()}
+                >
+                  {t('projects.deleteProjects', {
+                    count: projects.filter((p) => marked.has(p.id)).length,
+                  })}
+                </button>
+              </div>
+            )}
+            {projects.length > 0 && (
               <table className="project-list">
                 <thead>
                   <tr>
+                    <th scope="col">
+                      <input
+                        type="checkbox"
+                        aria-label={t('projects.selectAll')}
+                        checked={projects.every((p) => marked.has(p.id))}
+                        onChange={(e) =>
+                          setMarked(
+                            e.target.checked ? new Set(projects.map((p) => p.id)) : new Set(),
+                          )
+                        }
+                      />
+                    </th>
                     <th scope="col">{t('projects.nameCol')}</th>
                     <th scope="col">{t('projects.filesCol')}</th>
                     <th scope="col">
@@ -355,6 +402,14 @@ export default function ProjectsPage() {
                         })
                       }
                     >
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          aria-label={t('library.select', { name: p.name })}
+                          checked={marked.has(p.id)}
+                          onChange={() => toggle(p.id)}
+                        />
+                      </td>
                       <th scope="row">
                         <span aria-hidden="true">🗂 </span>
                         {p.name}

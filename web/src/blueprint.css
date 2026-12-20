@@ -999,7 +999,7 @@ textarea {
   font-weight: normal;
 }
 
-.project-list tbody td:nth-child(2) {
+.project-list tbody td:nth-child(3) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

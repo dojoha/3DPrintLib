@@ -195,3 +195,55 @@ it('lists the projects in a table with download and delete buttons', async () =>
   await vi.waitFor(() => expect(calls).toContain('DELETE /api/projects/p1'));
   await vi.waitFor(() => expect(screen.queryByRole('row', { name: /Drache/ })).toBeNull());
 });
+
+it('deletes several chosen projects at once', async () => {
+  const calls: string[] = [];
+  const gone = new Set<string>();
+  const make = (id: string, name: string) => ({
+    id,
+    name,
+    description: '',
+    notes: '',
+    categoryId: null,
+    categoryName: null,
+    tags: [],
+    links: [],
+    coverFileId: null,
+    files: 1,
+    trashed: 0,
+  });
+  const all = [make('p1', 'Drache'), make('p2', 'Burg'), make('p3', 'Schiff')];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((path: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? 'GET'} ${path}`);
+      if (init?.method === 'DELETE') gone.add(path.split('/').pop()!);
+      const left = all.filter((p) => !gone.has(p.id));
+      const body = path.endsWith('/tree')
+        ? left.map((p) => ({ id: p.id, name: p.name, folders: [], trashed: 0 }))
+        : path === '/api/projects'
+          ? left
+          : [];
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+    }),
+  );
+  window.confirm = () => true;
+  render(
+    <MemoryRouter>
+      <ProjectsPage />
+    </MemoryRouter>,
+  );
+
+  const remove = await screen.findByRole('button', { name: /Ausgewählte löschen/ });
+  expect(remove).toBeDisabled();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Drache auswählen' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Schiff auswählen' }));
+  expect(remove).toHaveTextContent('(2)');
+  await userEvent.click(remove);
+
+  await vi.waitFor(() => expect(screen.queryByRole('row', { name: /Drache/ })).toBeNull());
+  expect(calls).toContain('DELETE /api/projects/p1');
+  expect(calls).toContain('DELETE /api/projects/p3');
+  expect(calls).not.toContain('DELETE /api/projects/p2');
+  expect(screen.getByRole('row', { name: /Burg/ })).toBeInTheDocument();
+});

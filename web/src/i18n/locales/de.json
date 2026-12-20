@@ -718,7 +718,13 @@
     "noExtension": "DATEI",
     "addFromLibrary": "Aus Bibliothek hinzufügen…",
     "filesCol": "Dateien",
-    "downloadZip": "Herunterladen (Zip)"
+    "downloadZip": "Herunterladen (Zip)",
+    "selectAll": "Alle Projekte auswählen",
+    "deleteProjects": "Ausgewählte löschen ({{count}})",
+    "confirmDeleteMany_one": "{{count}} Projekt mit allen Dateien endgültig löschen?",
+    "confirmDeleteMany_other": "{{count}} Projekte mit allen Dateien endgültig löschen?",
+    "deletedMany_one": "{{count}} Projekt gelöscht.",
+    "deletedMany_other": "{{count}} Projekte gelöscht."
   },
   "addToProject": {
     "title": "Zu Projekt hinzufügen",

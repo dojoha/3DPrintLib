@@ -718,7 +718,13 @@
     "noExtension": "FILE",
     "addFromLibrary": "Add from library…",
     "filesCol": "Files",
-    "downloadZip": "Download (zip)"
+    "downloadZip": "Download (zip)",
+    "selectAll": "Select all projects",
+    "deleteProjects": "Delete selected ({{count}})",
+    "confirmDeleteMany_one": "Permanently delete {{count}} project with all its files?",
+    "confirmDeleteMany_other": "Permanently delete {{count}} projects with all their files?",
+    "deletedMany_one": "{{count}} project deleted.",
+    "deletedMany_other": "{{count}} projects deleted."
   },
   "addToProject": {
     "title": "Add to project",
