@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MQTTnet;
+using MQTTnet.Formatter;
 using PrintLib.Application.Printing;
 
 namespace PrintLib.Infrastructure.Printing;
@@ -111,14 +112,19 @@ internal sealed partial class BambuWorker(
 
             return Task.CompletedTask;
         };
-        client.DisconnectedAsync += _ =>
+        client.DisconnectedAsync += e =>
         {
+            LogDisconnected(printer.Host, e.Reason.ToString(), e.ReasonString ?? e.Exception?.Message ?? string.Empty);
             states.Writer.TryComplete();
             return Task.CompletedTask;
         };
 
         var settings = new MqttClientOptionsBuilder()
             .WithTcpServer(printer.Host, 8883)
+            // The printer only speaks MQTT 3.1.1; MQTTnet would start with 5.0 and be dropped at once.
+            .WithProtocolVersion(MqttProtocolVersion.V311)
+            .WithClientId($"printlib-{Environment.MachineName}")
+            .WithKeepAlivePeriod(TimeSpan.FromSeconds(30))
             .WithCredentials("bblp", printer.AccessCode)
             .WithTlsOptions(tls => tls
                 .UseTls()
@@ -169,6 +175,9 @@ internal sealed partial class BambuWorker(
 
     [LoggerMessage(LogLevel.Information, "Connected to the printer at {Host}")]
     private partial void LogConnected(string host);
+
+    [LoggerMessage(LogLevel.Warning, "The printer at {Host} closed the connection: {Reason} {Detail}")]
+    private partial void LogDisconnected(string host, string reason, string detail);
 
     [LoggerMessage(LogLevel.Warning, "No connection to the printer at {Host}: {Reason}")]
     private partial void LogConnectionFailed(string host, string reason);
