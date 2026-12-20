@@ -87,7 +87,9 @@ it('uploads files dropped on the window to the top level and shows the overlay w
   expect(screen.getByText(/hier ablassen/)).toBeInTheDocument();
   fire('drop', [file('Ordner/a.stl', '/Ordner/a.stl')]);
   expect(screen.queryByText(/hier ablassen/)).not.toBeInTheDocument();
-  expect(await screen.findByText(/abgeschlossen/)).toBeInTheDocument();
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  // Without problems the progress disappears by itself.
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
   expect(sent).toEqual(['Ordner|a.stl']);
 });
 

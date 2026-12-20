@@ -24,3 +24,6 @@ export interface ActivityState {
 export const ActivityContext = createContext<ActivityState>({ activity: null, changes: 0 });
 
 export const useActivity = () => useContext(ActivityContext);
+
+export const activityVisible = (activity: Activity | null) =>
+  activity !== null && (activity.import !== null || activity.pendingThumbnails > 0);

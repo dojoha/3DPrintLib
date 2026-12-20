@@ -60,3 +60,14 @@ export const UploadContext = createContext<UploadContextValue>({
 });
 
 export const useUpload = () => useContext(UploadContext);
+
+/** Archives list the files that were not taken over, once they are finished. */
+export const hasDetails = (archive: ArchiveProgress) =>
+  !archiveActive(archive) && archive.entries.some((e) => e.outcome !== 'Imported');
+
+/** Whether the upload still needs to be shown: running, unpacking, or with something to read. */
+export const uploadVisible = (state: UploadState | null) =>
+  state !== null &&
+  (state.running ||
+    state.problems.length > 0 ||
+    state.archives.some((a) => archiveActive(a) || a.state === 'Failed' || hasDetails(a)));

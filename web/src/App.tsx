@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Route, Routes, useMatch } from 'react-router';
 import LanguageSelect from './components/LanguageSelect';
-import ActivityProvider, { ActivityBar } from './activity/ActivityProvider';
+import ActivityProvider from './activity/ActivityProvider';
+import ProgressOverlay from './components/ProgressOverlay';
 import DropZone from './upload/DropZone';
-import UploadProvider, { UploadBar } from './upload/UploadProvider';
-import { ActivityContext } from './activity/context';
+import UploadProvider from './upload/UploadProvider';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
 import SpoolLabels from './filaments/SpoolLabels';
@@ -67,11 +67,8 @@ export default function App() {
           {t('nav.skip')}
         </a>
         <header>
-          <ActivityContext.Consumer>
-            {({ activity }) => <ActivityBar activity={activity} />}
-          </ActivityContext.Consumer>
-          <UploadBar />
           <DropZone />
+          <ProgressOverlay />
           <nav aria-label={t('nav.main')}>
             <span className="brand">3DPrintLib</span>
             <NavLink to="/">{t('nav.library')}</NavLink>

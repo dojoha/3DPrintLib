@@ -49,7 +49,7 @@ export default function ActivityProvider({ children }: { children: ReactNode }) 
   return <ActivityContext.Provider value={state}>{children}</ActivityContext.Provider>;
 }
 
-/** The progress below the navigation; nothing while there is no work. */
+/** The progress of the background work in the overlay; nothing while there is no work. */
 export function ActivityBar({ activity }: { activity: Activity | null }) {
   const { t } = useTranslation();
   const job = activity?.import;

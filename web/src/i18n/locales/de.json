@@ -799,5 +799,10 @@
     "importInvalid": "Das ist kein gültiges Theme.",
     "imported": "Theme \"{{name}}\" importiert.",
     "storedHere": "Die Themes werden in diesem Browser gespeichert und gelten nur hier."
+  },
+  "overlay": {
+    "title": "Fortschritt",
+    "collapse": "einklappen",
+    "expand": "aufklappen"
   }
 }

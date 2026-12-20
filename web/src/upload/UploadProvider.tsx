@@ -11,6 +11,8 @@ import {
   UploadContext,
   type UploadState,
   archiveActive,
+  hasDetails,
+  uploadVisible,
   useUpload,
 } from './context';
 import { send } from './send';
@@ -132,10 +134,6 @@ export default function UploadProvider({ children }: { children: ReactNode }) {
 
 const number = formatNumber;
 
-/** Archives list the files that were not taken over, once they are finished. */
-const hasDetails = (archive: ArchiveProgress) =>
-  !archiveActive(archive) && archive.entries.some((e) => e.outcome !== 'Imported');
-
 function describeArchive(archive: ArchiveProgress, t: TFunction) {
   const name = archive.name;
   if (archive.state === 'Failed') {
@@ -165,12 +163,12 @@ function describeArchive(archive: ArchiveProgress, t: TFunction) {
 
 const name = ({ entry }: Problem) => [entry.folder, entry.file.name].filter(Boolean).join('/');
 
-/** The progress below the navigation, like the one of the import. */
+/** The progress of the upload, shown in the overlay. */
 export function UploadBar() {
   const { t } = useTranslation();
   const { state, keep, dismiss } = useUpload();
   const [open, setOpen] = useState(false);
-  if (!state) return null;
+  if (!state || !uploadVisible(state)) return null;
 
   const unpacking = state.archives.some(archiveActive);
   const duplicates = state.problems.filter((p) => p.kind === 'duplicate').length;

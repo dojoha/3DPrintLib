@@ -799,5 +799,10 @@
     "importInvalid": "This is not a valid theme.",
     "imported": "Theme \"{{name}}\" imported.",
     "storedHere": "Themes are stored in this browser and only apply here."
+  },
+  "overlay": {
+    "title": "Progress",
+    "collapse": "collapse",
+    "expand": "expand"
   }
 }
