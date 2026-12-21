@@ -231,7 +231,6 @@ export default function FilamentsPage() {
             {t('filaments.newFilament')}
           </button>
           <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
-          <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
           <label>
             {t('common.search')}{' '}
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -323,7 +322,7 @@ export default function FilamentsPage() {
       </SplitPane>
 
       {open?.kind === 'new' && (
-        <Modal title={t('filaments.newFilament')} onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.newFilament')} onClose={() => setOpen(null)} closeInForm>
           <Form
             submitLabel={t('common.create')}
             onSubmit={(data) =>
@@ -341,7 +340,7 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'edit' && (
-        <Modal title={t('filaments.editFilament')} onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.editFilament')} onClose={() => setOpen(null)} closeInForm>
           <Form
             submitLabel={t('common.save')}
             onSubmit={(data) =>
@@ -358,6 +357,7 @@ export default function FilamentsPage() {
             name: `${open.filament.material} · ${open.filament.colorName}`,
           })}
           onClose={() => setOpen(null)}
+          closeInForm
         >
           <Form
             submitLabel={t('common.add')}
@@ -371,7 +371,7 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'spool' && (
-        <Modal title={t('filaments.editSpool')} onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.editSpool')} onClose={() => setOpen(null)} closeInForm>
           <Form
             submitLabel={t('common.save')}
             onSubmit={(data) =>
@@ -383,7 +383,7 @@ export default function FilamentsPage() {
         </Modal>
       )}
       {open?.kind === 'correct' && (
-        <Modal title={t('filaments.changeRemaining')} onClose={() => setOpen(null)}>
+        <Modal title={t('filaments.changeRemaining')} onClose={() => setOpen(null)} closeInForm>
           <Form submitLabel={t('common.save')} onSubmit={(data) => correct(open.spool, data)}>
             <Field
               label={t('filaments.newRemaining')}

@@ -547,6 +547,37 @@ dialog fieldset {
   margin-bottom: 0.75rem;
 }
 
+/* Filament dialogs: at most three quarters of the height, scrolling inside; fields fill the frame. */
+dialog.modal {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+dialog.modal form fieldset {
+  width: 100%;
+}
+
+dialog.modal .field,
+dialog.modal form fieldset label:not(.field label) {
+  width: 100%;
+  align-items: stretch;
+}
+
+dialog.modal input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']),
+dialog.modal select,
+dialog.modal textarea {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
 .swatch.small {
   display: inline-block;
   width: 0.8rem;

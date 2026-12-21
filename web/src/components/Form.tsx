@@ -1,5 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { type InputHTMLAttributes, type ReactNode, type SubmitEvent, useId, useState } from 'react';
+import { ModalClose } from './modalContext';
+import {
+  useContext,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SubmitEvent,
+  useId,
+  useState,
+} from 'react';
 
 export function Field({
   label,
@@ -31,6 +39,7 @@ export function Form({
   onSubmit: (data: Record<string, string>, form: HTMLFormElement) => Promise<string | void>;
   children: ReactNode;
 }) {
+  const close = useContext(ModalClose);
   const [busy, setBusy] = useState(false);
   const { t } = useTranslation();
   const [error, setError] = useState('');
@@ -62,9 +71,16 @@ export function Form({
         </p>
       )}
       {message && <p role="status">{message}</p>}
-      <button type="submit" disabled={busy}>
-        {submitLabel}
-      </button>
+      <div className="form-actions">
+        <button type="submit" disabled={busy}>
+          {submitLabel}
+        </button>
+        {close && (
+          <button type="button" onClick={close}>
+            {t('common.close')}
+          </button>
+        )}
+      </div>
     </>
   );
 
