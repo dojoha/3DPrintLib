@@ -42,12 +42,56 @@ public sealed record FileDto(
 
 public sealed record FilePhotoDto(Guid Id, DateTime CreatedAtUtc);
 
-public sealed record LogPrintDto(bool Succeeded, string? Note, DateOnly? Date);
+public sealed record LogPrintDto(
+    bool Succeeded,
+    string? Note,
+    DateOnly? Date,
+    int Copies = 1,
+    decimal WastePercent = 0,
+    IReadOnlyList<UsageLineRequest>? Lines = null);
+
+public sealed record UsageLineDto(
+    Guid Id,
+    int Slot,
+    string Material,
+    string ColorHex,
+    Guid? SpoolId,
+    decimal PerCopyMillimetres,
+    decimal PerCopyGrams,
+    decimal ExtraGrams,
+    decimal TotalGrams,
+    decimal BookedGrams,
+    decimal? Cost,
+    bool Deviates);
 
 /// <summary>One entry of the history of prints of a model.</summary>
-public sealed record PrintEntryDto(Guid Id, PrintJobStatus Status, DateTime CreatedAtUtc, DateTime? FinishedAtUtc, string Note)
+public sealed record PrintEntryDto(
+    Guid Id,
+    PrintJobStatus Status,
+    DateTime CreatedAtUtc,
+    DateTime? FinishedAtUtc,
+    string Note,
+    PrintJobSource Source,
+    Guid? FileId,
+    string Name,
+    int Copies,
+    decimal WastePercent,
+    int? PrintTimeSeconds,
+    decimal TotalGrams,
+    decimal? TotalCost,
+    IReadOnlyList<UsageLineDto> Lines)
 {
-    public static PrintEntryDto From(PrintJob job) => new(job.Id, job.Status, job.CreatedAtUtc, job.FinishedAtUtc, job.Note);
+    public static PrintEntryDto From(PrintJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var lines = job.Usage.OrderBy(u => u.Slot).Select(u => new UsageLineDto(
+            u.Id, u.Slot, u.Material, u.ColorHex, u.SpoolId, u.PerCopyMillimetres, u.PerCopyGrams, u.ExtraGrams,
+            job.TotalGrams(u), u.BookedGrams, u.Cost, u.Deviates)).ToList();
+        return new PrintEntryDto(
+            job.Id, job.Status, job.CreatedAtUtc, job.FinishedAtUtc, job.Note, job.Source, job.FileId, job.ProjectName,
+            job.Copies, job.WastePercent, job.PrintTimeSeconds, lines.Sum(l => l.TotalGrams),
+            lines.Any(l => l.Cost is not null) ? lines.Sum(l => l.Cost ?? 0) : null, lines);
+    }
 }
 
 public sealed record FileDetailDto(
@@ -101,3 +145,5 @@ public sealed record ThumbnailDto(string Version);
 
 /// <summary>Where a model lives if it belongs to a project.</summary>
 public sealed record ModelProjectDto(Guid ProjectId, string ProjectName, string Folder, string FileName);
+
+public sealed record GcodeUsageDto(IReadOnlyList<UsageLineRequest> Lines, int? PrintSeconds, int? Layers, bool HasFooter);

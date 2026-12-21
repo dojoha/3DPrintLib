@@ -1,0 +1,83 @@
+using PrintLib.Application.Filaments;
+using PrintLib.Domain.Filaments;
+using PrintLib.Domain.Printing;
+
+namespace PrintLib.Application.Printing;
+
+/// <summary>
+/// The only place that moves filament between the spools and the prints. Every booking is given back in the
+/// same amount (<see cref="PrintUsage.BookedGrams"/>), so that changing or deleting a print leaves the spool right.
+/// The caller saves.
+/// </summary>
+public sealed class UsageBooker(IFilamentRepository filaments, TimeProvider time)
+{
+    public async Task BookAsync(PrintJob job, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var now = time.GetUtcNow().UtcDateTime;
+        foreach (var line in job.Usage)
+        {
+            var wanted = job.TotalGrams(line);
+            var spool = line.SpoolId is { } id ? await filaments.FindSpoolAsync(job.OwnerId, id, cancellationToken) : null;
+            line.BookedGrams = 0;
+            line.Cost = PriceOf(spool, wanted) ?? (line.PerCopyCost is { } cost
+                ? Math.Round((cost * job.Copies * (1 + (job.WastePercent / 100))) + (line.ExtraGrams > 0 && line.PerCopyGrams > 0 ? cost / line.PerCopyGrams * line.ExtraGrams : 0), 2)
+                : null);
+            if (spool is null || wanted <= 0)
+            {
+                continue;
+            }
+
+            // The stock does not drop below zero.
+            var taken = Math.Min(wanted, spool.RemainingGrams);
+            filaments.Add(spool.SetRemaining(spool.RemainingGrams - taken, Reason($"Druck {job.ProjectName}"), now, job.Id));
+            line.BookedGrams = taken;
+        }
+    }
+
+    /// <summary>Gives the booked grams back to their spools.</summary>
+    public async Task RevertAsync(PrintJob job, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var now = time.GetUtcNow().UtcDateTime;
+        foreach (var line in job.Usage.Where(l => l.BookedGrams > 0))
+        {
+            var spool = line.SpoolId is { } id ? await filaments.FindSpoolAsync(job.OwnerId, id, cancellationToken) : null;
+            if (spool is not null)
+            {
+                filaments.Add(spool.SetRemaining(
+                    spool.RemainingGrams + line.BookedGrams, Reason($"Druckbuchung zurückgenommen: {job.ProjectName}"), now, job.Id));
+            }
+
+            line.BookedGrams = 0;
+            line.Cost = null;
+        }
+    }
+
+    /// <summary>Same material, nearest colour; opened spools (least left) first.</summary>
+    public static Spool? Suggest(IReadOnlyList<Filament> stock, string material, string colorHex)
+    {
+        ArgumentNullException.ThrowIfNull(stock);
+        return stock.Where(f => string.Equals(f.Material, material, StringComparison.OrdinalIgnoreCase)
+                && f.Spools.Any(s => s.RemainingGrams > 0))
+            .OrderBy(f => Distance(f.ColorHex, colorHex))
+            .FirstOrDefault()?
+            .Spools.Where(s => s.RemainingGrams > 0)
+            .OrderBy(s => s.RemainingGrams)
+            .First();
+    }
+
+    private static decimal? PriceOf(Spool? spool, decimal grams) =>
+        spool?.PricePerKilogram is { } perKilogram ? Math.Round(perKilogram * grams / 1000, 2, MidpointRounding.AwayFromZero) : null;
+
+    private static string Reason(string text) => text.Length > 200 ? text[..200] : text;
+
+    private static int Distance(string first, string second)
+    {
+        static int[] Parts(string hex) => hex.Length >= 7 && hex[0] == '#' && hex[1..7].All(char.IsAsciiHexDigit)
+            ? [Convert.ToInt32(hex.Substring(1, 2), 16), Convert.ToInt32(hex.Substring(3, 2), 16), Convert.ToInt32(hex.Substring(5, 2), 16)]
+            : [128, 128, 128];
+
+        return Parts(first).Zip(Parts(second), (a, b) => (a - b) * (a - b)).Sum();
+    }
+}

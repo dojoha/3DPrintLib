@@ -649,8 +649,15 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("char(36)");
 
+                    b.Property<int>("Copies")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ExternalKey")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
 
                     b.Property<Guid?>("FileId")
                         .HasColumnType("char(36)");
@@ -666,15 +673,30 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("char(36)");
 
+                    b.Property<int?>("PrintTimeSeconds")
+                        .HasColumnType("int");
+
                     b.Property<string>("ProjectName")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)");
+
+                    b.Property<decimal>("WastePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.HasKey("Id");
 
@@ -684,7 +706,70 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OwnerId", "CreatedAtUtc");
 
+                    b.HasIndex("OwnerId", "ExternalKey")
+                        .IsUnique();
+
                     b.ToTable("PrintJobs");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Printing.PrintUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("BookedGrams")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("ColorHex")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("varchar(9)");
+
+                    b.Property<decimal?>("Cost")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("Deviates")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<decimal>("ExtraGrams")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Material")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<decimal?>("PerCopyCost")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PerCopyGrams")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PerCopyMillimetres")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SpoolId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("SpoolId");
+
+                    b.ToTable("PrintJobUsages", (string)null);
                 });
 
             modelBuilder.Entity("PrintLib.Domain.Projects.Project", b =>
@@ -1126,6 +1211,20 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Printing.PrintUsage", b =>
+                {
+                    b.HasOne("PrintLib.Domain.Printing.PrintJob", null)
+                        .WithMany("Usage")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrintLib.Domain.Filaments.Spool", null)
+                        .WithMany()
+                        .HasForeignKey("SpoolId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Projects.Project", b =>
                 {
                     b.HasOne("PrintLib.Domain.Library.Category", "Category")
@@ -1187,6 +1286,11 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PrintLib.Domain.Filaments.Filament", b =>
                 {
                     b.Navigation("Spools");
+                });
+
+            modelBuilder.Entity("PrintLib.Domain.Printing.PrintJob", b =>
+                {
+                    b.Navigation("Usage");
                 });
 #pragma warning restore 612, 618
         }

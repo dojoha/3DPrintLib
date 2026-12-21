@@ -208,7 +208,29 @@ public sealed class FilesController(
     /// <summary>A print of the model, entered by hand.</summary>
     [HttpPost("{id:guid}/prints")]
     public async Task<PrintEntryDto> LogPrint(Guid id, LogPrintDto request, CancellationToken cancellationToken) =>
-        PrintEntryDto.From(await history.LogAsync(id, new LogPrintRequest(request.Succeeded, request.Note, request.Date), cancellationToken));
+        PrintEntryDto.From(await history.LogAsync(id, new LogPrintRequest(request.Succeeded, request.Note, request.Date, request.Copies, request.WastePercent, request.Lines), cancellationToken));
+
+    /// <summary>The filaments of a G-code file with a suggested spool each, to be taken over when booking a print.</summary>
+    [HttpGet("{id:guid}/gcode-usage")]
+    public async Task<GcodeUsageDto> GcodeUsage(Guid id, CancellationToken cancellationToken)
+    {
+        var (content, fileName) = await library.OpenContentAsync(id, cancellationToken);
+        await using var stream = content;
+        PrintLib.Application.Gcode.GcodeUsageReport report;
+        try
+        {
+            report = PrintLib.Application.Gcode.GcodeUsageReader.Read(stream, fileName);
+        }
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
+        {
+            throw new PrintLib.Application.Common.AppException(
+                PrintLib.Application.Common.ErrorKind.Invalid, "noGcode", "Die Datei enthält keinen G-Code mit Verbrauchsangaben.");
+        }
+
+        var lines = report.Filaments.Select(f => new UsageLineRequest(
+            f.Slot, f.Type, f.ColorHex, null, Math.Round(f.BestGrams ?? 0, 2), Math.Round(f.Millimetres, 2), 0, f.FooterCost, f.Deviates)).ToList();
+        return new GcodeUsageDto(await history.SuggestSpoolsAsync(lines, cancellationToken), report.PrintSeconds, report.Layers, report.HasFooter);
+    }
 
     [HttpDelete("prints/{printId:guid}")]
     public async Task<IActionResult> DeletePrint(Guid printId, CancellationToken cancellationToken)

@@ -10,6 +10,8 @@ internal static class PrintingRegistration
     {
         services.AddScoped<IPrintJobRepository, PrintJobRepository>();
         services.AddSingleton<FluentValidation.IValidator<LogPrintRequest>, LogPrintValidator>();
+        services.AddSingleton<FluentValidation.IValidator<UpdatePrintRequest>, UpdatePrintValidator>();
+        services.AddScoped<UsageBooker>();
         services.AddScoped<PrintHistoryService>();
     }
 }
