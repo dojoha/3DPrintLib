@@ -1,13 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { loadThemes, parseTheme, builtInThemes } from '../theme';
+import { applyTheme, loadThemes, parseTheme, builtInThemes } from '../theme';
 import ThemesTab from './ThemesTab';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   document.documentElement.removeAttribute('style');
   document.documentElement.removeAttribute('data-grid');
+  document.documentElement.removeAttribute('data-style');
 });
 
 it('applies a built-in theme at once and remembers it', async () => {
@@ -50,4 +51,13 @@ it('imports only complete themes', async () => {
     parseTheme({ ...builtInThemes[1], colors: { ...builtInThemes[1]!.colors, ink: 'red' } }),
   ).toBeNull();
   expect(parseTheme(builtInThemes[1])?.name).toBe('Tageslicht');
+});
+
+it('sets the workstation style only for themes that ask for it', () => {
+  const cde = builtInThemes.find((theme) => theme.style === 'cde')!;
+  applyTheme(cde);
+  expect(document.documentElement.dataset.style).toBe('cde');
+  expect(parseTheme(cde)?.style).toBe('cde');
+  applyTheme(builtInThemes[0]!);
+  expect(document.documentElement.dataset.style).toBeUndefined();
 });

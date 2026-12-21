@@ -86,8 +86,8 @@ export default function ThemesTab() {
   }
 
   function exportTheme(theme: Theme) {
-    const { name, scheme, grid, colors } = theme;
-    const text = JSON.stringify({ id: theme.id, name, scheme, grid, colors }, null, 2);
+    const { name, scheme, grid, style, colors } = theme;
+    const text = JSON.stringify({ id: theme.id, name, scheme, grid, style, colors }, null, 2);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     link.download = `${name.replace(/[^\p{L}\p{N}_-]+/gu, '-')}.theme.json`;

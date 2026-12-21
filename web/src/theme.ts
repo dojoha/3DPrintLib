@@ -20,6 +20,8 @@ export interface Theme {
   scheme: 'dark' | 'light';
   /** Drafting grid in the background. */
   grid: boolean;
+  /** Additional look beyond the colours (bevelled frames, title bars). */
+  style?: 'cde';
   colors: Record<ColorKey, string>;
 }
 
@@ -89,6 +91,23 @@ export const builtInThemes: Theme[] = [
     },
   },
   {
+    id: 'unix-workstation',
+    name: 'Unix-Workstation (CDE)',
+    scheme: 'light',
+    grid: false,
+    style: 'cde',
+    colors: {
+      paper: '#899ca9',
+      paperDeep: '#c3b4a8',
+      ink: '#262522',
+      inkSoft: '#514a44',
+      line: '#514a44',
+      accent: '#345e6b',
+      link: '#253c55',
+      mark: '#253c55',
+    },
+  },
+  {
     id: 'contrast',
     name: 'Hoher Kontrast',
     scheme: 'dark',
@@ -139,6 +158,7 @@ export function parseTheme(value: unknown): Theme | null {
         name: value.name.trim().slice(0, 60) || 'Theme',
         scheme: value.scheme,
         grid: value.grid,
+        ...(value.style === 'cde' ? { style: 'cde' as const } : {}),
         colors: Object.fromEntries(
           colorKeys.map((key) => [key, value.colors[key] ?? value.colors.accent]),
         ) as Record<ColorKey, string>,
@@ -194,6 +214,8 @@ export function applyTheme(theme: Theme) {
   root.style.setProperty('--line-faint', `color-mix(in srgb, ${line} 7%, transparent)`);
   root.style.colorScheme = theme.scheme;
   root.dataset.grid = theme.grid ? 'on' : 'off';
+  if (theme.style) root.dataset.style = theme.style;
+  else delete root.dataset.style;
 }
 
 /** Sets the stored theme; called before the first rendering so that nothing flashes. */

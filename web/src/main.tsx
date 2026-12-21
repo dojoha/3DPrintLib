@@ -6,6 +6,7 @@ import App from './App';
 import AuthProvider from './auth/AuthProvider';
 import './index.css';
 import './blueprint.css';
+import './workstation.css';
 import { applyStoredTheme } from './theme';
 
 applyStoredTheme();
