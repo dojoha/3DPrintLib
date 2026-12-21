@@ -142,6 +142,28 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task TheSlicerGetsAStlModelThroughAShortLivedAddress()
+    {
+        using var client = await NewUserAsync();
+        var (_, uploaded) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+
+        var response = await client.PostAsync(new Uri($"/api/files/{uploaded.File!.Id}/slicer-link", UriKind.Relative), null, Ct);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var link = (await response.Content.ReadFromJsonAsync<SlicerLinkDto>(Json, Ct))!;
+        link.Path.Should().EndWith("/teil.stl");
+
+        // The slicer cannot sign in; the address itself is the proof.
+        using var anonymous = api.Factory.CreateClient();
+        var download = await anonymous.GetAsync(new Uri(link.Path, UriKind.Relative), Ct);
+        download.StatusCode.Should().Be(HttpStatusCode.OK);
+        download.Content.Headers.ContentType!.MediaType.Should().Be("model/stl");
+        (await download.Content.ReadAsByteArrayAsync(Ct)).Should().Equal(TestModels.BinaryStl());
+
+        (await anonymous.GetAsync(new Uri("/api/files/slicer/falsch/teil.stl", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await client.PostAsync(new Uri($"/api/files/{Guid.NewGuid()}/slicer-link", UriKind.Relative), null, Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task FilesAreGroupedByCategoryAndTagAndCanBeFilteredByNone()
     {
         using var client = await NewUserAsync();

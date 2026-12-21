@@ -84,6 +84,8 @@ public sealed record ArchiveRequest(IReadOnlyList<Guid> Ids);
 
 public sealed record ArchiveDto(string Path, int Files);
 
+public sealed record SlicerLinkDto(string Path);
+
 public sealed record CategoryGroupDto(Guid Id, string Name, int Files);
 
 public sealed record FileGroupsDto(

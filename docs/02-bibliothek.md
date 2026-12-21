@@ -88,3 +88,7 @@ Frontend (Dateiauswahl, 3D-Lader) ergänzen.
 - Abmessungen gedrehter 3MF-Teile werden aus deren Hüllquadern berechnet und können etwas zu groß sein.
 - Leere Ordner werden nicht angezeigt.
 - Der Filter nach Filament folgt mit der Druckhistorie.
+
+## In OrcaSlicer öffnen
+
+Auf der Modellseite (Reiter **Modell**, neben „Herunterladen“) startet „In OrcaSlicer öffnen“ den Slicer auf deinem Rechner und lädt STL- und 3MF-Dateien hinein (G-Code nicht). Der Knopf ruft `orcaslicer://open?file=…` auf; dazu muss OrcaSlicer als Programm für diese Adressen registriert sein (Orca erledigt das bei der Installation). Der Slicer kann sich nicht anmelden, deshalb enthält die Adresse eine zufällige Kennung, die **15 Minuten** gilt und nur diese eine Datei freigibt. Der Rechner mit Orca muss die PrintLib unter der Adresse erreichen, mit der du sie im Browser geöffnet hast.

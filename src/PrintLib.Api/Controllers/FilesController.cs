@@ -60,6 +60,38 @@ public sealed class FilesController(
         await PrintLib.Application.Library.Archive.WriteAsync(Response.Body, entries, storage, cancellationToken);
     }
 
+    /// <summary>Address with which the slicer fetches a model. The slicer cannot sign in, so the address is
+    /// short-lived and unguessable, like the one of a ZIP.</summary>
+    [HttpPost("{id:guid}/slicer-link")]
+    public async Task<SlicerLinkDto> SlicerLink(Guid id, CancellationToken cancellationToken)
+    {
+        var entry = await library.PrepareSlicerOpenAsync(id, cancellationToken);
+        var token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+        cache.Set($"slicer:{token}", entry, ArchiveLifetime);
+        return new SlicerLinkDto($"/api/files/slicer/{token}/{Uri.EscapeDataString(entry.Name)}");
+    }
+
+    [HttpGet("slicer/{token}/{fileName}")]
+    [AllowAnonymous]
+    public IActionResult SlicerDownload(string token, string fileName)
+    {
+        if (!cache.TryGetValue($"slicer:{token}", out ArchiveEntry? entry) || entry is null)
+        {
+            return NotFound();
+        }
+
+        var content = storage.OpenRead(entry.RootKey, entry.Path);
+        if (content is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.CacheControl = "private, no-store";
+        var type = entry.Name.EndsWith(".stl", StringComparison.OrdinalIgnoreCase) ? "model/stl" : "model/3mf";
+        return File(content, type, entry.Name);
+    }
+
     [HttpGet]
     public async Task<FileListDto> Search([FromQuery] FileQuery query, CancellationToken cancellationToken)
     {

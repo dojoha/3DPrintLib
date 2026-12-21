@@ -465,6 +465,15 @@ public sealed class LibraryService(
         return [.. files.Select((f, i) => new ArchiveEntry(f.RootKey, f.RelativePath, names[i]))];
     }
 
+    /// <summary>The file for the slicer: only models (STL, 3MF), the name keeps its extension so the slicer knows the type.</summary>
+    public async Task<ArchiveEntry> PrepareSlicerOpenAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await GetAsync(id, cancellationToken);
+        return file.Format == ModelFormat.Gcode
+            ? throw new AppException(ErrorKind.Invalid, "orcaOnlyModels", "In OrcaSlicer öffnen geht nur mit STL- und 3MF-Dateien.")
+            : new ArchiveEntry(file.RootKey, file.RelativePath, file.RelativePath[(file.RelativePath.LastIndexOf('/') + 1)..]);
+    }
+
     public async Task<(Stream Content, string FileName)> OpenContentAsync(Guid id, CancellationToken cancellationToken)
     {
         var file = await GetAsync(id, cancellationToken);

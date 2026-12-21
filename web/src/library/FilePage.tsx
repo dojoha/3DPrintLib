@@ -75,6 +75,18 @@ export default function FilePage() {
       .catch((e: unknown) => setError(t('library.noPreview', { reason: describeProblem(e) })));
   }
 
+  /** The slicer fetches the file itself from a short-lived address. */
+  async function openInOrca() {
+    setError('');
+    try {
+      const link = await api<{ path: string }>('POST', `/api/files/${file.id}/slicer-link`);
+      const address = new URL(link.path, window.location.origin).href;
+      window.location.assign(`orcaslicer://open?file=${encodeURIComponent(address)}`);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   async function download() {
     const response = await authorized(`/api/files/${file.id}/content`);
     if (!response.ok) {
@@ -143,6 +155,11 @@ export default function FilePage() {
                         <button type="button" onClick={() => void download()}>
                           {t('file.download')}
                         </button>
+                        {file.format !== 'Gcode' && (
+                          <button type="button" onClick={() => void openInOrca()}>
+                            {t('file.openInOrca')}
+                          </button>
+                        )}
                       </div>
                     </div>
                     <Marks file={file} onChanged={show} />
