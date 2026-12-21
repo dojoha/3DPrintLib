@@ -474,6 +474,7 @@ form div.options > label {
 .edit-columns select,
 .edit-columns textarea {
   width: 100%;
+  max-width: none;
   box-sizing: border-box;
 }
 
