@@ -580,6 +580,14 @@ form .edit-layout fieldset label:not(.field label) {
   max-width: 40rem;
 }
 
+/* "Hat geklappt" and "Fehldruck" side by side (beats the column layout of form labels). */
+.log-print .toolbar label.check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+}
+
 .gallery {
   list-style: none;
   padding: 0;
