@@ -772,6 +772,39 @@ namespace PrintLib.Infrastructure.Persistence.Migrations
                     b.ToTable("PrintJobUsages", (string)null);
                 });
 
+            modelBuilder.Entity("PrintLib.Domain.Printing.PrinterSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Host")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("OwnerEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)");
+
+                    b.Property<string>("ProtectedAccessCode")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Serial")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PrinterSettings");
+                });
+
             modelBuilder.Entity("PrintLib.Domain.Projects.Project", b =>
                 {
                     b.Property<Guid>("Id")

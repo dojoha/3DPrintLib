@@ -10,14 +10,19 @@ internal static class PrintingRegistration
 {
     public static void AddPrinting(this IServiceCollection services)
     {
-        services.AddOptions<BambuOptions>()
-            .Configure<IConfiguration>((options, config) =>
-            {
-                options.Host = config["BAMBU_HOST"]?.Trim() ?? string.Empty;
-                options.Serial = config["BAMBU_SERIAL"]?.Trim() ?? string.Empty;
-                options.AccessCode = config["BAMBU_ACCESS_CODE"]?.Trim() ?? string.Empty;
-                options.OwnerEmail = config["BAMBU_OWNER_EMAIL"]?.Trim() ?? string.Empty;
-            });
+        services.AddSingleton(provider =>
+        {
+            var config = provider.GetRequiredService<IConfiguration>();
+            return new PrinterRuntime(new PrinterConfig(
+                config["BAMBU_HOST"]?.Trim() ?? string.Empty,
+                config["BAMBU_SERIAL"]?.Trim() ?? string.Empty,
+                config["BAMBU_ACCESS_CODE"]?.Trim() ?? string.Empty,
+                config["BAMBU_OWNER_EMAIL"]?.Trim() ?? string.Empty));
+        });
+        services.AddSingleton<IPrinterRuntime>(p => p.GetRequiredService<PrinterRuntime>());
+        services.AddSingleton<IPrinterTester, PrinterTester>();
+        services.AddScoped<IPrinterSettingsStore, PrinterSettingsStore>();
+        services.AddScoped<PrinterSettingsService>();
         services.AddSingleton<PrinterConnection>();
         services.AddSingleton<IPrinterConnection>(p => p.GetRequiredService<PrinterConnection>());
         services.AddSingleton<PrinterFiles>();

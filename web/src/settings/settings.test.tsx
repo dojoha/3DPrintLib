@@ -2,9 +2,26 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
+import { AuthContext, type AuthState } from '../auth/context';
 import SettingsPage from './SettingsPage';
 
 afterEach(() => vi.unstubAllGlobals());
+
+const signedIn = (isAdmin: boolean): AuthState => ({
+  user: { id: 'u1', email: 'a@example.org', isAdmin, isDisabled: false },
+  signIn: () => undefined,
+  signOut: () => Promise.resolve(),
+});
+
+function renderPage(isAdmin: boolean) {
+  return render(
+    <AuthContext.Provider value={signedIn(isAdmin)}>
+      <MemoryRouter initialEntries={['/einstellungen']}>
+        <SettingsPage />
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  );
+}
 
 it('switches between the tabs and renames a tag', async () => {
   const requests: string[] = [];
@@ -20,11 +37,7 @@ it('switches between the tabs and renames a tag', async () => {
       return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
     }),
   );
-  render(
-    <MemoryRouter initialEntries={['/einstellungen']}>
-      <SettingsPage />
-    </MemoryRouter>,
-  );
+  renderPage(true);
 
   expect(await screen.findByText('Haushalt')).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'Kategorien' })).toHaveAttribute('aria-selected', 'true');
@@ -40,4 +53,17 @@ it('switches between the tabs and renames a tag', async () => {
   await vi.waitFor(() =>
     expect(requests).toContain('PUT /api/library/tags {"name":"Werkzeug","newName":"Werkstatt"}'),
   );
+});
+
+it('shows the printer tab to administrators only', () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response('[]', { status: 200 }))),
+  );
+  const { unmount } = renderPage(true);
+  expect(screen.getByRole('tab', { name: 'Drucker' })).toBeInTheDocument();
+  unmount();
+
+  renderPage(false);
+  expect(screen.queryByRole('tab', { name: 'Drucker' })).not.toBeInTheDocument();
 });

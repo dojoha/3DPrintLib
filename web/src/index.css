@@ -746,3 +746,12 @@ form .edit-layout fieldset label:not(.field label) {
   width: 100%;
   max-width: 40rem;
 }
+
+.printer-form {
+  max-width: 32rem;
+}
+
+.printer-test {
+  list-style: none;
+  padding: 0;
+}

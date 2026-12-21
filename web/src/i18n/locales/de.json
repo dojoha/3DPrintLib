@@ -133,7 +133,12 @@
     "copiesInvalid": "Die Stückzahl muss zwischen 1 und 1000 liegen.",
     "wasteInvalid": "Der Zuschlag muss zwischen 0 und 100 % liegen.",
     "usageInvalid": "Die Verbrauchsangaben sind ungültig.",
-    "noGcode": "Die Datei enthält keinen G-Code mit Verbrauchsangaben."
+    "noGcode": "Die Datei enthält keinen G-Code mit Verbrauchsangaben.",
+    "printerIncomplete": "Bitte Adresse, Seriennummer und Zugangscode eintragen.",
+    "printerHost": "Die Adresse ist ungültig. Erlaubt sind IP-Adresse oder Rechnername ohne http://.",
+    "printerSerial": "Die Seriennummer ist ungültig (Buchstaben und Ziffern).",
+    "printerCode": "Der Zugangscode ist ungültig (Buchstaben und Ziffern).",
+    "printerOwner": "Die E-Mail-Adresse des Kontos ist ungültig."
   },
   "common": {
     "language": "Sprache",
@@ -222,7 +227,8 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "account": "Benutzerkonto",
-    "themes": "Darstellung"
+    "themes": "Darstellung",
+    "printer": "Drucker"
   },
   "categories": {
     "title": "Kategorien",
@@ -815,5 +821,25 @@
     "findModel": "Modell suchen",
     "chooseModel": "Modell wählen",
     "assign": "Zuordnen"
+  },
+  "printer": {
+    "title": "Drucker",
+    "hint": "Ein Bambu Lab Drucker im LAN-Modus. Die PrintLib trägt jeden Druck mit Verbrauch, Kosten und Zeit in den Verlauf des Modells ein. Die Angaben stehen am Drucker unter Einstellungen → WLAN bzw. LAN.",
+    "fromEnv": "Diese Werte stammen noch aus der .env-Datei. Sobald du hier speicherst, gelten die gespeicherten Werte.",
+    "host": "Adresse (IP oder Rechnername)",
+    "serial": "Seriennummer",
+    "code": "Zugangscode",
+    "codeKept": "gespeichert (leer lassen, um ihn zu behalten)",
+    "owner": "Konto für die Drucke (E-Mail)",
+    "ownerHint": "Leer: der erste Administrator.",
+    "test": "Verbindung testen",
+    "testResult": "Ergebnis des Tests",
+    "saved": "Gespeichert. Die Verbindung wird neu aufgebaut.",
+    "stepConnection": "Verbindung zum Drucker",
+    "stepFiles": "Zugriff auf die Dateien",
+    "stateIs": "ok, Zustand: {{state}}",
+    "fileCount_one": "ok, {{count}} Datei im Hauptverzeichnis",
+    "fileCount_other": "ok, {{count}} Dateien im Hauptverzeichnis",
+    "timeout": "keine Antwort in 10 Sekunden. Prüfe Adresse, LAN-Modus und Zugangscode."
   }
 }

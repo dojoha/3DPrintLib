@@ -6,22 +6,18 @@ Jeder Druck steht im **Druckverlauf** des Modells (Reiter „Verlauf und Fotos�
 
 Du brauchst nur die PrintLib und OrcaSlicer, keine weitere Software.
 
-1. Am Drucker den **LAN-Modus** aktivieren; die Angaben unter _Einstellungen → WLAN_ bzw. _LAN_ notieren. In der `.env`:
-   ```
-   BAMBU_HOST=192.168.1.50
-   BAMBU_SERIAL=0300…
-   BAMBU_ACCESS_CODE=…
-   # optional: Konto, dem die Drucke gehören; leer = der erste Administrator
-   BAMBU_OWNER_EMAIL=
-   ```
-   Danach `docker compose up -d`.
-2. In OrcaSlicer wie gewohnt slicen und **über das Netzwerk an den Drucker senden** (LAN-Modus, Zugangscode).
-3. Die PrintLib beobachtet den Drucker (MQTT) und erkennt Start und Ende eines Drucks. Beim Start liest sie die gesendete Datei (`.gcode.3mf`) per FTPS aus dem Speicher des Druckers und zählt den Verbrauch. Am Ende trägt sie den Druck ein:
+1. Am Drucker den **LAN-Modus** aktivieren und Adresse, Seriennummer und Zugangscode notieren (am Drucker unter _Einstellungen → WLAN_ bzw. _LAN_).
+2. In der PrintLib als Administrator unter **Einstellungen → Drucker** eintragen: Adresse, Seriennummer, Zugangscode und optional das Konto, dem die Drucke gehören (leer = der erste Administrator). **Verbindung testen** prüft ohne Speichern die Verbindung zum Drucker (MQTT, mit dem Zustand des Druckers) und den Zugriff auf die Dateien (FTPS). **Speichern** baut die Verbindung sofort neu auf, ein Neustart ist nicht nötig. Der Zugangscode wird verschlüsselt gespeichert und nie wieder angezeigt.
+
+   Alternativ geht weiterhin die `.env` (`BAMBU_HOST`, `BAMBU_SERIAL`, `BAMBU_ACCESS_CODE`, `BAMBU_OWNER_EMAIL`). Sie gilt nur, solange in den Einstellungen nichts gespeichert ist; gespeicherte Werte haben Vorrang.
+
+3. In OrcaSlicer wie gewohnt slicen und **über das Netzwerk an den Drucker senden** (LAN-Modus, Zugangscode).
+4. Die PrintLib beobachtet den Drucker (MQTT) und erkennt Start und Ende eines Drucks. Beim Start liest sie die gesendete Datei (`.gcode.3mf`) per FTPS aus dem Speicher des Druckers und zählt den Verbrauch. Am Ende trägt sie den Druck ein:
    - **Fertig:** voller Verbrauch.
    - **Abgebrochen oder fehlgeschlagen:** anteilig nach dem Fortschritt (z. B. 40 %).
    - **Zeit:** gemessen von Start bis Ende; wurde der Start nicht gesehen (PrintLib lief nicht), gilt die Zeit aus der Datei.
-4. **Zuordnung zum Modell:** über den Namen. Heißt das Projekt in OrcaSlicer wie das Modell in der Bibliothek (Name oder Dateiname ohne Endung), landet der Druck dort. Sonst steht er auf der Seite **Verbrauch** unter „Drucke ohne Modell“ und lässt sich dort zuordnen.
-5. **Spulen:** je Filament der Datei wird die Spule vorgeschlagen, die zu Material und Farbe passt (angebrochene zuerst). Stimmt das nicht, ändere den Eintrag mit „Bearbeiten“; die Buchung wird korrigiert.
+5. **Zuordnung zum Modell:** über den Namen. Heißt das Projekt in OrcaSlicer wie das Modell in der Bibliothek (Name oder Dateiname ohne Endung), landet der Druck dort. Sonst steht er auf der Seite **Verbrauch** unter „Drucke ohne Modell“ und lässt sich dort zuordnen.
+6. **Spulen:** je Filament der Datei wird die Spule vorgeschlagen, die zu Material und Farbe passt (angebrochene zuerst). Stimmt das nicht, ändere den Eintrag mit „Bearbeiten“; die Buchung wird korrigiert.
 
 Wiederholte Meldungen desselben Drucks erzeugen keinen zweiten Eintrag. Wird die Datei im Drucker nicht gefunden oder nicht gelesen, steht der Druck ohne Verbrauch im Verlauf (mit Hinweis) und lässt sich von Hand ergänzen.
 

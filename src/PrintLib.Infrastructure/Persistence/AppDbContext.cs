@@ -42,6 +42,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<PrintJob> PrintJobs => Set<PrintJob>();
 
+    public DbSet<PrinterSettings> PrinterSettings => Set<PrinterSettings>();
+
     public DbSet<Project> Projects => Set<Project>();
 
     public DbSet<ProjectFolder> ProjectFolders => Set<ProjectFolder>();

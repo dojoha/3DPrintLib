@@ -1,30 +1,42 @@
+using PrintLib.Application.Printing;
+
 namespace PrintLib.Infrastructure.Printer;
 
-/// <summary>Bambu Lab printer in LAN mode. Environment variables BAMBU_*; without host, serial and code nothing is watched.</summary>
-public sealed class BambuOptions
-{
-    public string Host { get; set; } = string.Empty;
-
-    public string Serial { get; set; } = string.Empty;
-
-    public string AccessCode { get; set; } = string.Empty;
-
-    /// <summary>The account the prints go to; empty = the first administrator.</summary>
-    public string OwnerEmail { get; set; } = string.Empty;
-
-    public bool IsConfigured => Host.Length > 0 && Serial.Length > 0 && AccessCode.Length > 0;
-}
-
 /// <summary>Whether the printer is connected; shown in the UI.</summary>
-public sealed class PrinterConnection : PrintLib.Application.Printing.IPrinterConnection
+public sealed class PrinterConnection : IPrinterConnection
 {
     private volatile bool _connected;
+    private volatile bool _configured;
 
-    public bool IsConfigured { get; set; }
+    public bool IsConfigured
+    {
+        get => _configured;
+        set => _configured = value;
+    }
 
     public bool IsConnected
     {
         get => _connected;
         set => _connected = value;
     }
+}
+
+/// <summary>The values of the .env file, and the signal that the saved settings changed.</summary>
+public sealed class PrinterRuntime(PrinterConfig environment) : IPrinterRuntime, IDisposable
+{
+    private CancellationTokenSource _changed = new();
+
+    public PrinterConfig Environment { get; } = environment;
+
+    /// <summary>Is cancelled once when the settings change; ask again for the next one afterwards.</summary>
+    public CancellationToken ChangeToken => Volatile.Read(ref _changed).Token;
+
+    public void NotifyChanged()
+    {
+        var previous = Interlocked.Exchange(ref _changed, new CancellationTokenSource());
+        previous.Cancel();
+        previous.Dispose();
+    }
+
+    public void Dispose() => Volatile.Read(ref _changed).Dispose();
 }

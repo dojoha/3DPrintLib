@@ -43,6 +43,15 @@ internal static class PrintingModel
             line.HasOne<Spool>().WithMany().HasForeignKey(u => u.SpoolId).OnDelete(DeleteBehavior.SetNull);
         });
 
+        builder.Entity<PrinterSettings>(settings =>
+        {
+            settings.Property(p => p.Id).ValueGeneratedNever();
+            settings.Property(p => p.Host).HasMaxLength(255);
+            settings.Property(p => p.Serial).HasMaxLength(40);
+            settings.Property(p => p.ProtectedAccessCode).HasMaxLength(500);
+            settings.Property(p => p.OwnerEmail).HasMaxLength(254);
+        });
+
         // The movements of a spool stay when an entry is deleted, only the reference goes.
         builder.Entity<SpoolBooking>()
             .HasOne<PrintJob>().WithMany().HasForeignKey(b => b.JobId).OnDelete(DeleteBehavior.SetNull);

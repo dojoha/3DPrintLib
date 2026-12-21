@@ -1,7 +1,7 @@
 using FluentFTP;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using PrintLib.Application.Gcode;
+using PrintLib.Application.Printing;
 
 namespace PrintLib.Infrastructure.Printer;
 
@@ -9,15 +9,14 @@ namespace PrintLib.Infrastructure.Printer;
 /// Fetches the sent file (.gcode.3mf) from the memory of the printer (FTPS, port 990, user "bblp") and reads its
 /// consumption. The files lie in the root directory of the card; the folders "cache" and "model" are searched too.
 /// </summary>
-public sealed partial class PrinterFiles(IOptions<BambuOptions> options, ILogger<PrinterFiles> logger)
+public sealed partial class PrinterFiles(ILogger<PrinterFiles> logger)
 {
     private const long MaximumBytes = 300L * 1024 * 1024;
     private static readonly string[] Folders = ["/", "/cache", "/model"];
 
     /// <returns>The consumption, or null if the file was not found or could not be read.</returns>
-    public async Task<GcodeUsageReport?> ReadUsageAsync(string jobName, string fileName, CancellationToken cancellationToken)
+    public async Task<GcodeUsageReport?> ReadUsageAsync(PrinterConfig printer, string jobName, string fileName, CancellationToken cancellationToken)
     {
-        var printer = options.Value;
         try
         {
             using var client = new AsyncFtpClient(printer.Host, "bblp", printer.AccessCode, 990);

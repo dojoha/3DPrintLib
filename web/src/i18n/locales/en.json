@@ -133,7 +133,12 @@
     "copiesInvalid": "The number of pieces must be between 1 and 1000.",
     "wasteInvalid": "The surcharge must be between 0 and 100 %.",
     "usageInvalid": "The consumption data is invalid.",
-    "noGcode": "The file contains no G-code with consumption data."
+    "noGcode": "The file contains no G-code with consumption data.",
+    "printerIncomplete": "Please enter address, serial number and access code.",
+    "printerHost": "The address is invalid. Use an IP address or host name without http://.",
+    "printerSerial": "The serial number is invalid (letters and digits).",
+    "printerCode": "The access code is invalid (letters and digits).",
+    "printerOwner": "The e-mail address of the account is invalid."
   },
   "common": {
     "language": "Language",
@@ -222,7 +227,8 @@
     "categories": "Categories",
     "tags": "Tags",
     "account": "Account",
-    "themes": "Appearance"
+    "themes": "Appearance",
+    "printer": "Printer"
   },
   "categories": {
     "title": "Categories",
@@ -815,5 +821,25 @@
     "findModel": "Find model",
     "chooseModel": "Choose model",
     "assign": "Assign"
+  },
+  "printer": {
+    "title": "Printer",
+    "hint": "A Bambu Lab printer in LAN mode. PrintLib enters every print with consumption, cost and time into the history of the model. The values are on the printer under Settings → WLAN or LAN.",
+    "fromEnv": "These values still come from the .env file. As soon as you save here, the saved values apply.",
+    "host": "Address (IP or host name)",
+    "serial": "Serial number",
+    "code": "Access code",
+    "codeKept": "saved (leave empty to keep it)",
+    "owner": "Account for the prints (e-mail)",
+    "ownerHint": "Empty: the first administrator.",
+    "test": "Test connection",
+    "testResult": "Result of the test",
+    "saved": "Saved. The connection is set up anew.",
+    "stepConnection": "Connection to the printer",
+    "stepFiles": "Access to the files",
+    "stateIs": "ok, state: {{state}}",
+    "fileCount_one": "ok, {{count}} file in the main folder",
+    "fileCount_other": "ok, {{count}} files in the main folder",
+    "timeout": "no answer within 10 seconds. Check address, LAN mode and access code."
   }
 }

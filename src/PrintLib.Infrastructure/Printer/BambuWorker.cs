@@ -1,11 +1,8 @@
-using System.Security.Cryptography.X509Certificates;
 using System.Threading.Channels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using MQTTnet;
-using MQTTnet.Formatter;
 using PrintLib.Application.Common;
 using PrintLib.Application.Gcode;
 using PrintLib.Application.Printing;
@@ -15,10 +12,11 @@ namespace PrintLib.Infrastructure.Printer;
 
 /// <summary>
 /// Watches the printer (MQTT, LAN mode) and enters every print into the history with the consumption of the sent file.
-/// Nothing is shown live; only start and end of a print matter.
+/// The settings come from the database (Settings → Printer) or, as long as none are saved, from the .env file; a change
+/// reconnects at once. Nothing is shown live; only start and end of a print matter.
 /// </summary>
 internal sealed partial class BambuWorker(
-    IOptions<BambuOptions> options,
+    PrinterRuntime runtime,
     PrinterConnection connection,
     PrinterFiles files,
     IServiceScopeFactory scopes,
@@ -30,25 +28,47 @@ internal sealed partial class BambuWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var printer = options.Value;
-        connection.IsConfigured = printer.IsConfigured;
-        if (!printer.IsConfigured)
-        {
-            return;
-        }
-
         // The tracker outlives a lost connection: a print that ends while the connection is gone is still one print.
         var tracker = new PrintTracker();
         GcodeUsageReport? usage = null;
         while (!stoppingToken.IsCancellationRequested)
         {
+            var changed = runtime.ChangeToken;
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, changed);
+            PrinterConfig printer;
             try
             {
-                usage = await WatchAsync(printer, tracker, usage, stoppingToken);
+                printer = await ConfigAsync(stoppingToken);
+            }
+#pragma warning disable CA1031 // The database may not be ready yet; try again.
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                LogConnectionFailed(string.Empty, exception.Message);
+                await Task.Delay(Retry, stoppingToken);
+                continue;
+            }
+#pragma warning restore CA1031
+
+            connection.IsConfigured = printer.IsConfigured;
+            connection.IsConnected = false;
+            try
+            {
+                if (!printer.IsConfigured)
+                {
+                    // Nothing to watch; wait until the settings are saved.
+                    await Task.Delay(Timeout.Infinite, linked.Token);
+                }
+
+                usage = await WatchAsync(printer, tracker, usage, linked.Token);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
+            }
+            catch (OperationCanceledException)
+            {
+                // The settings changed: connect anew at once.
+                continue;
             }
 #pragma warning disable CA1031 // The printer is often switched off; try again later.
             catch (Exception exception)
@@ -58,12 +78,30 @@ internal sealed partial class BambuWorker(
 #pragma warning restore CA1031
 
             connection.IsConnected = false;
-            await Task.Delay(Retry, stoppingToken);
+            try
+            {
+                await Task.Delay(Retry, linked.Token);
+            }
+            catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+            {
+                // Changed while waiting: the next round reads the new settings.
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
         }
     }
 
+    private async Task<PrinterConfig> ConfigAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IPrinterSettingsStore>().LoadAsync(cancellationToken)
+            ?? runtime.Environment;
+    }
+
     private async Task<GcodeUsageReport?> WatchAsync(
-        BambuOptions printer, PrintTracker tracker, GcodeUsageReport? usage, CancellationToken stoppingToken)
+        PrinterConfig printer, PrintTracker tracker, GcodeUsageReport? usage, CancellationToken stoppingToken)
     {
         var report = new BambuReport();
         // The handler only queues; the observations are processed one after the other.
@@ -86,23 +124,9 @@ internal sealed partial class BambuWorker(
             return Task.CompletedTask;
         };
 
-        var settings = new MqttClientOptionsBuilder()
-            .WithTcpServer(printer.Host, 8883)
-            // The printer only speaks MQTT 3.1.1; MQTTnet would start with 5.0 and be dropped at once.
-            .WithProtocolVersion(MqttProtocolVersion.V311)
-            .WithClientId($"printlib-{Environment.MachineName}")
-            .WithKeepAlivePeriod(TimeSpan.FromSeconds(30))
-            .WithCredentials("bblp", printer.AccessCode)
-            .WithTlsOptions(tls => tls
-                .UseTls()
-                // The printer has a certificate of its own authority, so the usual check cannot succeed.
-                .WithCertificateValidationHandler(e => e.Certificate is X509Certificate))
-            .Build();
-        await client.ConnectAsync(settings, stoppingToken);
-        await client.SubscribeAsync($"device/{printer.Serial}/report", cancellationToken: stoppingToken);
-        await client.PublishStringAsync(
-            $"device/{printer.Serial}/request", """{"pushing":{"sequence_id":"0","command":"pushall"}}""",
-            cancellationToken: stoppingToken);
+        await client.ConnectAsync(BambuClient.Options(printer, "watch"), stoppingToken);
+        await client.SubscribeAsync(BambuClient.ReportTopic(printer), cancellationToken: stoppingToken);
+        await client.PublishStringAsync(BambuClient.RequestTopic(printer), BambuClient.PushAll, cancellationToken: stoppingToken);
         connection.IsConnected = true;
         LogConnected(printer.Host);
 
@@ -114,14 +138,14 @@ internal sealed partial class BambuWorker(
                 if (started)
                 {
                     usage = null;
-                    usage = await files.ReadUsageAsync(tracker.JobName, tracker.FileName, stoppingToken);
+                    usage = await files.ReadUsageAsync(printer, tracker.JobName, tracker.FileName, stoppingToken);
                     LogStarted(tracker.JobName, usage?.Filaments.Count ?? 0);
                 }
 
                 if (ended is not null)
                 {
                     // A print missing its usage (program started during the print) gets it now, if the file is still there.
-                    usage ??= await files.ReadUsageAsync(ended.Name, ended.FileName, stoppingToken);
+                    usage ??= await files.ReadUsageAsync(printer, ended.Name, ended.FileName, stoppingToken);
                     await RecordAsync(printer, ended, usage, stoppingToken);
                     usage = null;
                 }
@@ -137,7 +161,7 @@ internal sealed partial class BambuWorker(
         return usage;
     }
 
-    private async Task RecordAsync(BambuOptions printer, PrintEnd ended, GcodeUsageReport? usage, CancellationToken cancellationToken)
+    private async Task RecordAsync(PrinterConfig printer, PrintEnd ended, GcodeUsageReport? usage, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var owner = await OwnerAsync(scope.ServiceProvider, printer, cancellationToken);
@@ -155,7 +179,7 @@ internal sealed partial class BambuWorker(
         LogRecorded(job.ProjectName, ended.Succeeded, job.Usage.Sum(job.TotalGrams));
     }
 
-    private static async Task<Guid?> OwnerAsync(IServiceProvider services, BambuOptions printer, CancellationToken cancellationToken)
+    private static async Task<Guid?> OwnerAsync(IServiceProvider services, PrinterConfig printer, CancellationToken cancellationToken)
     {
         var users = services.GetRequiredService<IUserStore>();
         if (printer.OwnerEmail.Length > 0)
@@ -181,7 +205,7 @@ internal sealed partial class BambuWorker(
     [LoggerMessage(LogLevel.Information, "Print {Job} entered (success: {Succeeded}, {Grams} g).")]
     private partial void LogRecorded(string job, bool succeeded, decimal grams);
 
-    [LoggerMessage(LogLevel.Warning, "No account found for the prints of the printer (BAMBU_OWNER_EMAIL).")]
+    [LoggerMessage(LogLevel.Warning, "No account found for the prints of the printer (owner e-mail in the settings).")]
     private partial void LogNoOwner();
 
     [LoggerMessage(LogLevel.Error, "Could not process printer state {State} of {Job}")]
