@@ -20,3 +20,7 @@ npm run build
 ```
 
 Analyzer-Warnungen sind Fehler. Paketversionen stehen zentral in `Directory.Packages.props`.
+
+## Release
+
+`scripts/release.sh patch|minor|major|X.Y.Z` prüft den Arbeitsstand (sauber, Branch `master`, auf dem Stand von `origin`), führt Format-Prüfung, Build und Tests aus, setzt das Tag `vX.Y.Z` und pusht es zum Remote `github` (falls vorhanden, sonst `origin`). Das Tag startet den Workflow „Release“ (Image, ZIP-Paket, Release-Notizen). Mit `--dry-run` wird nur angezeigt, was passieren würde; `--skip-checks` überspringt die Prüfungen.

@@ -1,6 +1,6 @@
 name: Release
 
-# Ein Release entsteht durch ein Tag, z. B.: git tag v1.0.0 && git push origin v1.0.0
+# Ein Release entsteht durch ein Tag, am einfachsten mit: scripts/release.sh patch|minor|major|X.Y.Z
 on:
   push:
     tags: ['v*']
