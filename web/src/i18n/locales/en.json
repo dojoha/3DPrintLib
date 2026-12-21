@@ -743,6 +743,7 @@
     "color": {
       "paper": "Background",
       "paperDeep": "Surfaces and tabs",
+      "field": "Input fields",
       "ink": "Text",
       "inkSoft": "Text, muted",
       "line": "Lines and borders",

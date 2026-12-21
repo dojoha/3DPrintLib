@@ -5,6 +5,7 @@
 export const colorKeys = [
   'paper',
   'paperDeep',
+  'field',
   'ink',
   'inkSoft',
   'line',
@@ -34,6 +35,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#0b3560',
       paperDeep: '#082a4d',
+      field: '#0b3560',
       ink: '#eaf5ff',
       inkSoft: '#b5d3ee',
       line: '#bee0ff',
@@ -50,6 +52,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#f6f9fc',
       paperDeep: '#e3ebf4',
+      field: '#ffffff',
       ink: '#13263a',
       inkSoft: '#3b5878',
       line: '#4a6d94',
@@ -66,6 +69,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#1f2124',
       paperDeep: '#16181a',
+      field: '#2c2f33',
       ink: '#ececec',
       inkSoft: '#b3b6ba',
       line: '#9aa0a6',
@@ -82,6 +86,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#efe6d2',
       paperDeep: '#f8f2e4',
+      field: '#fbf7ec',
       ink: '#241b12',
       inkSoft: '#5e4e3a',
       line: '#8a7656',
@@ -99,6 +104,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#899ca9',
       paperDeep: '#c3b4a8',
+      field: '#e6ded2',
       ink: '#262522',
       inkSoft: '#514a44',
       line: '#514a44',
@@ -115,6 +121,7 @@ export const builtInThemes: Theme[] = [
     colors: {
       paper: '#000000',
       paperDeep: '#0d0d0d',
+      field: '#000000',
       ink: '#ffffff',
       inkSoft: '#f0f0f0',
       line: '#ffffff',
@@ -145,8 +152,11 @@ function isTheme(value: unknown): value is Theme {
     typeof theme.grid === 'boolean' &&
     typeof theme.colors === 'object' &&
     theme.colors !== null &&
-    colorKeys.every((key) => key === 'link' || hex.test(theme.colors?.[key] ?? '')) &&
-    (theme.colors?.link === undefined || hex.test(theme.colors.link))
+    colorKeys.every(
+      (key) => key === 'link' || key === 'field' || hex.test(theme.colors?.[key] ?? ''),
+    ) &&
+    (theme.colors?.link === undefined || hex.test(theme.colors.link)) &&
+    (theme.colors?.field === undefined || hex.test(theme.colors.field))
   );
 }
 
@@ -160,7 +170,10 @@ export function parseTheme(value: unknown): Theme | null {
         grid: value.grid,
         ...(value.style === 'cde' ? { style: 'cde' as const } : {}),
         colors: Object.fromEntries(
-          colorKeys.map((key) => [key, value.colors[key] ?? value.colors.accent]),
+          colorKeys.map((key) => [
+            key,
+            value.colors[key] ?? (key === 'field' ? value.colors.paperDeep : value.colors.accent),
+          ]),
         ) as Record<ColorKey, string>,
       }
     : null;
@@ -194,6 +207,7 @@ export function findTheme(stored: Stored): Theme {
 const variables: Record<ColorKey, string> = {
   paper: '--paper',
   paperDeep: '--paper-deep',
+  field: '--field',
   ink: '--ink',
   inkSoft: '--ink-soft',
   line: '',

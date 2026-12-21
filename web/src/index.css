@@ -714,10 +714,3 @@ form .edit-layout fieldset label:not(.field label) {
   background: #90ee90;
   color: #000000;
 }
-
-.file-page input:not([type='checkbox'], [type='radio'], [type='file']),
-.file-page select,
-.file-page textarea {
-  background: #0b3560;
-  color: #ffffff;
-}

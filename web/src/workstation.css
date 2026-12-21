@@ -6,7 +6,6 @@
 html[data-style='cde'] {
   --cde-light: #eee5d9;
   --cde-shadow: #6d625a;
-  --cde-field: #e6ded2;
   --cde-rose: #ad8588;
   --cde-teal: #345e6b;
   --ui: Arimo, Arial, Helvetica, sans-serif;
@@ -164,7 +163,7 @@ html[data-style='cde'] select,
 html[data-style='cde'] textarea {
   font-family: var(--mono);
   font-size: 13px;
-  background: var(--cde-field);
+  background: var(--field);
   border: 2px solid;
   border-color: var(--cde-shadow) var(--cde-light) var(--cde-light) var(--cde-shadow);
 }
@@ -180,7 +179,7 @@ html[data-style='cde'] textarea:hover {
 }
 
 html[data-style='cde'] option {
-  background: var(--cde-field);
+  background: var(--field);
 }
 
 /* Tables: rules only below the rows. */

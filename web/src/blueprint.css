@@ -6,6 +6,7 @@
   color-scheme: dark;
   --paper: #0b3560;
   --paper-deep: #082a4d;
+  --field: #0b3560;
   --ink: #eaf5ff;
   --ink-soft: #b5d3ee;
   --line: color-mix(in srgb, #bee0ff 45%, transparent);
@@ -211,7 +212,7 @@ input,
 select,
 textarea {
   color: var(--ink);
-  background: var(--paper-deep);
+  background: var(--field, var(--paper-deep));
   border: 1px solid var(--line);
   border-radius: 0;
 }
@@ -223,7 +224,7 @@ textarea:hover {
 }
 
 option {
-  background: var(--paper-deep);
+  background: var(--field, var(--paper-deep));
 }
 
 button {

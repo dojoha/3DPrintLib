@@ -743,6 +743,7 @@
     "color": {
       "paper": "Hintergrund",
       "paperDeep": "Flächen und Reiter",
+      "field": "Eingabefelder",
       "ink": "Text",
       "inkSoft": "Text, gedämpft",
       "line": "Linien und Rahmen",
