@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PrintLib.Api.Controllers;
+using PrintLib.Application.Printing;
 using PrintLib.Domain.Library;
 using PrintLib.TestData;
 
@@ -115,6 +116,45 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = false }, Ct)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await client.PostAsJsonAsync("/api/files/assign", new { ids, setCategory = true, categoryId = Guid.NewGuid() }, Ct)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await client.PostAsJsonAsync("/api/files/assign", new { ids = new[] { Guid.NewGuid() }, setCategory = false, addTags = new[] { "x" } }, Ct)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task APrintBooksTheSpoolAndChangingOrDeletingItGivesTheGramsBack()
+    {
+        using var client = await NewUserAsync();
+        var (_, uploaded) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        var address = $"/api/files/{uploaded.File!.Id}";
+        var spoolData = new { diameterMm = 1.75, weightGrams = 1000, priceAmount = 20.0, priceUnit = "Kilogram" };
+        (await client.PostAsJsonAsync(
+            "/api/filaments",
+            new { filament = new { material = "PLA", colorName = "Rot", colorHex = "#FF0000" }, spools = new { spool = spoolData, count = 1 } },
+            Ct)).StatusCode.Should().Be(HttpStatusCode.Created);
+        var spool = (await client.GetFromJsonAsync<StockDto>("/api/filaments", Json, Ct))!.Filaments[0].Spools[0];
+
+        var logged = await client.PostAsJsonAsync(
+            $"{address}/prints",
+            new { succeeded = true, note = "", copies = 2, wastePercent = 10, lines = new[] { new { slot = 1, material = "PLA", colorHex = "#FF0000", spoolId = spool.Id, perCopyGrams = 10 } } },
+            Ct);
+        logged.StatusCode.Should().Be(HttpStatusCode.OK);
+        var entry = (await logged.Content.ReadFromJsonAsync<PrintEntryDto>(Json, Ct))!;
+        entry.TotalGrams.Should().Be(22m);
+        entry.TotalCost.Should().Be(0.44m);
+        (await client.GetFromJsonAsync<StockDto>("/api/filaments", Json, Ct))!.Filaments[0].Spools[0].RemainingGrams.Should().Be(978m);
+
+        var report = (await client.GetFromJsonAsync<UsageReport>("/api/prints/usage", Json, Ct))!;
+        report.Total.Grams.Should().Be(22m);
+        report.Months.Should().ContainSingle();
+
+        var changed = await client.PutAsJsonAsync(
+            $"/api/prints/{entry.Id}",
+            new { succeeded = true, note = "", copies = 1, wastePercent = 0, lines = new[] { new { slot = 1, material = "PLA", colorHex = "#FF0000", spoolId = spool.Id, perCopyGrams = 10 } } },
+            Ct);
+        changed.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetFromJsonAsync<StockDto>("/api/filaments", Json, Ct))!.Filaments[0].Spools[0].RemainingGrams.Should().Be(990m);
+
+        (await client.DeleteAsync(new Uri($"/api/prints/{entry.Id}", UriKind.Relative), Ct)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await client.GetFromJsonAsync<StockDto>("/api/filaments", Json, Ct))!.Filaments[0].Spools[0].RemainingGrams.Should().Be(1000m);
+        (await client.GetFromJsonAsync<PrintEntryDto[]>($"{address}/prints", Json, Ct))!.Should().BeEmpty();
     }
 
     [Fact]

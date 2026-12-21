@@ -8,6 +8,7 @@ import UploadProvider from './upload/UploadProvider';
 import { useAuth } from './auth/context';
 import FilamentsPage from './filaments/FilamentsPage';
 import SpoolLabels from './filaments/SpoolLabels';
+import UsagePage from './usage/UsagePage';
 import SharedPage from './library/SharedPage';
 import ImportPage from './import/ImportPage';
 import ProjectsPage from './projects/ProjectsPage';
@@ -73,6 +74,7 @@ export default function App() {
             <NavLink to="/">{t('nav.library')}</NavLink>
             <NavLink to="/projekte">{t('nav.projects')}</NavLink>
             <NavLink to="/filamente">{t('nav.filaments')}</NavLink>
+            <NavLink to="/verbrauch">{t('nav.usage')}</NavLink>
             <NavLink to="/import">{t('nav.import')}</NavLink>
             <NavLink to="/einstellungen">{t('nav.settings')}</NavLink>
             {user.isAdmin && <NavLink to="/benutzer">{t('nav.users')}</NavLink>}
@@ -92,6 +94,7 @@ export default function App() {
             <Route path="/import" element={<ImportPage />} />
             <Route path="/filamente" element={<FilamentsPage />} />
             <Route path="/filamente/etiketten" element={<SpoolLabels />} />
+            <Route path="/verbrauch" element={<UsagePage />} />
             <Route path="/einstellungen" element={<SettingsPage />} />
             <Route path="/passwort-zuruecksetzen" element={<ResetPasswordPage />} />
             {user.isAdmin && <Route path="/benutzer" element={<UsersPage />} />}

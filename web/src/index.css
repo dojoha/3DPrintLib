@@ -723,3 +723,26 @@ form .edit-layout fieldset label:not(.field label) {
   background: #90ee90;
   color: #000000;
 }
+
+/* Filaments of a print: spool, grams and waste in one row. */
+.usage-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.usage-line .usage-slot {
+  flex-basis: 100%;
+}
+
+.usage-line label {
+  width: auto;
+  max-width: 100%;
+}
+
+.usage-editor {
+  width: 100%;
+  max-width: 40rem;
+}

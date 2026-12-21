@@ -1,27 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import type { Stock } from '../filaments/types';
 import { formatDateTime } from '../i18n/format';
+import PrintForm, { type PrintValues, emptyValues } from './PrintForm';
+import { type PrintEntry, duration, gramsText, money, toRequest } from './printTypes';
+import type { LibraryFile } from './types';
 
-/** One print of the model as the server lists it. */
-interface PrintEntry {
-  id: string;
-  status: 'Printed' | 'Aborted';
-  createdAtUtc: string;
-  finishedAtUtc: string | null;
-  note: string;
-}
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-/** The prints of one model, entered by hand. */
+/** The prints of one model with their consumption; entered by hand or reported by the printer. */
 export default function PrintHistory({ fileId }: { fileId: string }) {
   const { t } = useTranslation();
   const [jobs, setJobs] = useState<PrintEntry[] | null>(null);
+  const [stock, setStock] = useState<Stock | null>(null);
+  const [gcode, setGcode] = useState<{ id: string; path: string }[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [succeeded, setSucceeded] = useState(true);
-  const [date, setDate] = useState(today);
-  const [note, setNote] = useState('');
 
   const load = useCallback(() => {
     api<PrintEntry[]>('GET', `/api/files/${fileId}/prints`)
@@ -30,30 +23,54 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
   }, [fileId]);
 
   useEffect(load, [load]);
+  useEffect(() => {
+    api<Stock>('GET', '/api/filaments')
+      .then(setStock)
+      .catch(() => setStock({ lowStockGrams: 0, filaments: [] }));
+    api<LibraryFile[]>('GET', `/api/files/${fileId}/related`)
+      .then((files) =>
+        setGcode(
+          files.filter((f) => f.format === 'Gcode').map((f) => ({ id: f.id, path: f.path })),
+        ),
+      )
+      .catch(() => setGcode([]));
+  }, [fileId]);
 
-  async function log(event: FormEvent) {
-    event.preventDefault();
+  async function log(values: PrintValues) {
     setError('');
-    try {
-      await api('POST', `/api/files/${fileId}/prints`, {
-        succeeded,
-        note,
-        date: date || null,
-      });
-      setNote('');
-      setDate(today());
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    await api('POST', `/api/files/${fileId}/prints`, {
+      succeeded: values.succeeded,
+      note: values.note,
+      date: values.date || null,
+      copies: values.copies,
+      wastePercent: values.wastePercent,
+      lines: values.lines.map(toRequest),
+    });
+    load();
+    // The stock changed with the booking.
+    setStock(await api<Stock>('GET', '/api/filaments'));
+  }
+
+  async function change(job: PrintEntry, values: PrintValues) {
+    await api('PUT', `/api/prints/${job.id}`, {
+      succeeded: values.succeeded,
+      note: values.note,
+      copies: values.copies,
+      wastePercent: values.wastePercent,
+      lines: values.lines.map(toRequest),
+    });
+    setEditing(null);
+    load();
+    setStock(await api<Stock>('GET', '/api/filaments'));
   }
 
   async function remove(job: PrintEntry) {
     if (!window.confirm(t('file.confirmDeletePrint'))) return;
     setError('');
     try {
-      await api('DELETE', `/api/files/prints/${job.id}`);
+      await api('DELETE', `/api/prints/${job.id}`);
       load();
+      setStock(await api<Stock>('GET', '/api/filaments'));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -65,6 +82,7 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
     .map((j) => j.finishedAtUtc ?? j.createdAtUtc)
     .sort()
     .at(-1);
+  const filaments = stock?.filaments ?? [];
 
   return (
     <section aria-labelledby="history" className="history">
@@ -92,58 +110,66 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
               <span>
                 <strong>{t(`file.printStatus.${job.status}`)}</strong> ·{' '}
                 {formatDateTime(job.finishedAtUtc ?? job.createdAtUtc)}
+                {job.source === 'Printer' && ` · ${t('usage.fromPrinter')}`}
+                {job.printTimeSeconds ? ` · ${duration(job.printTimeSeconds)}` : ''}
               </span>
+              {job.lines.length > 0 && (
+                <span className="note">
+                  {job.copies > 1 && `${job.copies} × · `}
+                  {gramsText(job.totalGrams)}
+                  {job.totalCost !== null && ` · ${money(job.totalCost)}`}
+                  {' · '}
+                  {job.lines
+                    .map(
+                      (l) =>
+                        `${l.material || t('usage.slot', { slot: l.slot })} ${gramsText(l.totalGrams)}`,
+                    )
+                    .join(', ')}
+                </span>
+              )}
               {job.note && <span className="note">{job.note}</span>}
-              <button type="button" onClick={() => void remove(job)}>
-                {t('file.deletePrint')}
-              </button>
+              {editing === job.id ? (
+                <PrintForm
+                  initial={{
+                    succeeded: job.status === 'Printed',
+                    date: '',
+                    note: job.note,
+                    copies: job.copies,
+                    wastePercent: job.wastePercent,
+                    lines: job.lines.map(toRequest),
+                  }}
+                  withDate={false}
+                  submitLabel={t('common.save')}
+                  stock={filaments}
+                  gcodeFiles={gcode}
+                  onSubmit={(values) => change(job, values)}
+                  onCancel={() => setEditing(null)}
+                />
+              ) : (
+                <>
+                  <button type="button" onClick={() => setEditing(job.id)}>
+                    {t('usage.edit')}
+                  </button>
+                  <button type="button" onClick={() => void remove(job)}>
+                    {t('file.deletePrint')}
+                  </button>
+                </>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={(e) => void log(e)} className="log-print">
-        <h3>{t('file.logTitle')}</h3>
-        <div className="toolbar">
-          <label className="check">
-            <input
-              type="radio"
-              name="result"
-              checked={succeeded}
-              onChange={() => setSucceeded(true)}
-            />{' '}
-            {t('file.logWorked')}
-          </label>
-          <label className="check">
-            <input
-              type="radio"
-              name="result"
-              checked={!succeeded}
-              onChange={() => setSucceeded(false)}
-            />{' '}
-            {t('file.logFailed')}
-          </label>
-          <label>
-            {t('file.logDate')}
-            <input
-              type="date"
-              value={date}
-              max={today()}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
-        </div>
-        <label>
-          {t('file.logNote')}
-          <input
-            type="text"
-            maxLength={500}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </label>
-        <button type="submit">{t('file.logSubmit')}</button>
-      </form>
+      <h3>{t('file.logTitle')}</h3>
+      <PrintForm
+        key={jobs?.length ?? 0}
+        initial={emptyValues()}
+        withDate
+        submitLabel={t('file.logSubmit')}
+        stock={filaments}
+        gcodeFiles={gcode}
+        onSubmit={log}
+      />
     </section>
   );
 }

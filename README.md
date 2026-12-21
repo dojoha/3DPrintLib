@@ -21,6 +21,7 @@ Wer regelmäßig druckt, verliert schnell den Überblick: Welches Modell liegt a
 - **Bibliothek:** 3D-Druck-Dateien und Projekte mit Vorschau in der 3D-Ansicht, Ordnerstruktur, Papierkorb und ZIP-Export.
 - **Verzeichnis-Import:** Dateien aus einem freigegebenen Verzeichnis übernehmen, auch über wiederkehrende Rescans.
 - **Filamente:** Spulen mit Material, Farbe und Restmenge verwalten.
+- **Druckverbrauch:** Verbrauch, Kosten und Zeit je Druck, manuell oder automatisch vom Bambu-Lab-Drucker (LAN-Modus) nach dem Senden aus OrcaSlicer; siehe [docs/12-druckverbrauch.md](docs/12-druckverbrauch.md).
 
 ### Stand
 
@@ -164,6 +165,7 @@ If you print regularly, it's easy to lose track: Which model sits as a 3MF file 
 - **Library:** 3D printing files and projects with a preview in the 3D view, folder structure, trash and ZIP export.
 - **Directory import:** Take over files from a shared directory, including recurring rescans.
 - **Filaments:** Manage spools with material, colour and remaining amount.
+- **Print consumption:** filament, cost and time per print, by hand or automatically from a Bambu Lab printer (LAN mode) after sending from OrcaSlicer; see [docs/12-druckverbrauch.md](docs/12-druckverbrauch.md) (German).
 
 ### Status
 

@@ -129,7 +129,11 @@
     "shareNotFound": "Dieser Link ist nicht (mehr) gültig.",
     "shareDays": "Die Gültigkeit muss zwischen 1 und {{max}} Tagen liegen.",
     "tooManyShares": "Höchstens {{max}} Links je Modell.",
-    "printNotFound": "Der Eintrag wurde nicht gefunden."
+    "printNotFound": "Der Eintrag wurde nicht gefunden.",
+    "copiesInvalid": "Die Stückzahl muss zwischen 1 und 1000 liegen.",
+    "wasteInvalid": "Der Zuschlag muss zwischen 0 und 100 % liegen.",
+    "usageInvalid": "Die Verbrauchsangaben sind ungültig.",
+    "noGcode": "Die Datei enthält keinen G-Code mit Verbrauchsangaben."
   },
   "common": {
     "language": "Sprache",
@@ -164,7 +168,8 @@
     "import": "Import",
     "settings": "Einstellungen",
     "users": "Benutzer",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "usage": "Verbrauch"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -764,5 +769,50 @@
     "title": "Fortschritt",
     "collapse": "einklappen",
     "expand": "aufklappen"
+  },
+  "usage": {
+    "title": "Filament dieses Drucks",
+    "slot": "Filament {{slot}}",
+    "spool": "Spule",
+    "noSpool": "keine Spule (nichts abbuchen)",
+    "grams": "Gramm je Stück",
+    "extra": "Ausschuss (g)",
+    "remove": "Entfernen",
+    "add": "Filament hinzufügen",
+    "deviates": "weicht ab",
+    "deviatesHint": "Die Angabe des Slicers und die Zählung der Extrusion weichen um mehr als 2 % ab.",
+    "copies": "Stückzahl",
+    "waste": "Zuschlag (%)",
+    "fromGcode": "Verbrauch aus G-Code",
+    "chooseGcode": "G-Code wählen",
+    "load": "Übernehmen",
+    "noFooter": "Der G-Code enthält keine Summen des Slicers; der Verbrauch wurde aus den Extrusionsbefehlen gezählt.",
+    "fromPrinter": "vom Drucker gemeldet",
+    "edit": "Bearbeiten",
+    "pageTitle": "Verbrauch",
+    "printerConnected": "Der Drucker ist verbunden; Drucke aus OrcaSlicer werden automatisch eingetragen.",
+    "printerOffline": "Der Drucker ist nicht erreichbar.",
+    "printerNone": "Kein Drucker eingerichtet (BAMBU_* in der .env).",
+    "from": "Von",
+    "to": "Bis",
+    "thisMonth": "Dieser Monat",
+    "thisYear": "Dieses Jahr",
+    "all": "Alles",
+    "total": "{{prints}} Drucke · {{grams}} · Kosten {{cost}}",
+    "byModel": "Pro Modell",
+    "bySpool": "Pro Filament",
+    "byMonth": "Pro Monat",
+    "model": "Modell",
+    "prints": "Drucke",
+    "gramsColumn": "Verbrauch",
+    "cost": "Kosten",
+    "filament": "Filament",
+    "unknown": "unbekannt",
+    "month": "Monat",
+    "unassigned": "Drucke ohne Modell",
+    "unassignedHint": "Diese Drucke kamen vom Drucker, ihr Name passte zu keinem Modell der Bibliothek.",
+    "findModel": "Modell suchen",
+    "chooseModel": "Modell wählen",
+    "assign": "Zuordnen"
   }
 }

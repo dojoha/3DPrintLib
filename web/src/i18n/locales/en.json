@@ -129,7 +129,11 @@
     "shareNotFound": "This link is not valid (any more).",
     "shareDays": "The validity must be between 1 and {{max}} days.",
     "tooManyShares": "At most {{max}} links per model.",
-    "printNotFound": "The entry was not found."
+    "printNotFound": "The entry was not found.",
+    "copiesInvalid": "The number of pieces must be between 1 and 1000.",
+    "wasteInvalid": "The surcharge must be between 0 and 100 %.",
+    "usageInvalid": "The consumption data is invalid.",
+    "noGcode": "The file contains no G-code with consumption data."
   },
   "common": {
     "language": "Language",
@@ -164,7 +168,8 @@
     "import": "Import",
     "settings": "Settings",
     "users": "Users",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "usage": "Usage"
   },
   "notFound": {
     "title": "Page not found",
@@ -764,5 +769,50 @@
     "title": "Progress",
     "collapse": "collapse",
     "expand": "expand"
+  },
+  "usage": {
+    "title": "Filament of this print",
+    "slot": "Filament {{slot}}",
+    "spool": "Spool",
+    "noSpool": "no spool (book nothing)",
+    "grams": "Grams per piece",
+    "extra": "Waste (g)",
+    "remove": "Remove",
+    "add": "Add filament",
+    "deviates": "differs",
+    "deviatesHint": "The slicer total and the count of the extrusion differ by more than 2 %.",
+    "copies": "Pieces",
+    "waste": "Surcharge (%)",
+    "fromGcode": "Consumption from G-code",
+    "chooseGcode": "Choose G-code",
+    "load": "Take over",
+    "noFooter": "The G-code has no totals from the slicer; the consumption was counted from the extrusion moves.",
+    "fromPrinter": "reported by the printer",
+    "edit": "Edit",
+    "pageTitle": "Usage",
+    "printerConnected": "The printer is connected; prints from OrcaSlicer are entered automatically.",
+    "printerOffline": "The printer cannot be reached.",
+    "printerNone": "No printer set up (BAMBU_* in .env).",
+    "from": "From",
+    "to": "To",
+    "thisMonth": "This month",
+    "thisYear": "This year",
+    "all": "All",
+    "total": "{{prints}} prints · {{grams}} · cost {{cost}}",
+    "byModel": "By model",
+    "bySpool": "By filament",
+    "byMonth": "By month",
+    "model": "Model",
+    "prints": "Prints",
+    "gramsColumn": "Consumption",
+    "cost": "Cost",
+    "filament": "Filament",
+    "unknown": "unknown",
+    "month": "Month",
+    "unassigned": "Prints without a model",
+    "unassignedHint": "These prints came from the printer; their name matched no model of the library.",
+    "findModel": "Find model",
+    "chooseModel": "Choose model",
+    "assign": "Assign"
   }
 }
