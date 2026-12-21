@@ -30,3 +30,11 @@ public interface IPrintJobRepository
 
     Task SaveAsync(CancellationToken cancellationToken);
 }
+
+/// <summary>Whether a printer is watched and reachable; shown in the UI.</summary>
+public interface IPrinterConnection
+{
+    bool IsConfigured { get; }
+
+    bool IsConnected { get; }
+}

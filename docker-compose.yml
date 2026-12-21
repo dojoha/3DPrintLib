@@ -28,6 +28,10 @@ services:
       MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-500}"
       MAX_ARCHIVE_MB: "${MAX_ARCHIVE_MB:-2048}"
       PREVIEW_WARN_MB: "${PREVIEW_WARN_MB:-50}"
+      BAMBU_HOST: "${BAMBU_HOST:-}"
+      BAMBU_SERIAL: "${BAMBU_SERIAL:-}"
+      BAMBU_ACCESS_CODE: "${BAMBU_ACCESS_CODE:-}"
+      BAMBU_OWNER_EMAIL: "${BAMBU_OWNER_EMAIL:-}"
     volumes:
       - "${LIBRARY_HOST_PATH:-library-data}:/data/library"
       - thumbnail-data:/data/thumbnails

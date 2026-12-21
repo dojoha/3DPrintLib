@@ -6,14 +6,20 @@ namespace PrintLib.Api.Controllers;
 
 public sealed record AssignPrintRequest(Guid? FileId);
 
+public sealed record PrinterDto(bool Configured, bool Connected);
+
 public sealed record SuggestRequest(IReadOnlyList<UsageLineRequest> Lines);
 
 /// <summary>Prints across all models: unassigned ones, changes and the evaluation of the consumption.</summary>
 [ApiController]
 [Authorize]
 [Route("api/prints")]
-public sealed class PrintsController(PrintHistoryService history) : ControllerBase
+public sealed class PrintsController(PrintHistoryService history, IPrinterConnection printer) : ControllerBase
 {
+    /// <summary>Whether a printer is configured and connected.</summary>
+    [HttpGet("printer")]
+    public PrinterDto Printer() => new(printer.IsConfigured, printer.IsConnected);
+
     /// <summary>Prints the printer reported that belong to no model yet.</summary>
     [HttpGet("unassigned")]
     public async Task<IEnumerable<PrintEntryDto>> Unassigned(CancellationToken cancellationToken) =>
