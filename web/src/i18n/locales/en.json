@@ -786,6 +786,7 @@
     "fromGcode": "Consumption from G-code",
     "chooseGcode": "Choose G-code",
     "load": "Take over",
+    "unbooked": "No spool assigned: nothing was booked. Add the spool and choose it under “Edit”.",
     "noFooter": "The G-code has no totals from the slicer; the consumption was counted from the extrusion moves.",
     "fromPrinter": "reported by the printer",
     "edit": "Edit",

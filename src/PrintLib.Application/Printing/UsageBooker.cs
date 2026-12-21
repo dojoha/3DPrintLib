@@ -11,6 +11,9 @@ namespace PrintLib.Application.Printing;
 /// </summary>
 public sealed class UsageBooker(IFilamentRepository filaments, TimeProvider time)
 {
+    /// <summary>Squared distance in RGB up to which two colours count as the same filament (about 90 per channel step).</summary>
+    private const int MaximumColourDistance = 90 * 90;
+
     public async Task BookAsync(PrintJob job, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(job);
@@ -54,12 +57,17 @@ public sealed class UsageBooker(IFilamentRepository filaments, TimeProvider time
         }
     }
 
-    /// <summary>Same material, nearest colour; opened spools (least left) first.</summary>
+    /// <summary>
+    /// Same material and a colour that is near enough; opened spools (least left) first. Without such a spool there is
+    /// no suggestion: booking another colour would charge the wrong spool.
+    /// </summary>
     public static Spool? Suggest(IReadOnlyList<Filament> stock, string material, string colorHex)
     {
         ArgumentNullException.ThrowIfNull(stock);
+        var known = IsColour(colorHex);
         return stock.Where(f => string.Equals(f.Material, material, StringComparison.OrdinalIgnoreCase)
-                && f.Spools.Any(s => s.RemainingGrams > 0))
+                && f.Spools.Any(s => s.RemainingGrams > 0)
+                && (!known || Distance(f.ColorHex, colorHex) <= MaximumColourDistance))
             .OrderBy(f => Distance(f.ColorHex, colorHex))
             .FirstOrDefault()?
             .Spools.Where(s => s.RemainingGrams > 0)
@@ -72,9 +80,11 @@ public sealed class UsageBooker(IFilamentRepository filaments, TimeProvider time
 
     private static string Reason(string text) => text.Length > 200 ? text[..200] : text;
 
+    private static bool IsColour(string hex) => hex.Length >= 7 && hex[0] == '#' && hex[1..7].All(char.IsAsciiHexDigit);
+
     private static int Distance(string first, string second)
     {
-        static int[] Parts(string hex) => hex.Length >= 7 && hex[0] == '#' && hex[1..7].All(char.IsAsciiHexDigit)
+        static int[] Parts(string hex) => IsColour(hex)
             ? [Convert.ToInt32(hex.Substring(1, 2), 16), Convert.ToInt32(hex.Substring(3, 2), 16), Convert.ToInt32(hex.Substring(5, 2), 16)]
             : [128, 128, 128];
 

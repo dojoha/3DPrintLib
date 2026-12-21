@@ -127,6 +127,9 @@ export default function PrintHistory({ fileId }: { fileId: string }) {
                     .join(', ')}
                 </span>
               )}
+              {job.lines.some((l) => !l.spoolId && l.perCopyGrams > 0) && (
+                <span className="note">{t('usage.unbooked')}</span>
+              )}
               {job.note && <span className="note">{job.note}</span>}
               {editing === job.id ? (
                 <PrintForm

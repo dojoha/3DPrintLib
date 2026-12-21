@@ -215,6 +215,20 @@ public sealed class PrintHistoryTests
     }
 
     [Fact]
+    public async Task No_spool_is_suggested_when_only_other_colours_of_the_material_exist()
+    {
+        NewSpool(900, color: "#ffffff");
+        NewSpool(900, color: "#00ff00");
+
+        var lines = await Service().SuggestSpoolsAsync(
+            [new UsageLineRequest(1, "PLA", "#222222", null, 5), new UsageLineRequest(2, "PLA", "", null, 5)], Token);
+
+        lines[0].SpoolId.Should().BeNull();
+        // Without a colour in the file the material alone decides.
+        lines[1].SpoolId.Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task The_report_sums_up_models_spools_months_and_cost()
     {
         var spool = NewSpool(1000, pricePerKilogram: 20);

@@ -786,6 +786,7 @@
     "fromGcode": "Verbrauch aus G-Code",
     "chooseGcode": "G-Code wählen",
     "load": "Übernehmen",
+    "unbooked": "Keine Spule zugeordnet: nichts abgebucht. Lege die Spule an und wähle sie unter „Bearbeiten“.",
     "noFooter": "Der G-Code enthält keine Summen des Slicers; der Verbrauch wurde aus den Extrusionsbefehlen gezählt.",
     "fromPrinter": "vom Drucker gemeldet",
     "edit": "Bearbeiten",
