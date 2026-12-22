@@ -49,6 +49,9 @@ public sealed record BookingDto(Guid Id, decimal ChangeGrams, decimal RemainingG
 
 public sealed record PhotoDto(string Version);
 
+/// <param name="Presets">The contents of exported OrcaSlicer filament presets (.json).</param>
+public sealed record OrcaImportRequest(IReadOnlyList<string> Presets);
+
 [ApiController]
 [Route("api/filaments")]
 public sealed class FilamentsController(FilamentService filaments) : ControllerBase
@@ -59,6 +62,23 @@ public sealed class FilamentsController(FilamentService filaments) : ControllerB
         var stock = await filaments.GetStockAsync(cancellationToken);
         return new StockDto(stock.LowStockGrams, [.. stock.Filaments.Select(f => FilamentDto.From(f, stock.LowStockGrams))]);
     }
+
+    /// <summary>All filaments as OrcaSlicer presets in one archive.</summary>
+    [HttpGet("orca")]
+    public async Task<IActionResult> OrcaAll(CancellationToken cancellationToken) =>
+        File(await filaments.ExportAllOrcaAsync(cancellationToken), "application/zip", "printlib-filaments.zip");
+
+    [HttpGet("{id:guid}/orca")]
+    public async Task<IActionResult> Orca(Guid id, CancellationToken cancellationToken)
+    {
+        var (name, json) = await filaments.ExportOrcaAsync(id, cancellationToken);
+        return File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", name);
+    }
+
+    [HttpPost("orca")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public Task<OrcaImportResult> ImportOrca(OrcaImportRequest request, CancellationToken cancellationToken) =>
+        filaments.ImportOrcaAsync(request.Presets, cancellationToken);
 
     [HttpPut("settings")]
     public async Task<IActionResult> Settings(FilamentSettingsRequest request, CancellationToken cancellationToken)

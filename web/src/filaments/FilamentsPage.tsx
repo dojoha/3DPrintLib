@@ -11,6 +11,7 @@ import FilamentCard from './FilamentCard';
 import FilamentTree from './FilamentTree';
 import { FilamentFields, filamentData, spoolCount, spoolData, SpoolFields } from './Fields';
 import Modal from './Modal';
+import OrcaTransfer from './OrcaTransfer';
 import SpoolPhoto, { uploadPhoto } from './SpoolPhoto';
 import ValueTable from './ValueTable';
 import {
@@ -38,6 +39,7 @@ export default function FilamentsPage() {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Open | null>(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   // The selection lives in the address, so that "back" works.
   const [params, setParams] = useSearchParams();
   const material = params.get('material') ?? '';
@@ -231,6 +233,7 @@ export default function FilamentsPage() {
             {t('filaments.newFilament')}
           </button>
           <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
+          <OrcaTransfer onMessage={setNotice} onError={setError} onImported={load} />
           <label>
             {t('common.search')}{' '}
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -257,6 +260,7 @@ export default function FilamentsPage() {
           )}
         </div>
 
+        {notice && <p role="status">{notice}</p>}
         {error && (
           <p role="alert" className="error">
             {error}
@@ -299,6 +303,12 @@ export default function FilamentsPage() {
               <button type="button" onClick={() => setOpen({ kind: 'edit', filament: selected })}>
                 {t('filaments.editFilament')}
               </button>
+              <OrcaTransfer
+                filamentId={selected.id}
+                onMessage={setNotice}
+                onError={setError}
+                onImported={load}
+              />
               <button
                 type="button"
                 onClick={() => {

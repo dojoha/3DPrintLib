@@ -523,7 +523,11 @@
       "kilo": "1000 g"
     },
     "ofTotal": "von {{total}}",
-    "labels": "QR-Etiketten drucken"
+    "labels": "QR-Etiketten drucken",
+    "orcaExportAll": "Für OrcaSlicer exportieren",
+    "orcaExportOne": "Für OrcaSlicer exportieren",
+    "orcaImport": "Aus OrcaSlicer importieren",
+    "orcaImported": "Fertig: {{created}} angelegt, {{skipped}} gab es schon, {{failed}} nicht lesbar."
   },
   "fields": {
     "filament": "Sorte",

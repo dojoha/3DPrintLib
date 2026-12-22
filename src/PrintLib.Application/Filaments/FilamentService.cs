@@ -212,6 +212,49 @@ public sealed class FilamentService(
         spool.Comment = data.Comment ?? string.Empty;
     }
 
+    /// <summary>Creates a filament per OrcaSlicer preset; kinds that exist already (material and name) are skipped.</summary>
+    public async Task<OrcaImportResult> ImportOrcaAsync(IReadOnlyList<string> presets, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(presets);
+        var existing = await repository.ListAsync(Owner, cancellationToken);
+        var known = existing.Select(f => (f.Material.ToUpperInvariant(), f.ColorName.ToUpperInvariant())).ToHashSet();
+        var failed = new List<string>();
+        var created = 0;
+        var skipped = 0;
+        foreach (var text in presets)
+        {
+            if (OrcaFilaments.Parse(text) is not { } preset)
+            {
+                failed.Add(text.Length > 40 ? text[..40] : text);
+                continue;
+            }
+
+            if (!known.Add((preset.Material.ToUpperInvariant(), preset.Name.ToUpperInvariant())))
+            {
+                skipped++;
+                continue;
+            }
+
+            repository.Add(new Filament
+            {
+                OwnerId = Owner,
+                Material = preset.Material,
+                ColorName = preset.Name,
+                ColorHex = preset.ColorHex ?? "#808080",
+            });
+            created++;
+        }
+
+        await repository.SaveAsync(cancellationToken);
+        return new OrcaImportResult(created, skipped, failed);
+    }
+
+    public async Task<(string FileName, string Json)> ExportOrcaAsync(Guid id, CancellationToken cancellationToken) =>
+        OrcaFilaments.Export(await GetAsync(id, cancellationToken));
+
+    public async Task<byte[]> ExportAllOrcaAsync(CancellationToken cancellationToken) =>
+        OrcaFilaments.ExportAll(await repository.ListAsync(Owner, cancellationToken));
+
     private async Task EnsureUniqueAsync(FilamentData data, Guid? except, CancellationToken cancellationToken)
     {
         var existing = await repository.ListAsync(Owner, cancellationToken);

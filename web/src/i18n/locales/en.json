@@ -523,7 +523,11 @@
       "kilo": "1000 g"
     },
     "ofTotal": "of {{total}}",
-    "labels": "Print QR labels"
+    "labels": "Print QR labels",
+    "orcaExportAll": "Export for OrcaSlicer",
+    "orcaExportOne": "Export for OrcaSlicer",
+    "orcaImport": "Import from OrcaSlicer",
+    "orcaImported": "Done: {{created}} created, {{skipped}} existed already, {{failed}} unreadable."
   },
   "fields": {
     "filament": "Filament",
