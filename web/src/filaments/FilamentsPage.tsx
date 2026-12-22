@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { formatDateTime } from '../i18n/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import CardMenu from '../components/CardMenu';
 import { Field, Form } from '../components/Form';
@@ -40,6 +40,7 @@ export default function FilamentsPage() {
   const [open, setOpen] = useState<Open | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const navigate = useNavigate();
   // The selection lives in the address, so that "back" works.
   const [params, setParams] = useSearchParams();
   const material = params.get('material') ?? '';
@@ -232,7 +233,9 @@ export default function FilamentsPage() {
           <button type="button" onClick={() => setOpen({ kind: 'new' })}>
             {t('filaments.newFilament')}
           </button>
-          <Link to="/filamente/etiketten">{t('filaments.labels')}</Link>
+          <button type="button" onClick={() => navigate('/filamente/etiketten')}>
+            {t('filaments.labels')}
+          </button>
           <OrcaTransfer onMessage={setNotice} onError={setError} onImported={load} />
           <label>
             {t('common.search')}{' '}
