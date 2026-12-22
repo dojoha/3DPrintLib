@@ -78,4 +78,27 @@ public sealed class OrcaFilamentTests
         using var zip = new ZipArchive(new MemoryStream(bytes));
         zip.Entries.Select(e => e.FullName).Should().BeEquivalentTo("Prusament PETG Blau.json", "Prusament PETG Blau (2).json");
     }
+
+    [Fact]
+    public void An_exported_archive_yields_its_filament_presets_and_ignores_everything_else()
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (name, text) in new[]
+            {
+                ("filament/PETG.json", """{"name":"PETG","filament_type":["PETG"]}"""),
+                ("bundle_structure.json", """{"version":"1"}"""),
+                ("process/p.json", """{"name":"0.2","layer_height":"0.2"}"""),
+                ("readme.txt", "x"),
+            })
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write(text);
+            }
+        }
+
+        OrcaFilaments.ReadArchive(buffer.ToArray()).Should().ContainSingle().Which.Should().Contain("PETG");
+        OrcaFilaments.ReadArchive([1, 2, 3]).Should().BeEmpty();
+    }
 }

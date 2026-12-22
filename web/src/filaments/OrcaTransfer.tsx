@@ -20,6 +20,15 @@ async function download(path: string, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
+async function toBase64(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
 interface Props {
   /** The filament whose preset is exported; without it all filaments are. */
   filamentId?: string;
@@ -46,8 +55,11 @@ export default function OrcaTransfer({ filamentId, onMessage, onError, onImporte
   async function importPresets(files: FileList | null) {
     if (!files?.length) return;
     try {
-      const presets = await Promise.all([...files].map((file) => file.text()));
-      const result = await api<ImportResult>('POST', '/api/filaments/orca', { presets });
+      const chosen = [...files];
+      const isArchive = (file: File) => file.name.toLowerCase().endsWith('.zip');
+      const presets = await Promise.all(chosen.filter((f) => !isArchive(f)).map((f) => f.text()));
+      const archives = await Promise.all(chosen.filter(isArchive).map(toBase64));
+      const result = await api<ImportResult>('POST', '/api/filaments/orca', { presets, archives });
       onMessage(
         t('filaments.orcaImported', {
           created: result.created,
@@ -76,7 +88,7 @@ export default function OrcaTransfer({ filamentId, onMessage, onError, onImporte
           <input
             ref={input}
             type="file"
-            accept=".json,application/json"
+            accept=".json,.zip,application/json,application/zip"
             multiple
             hidden
             aria-label={t('filaments.orcaImport')}

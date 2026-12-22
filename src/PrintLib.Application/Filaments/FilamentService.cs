@@ -213,9 +213,13 @@ public sealed class FilamentService(
     }
 
     /// <summary>Creates a filament per OrcaSlicer preset; kinds that exist already (material and name) are skipped.</summary>
-    public async Task<OrcaImportResult> ImportOrcaAsync(IReadOnlyList<string> presets, CancellationToken cancellationToken)
+    public async Task<OrcaImportResult> ImportOrcaAsync(
+        IReadOnlyList<string> presets, IReadOnlyList<byte[]> archives, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(presets);
+        ArgumentNullException.ThrowIfNull(archives);
+        // A preset bundle of OrcaSlicer is a ZIP with one .json per preset.
+        presets = [.. presets, .. archives.SelectMany(OrcaFilaments.ReadArchive)];
         var existing = await repository.ListAsync(Owner, cancellationToken);
         var known = existing.Select(f => (f.Material.ToUpperInvariant(), f.ColorName.ToUpperInvariant())).ToHashSet();
         var failed = new List<string>();

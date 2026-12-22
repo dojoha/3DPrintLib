@@ -50,7 +50,8 @@ public sealed record BookingDto(Guid Id, decimal ChangeGrams, decimal RemainingG
 public sealed record PhotoDto(string Version);
 
 /// <param name="Presets">The contents of exported OrcaSlicer filament presets (.json).</param>
-public sealed record OrcaImportRequest(IReadOnlyList<string> Presets);
+/// <param name="Archives">Exported preset bundles (.zip), as base64.</param>
+public sealed record OrcaImportRequest(IReadOnlyList<string> Presets, IReadOnlyList<string>? Archives);
 
 [ApiController]
 [Route("api/filaments")]
@@ -78,7 +79,7 @@ public sealed class FilamentsController(FilamentService filaments) : ControllerB
     [HttpPost("orca")]
     [RequestSizeLimit(10 * 1024 * 1024)]
     public Task<OrcaImportResult> ImportOrca(OrcaImportRequest request, CancellationToken cancellationToken) =>
-        filaments.ImportOrcaAsync(request.Presets, cancellationToken);
+        filaments.ImportOrcaAsync(request.Presets, [.. (request.Archives ?? []).Select(Convert.FromBase64String)], cancellationToken);
 
     [HttpPut("settings")]
     public async Task<IActionResult> Settings(FilamentSettingsRequest request, CancellationToken cancellationToken)

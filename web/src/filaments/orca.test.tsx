@@ -27,7 +27,7 @@ it('sends the chosen preset files and reports the result', async () => {
 
   await vi.waitFor(() => expect(onImported).toHaveBeenCalled());
   expect(requests).toEqual([
-    'POST /api/filaments/orca {"presets":["{\\"name\\":\\"PETG\\",\\"filament_type\\":[\\"PETG\\"]}"]}',
+    'POST /api/filaments/orca {"presets":["{\\"name\\":\\"PETG\\",\\"filament_type\\":[\\"PETG\\"]}"],"archives":[]}',
   ]);
   expect(onMessage).toHaveBeenCalledWith('Fertig: 1 angelegt, 0 gab es schon, 0 nicht lesbar.');
 });

@@ -45,6 +45,6 @@ Die Filamente lassen sich als Voreinstellungen (Presets) für OrcaSlicer exporti
 **OrcaSlicer → PrintLib**
 
 1. In OrcaSlicer _Datei → Exportieren → Preset-Bundle exportieren_ (nur Filament), oder die Filament-Voreinstellung als `.json` speichern.
-2. In der PrintLib **Aus OrcaSlicer importieren** und eine oder mehrere `.json`-Dateien wählen.
+2. In der PrintLib **Aus OrcaSlicer importieren** und eine oder mehrere `.json`-Dateien oder die ZIP-Datei des Preset-Bundles wählen (es werden alle Filament-Presets darin gelesen, andere Einträge ignoriert).
 
 Pro Preset entsteht ein Filament: Material aus `filament_type`, Name aus dem Namen des Presets, Farbe aus `default_filament_colour` (leer = Grau, bitte nachtragen). Gibt es Material und Name schon, wird übersprungen. Spulen, Preis und Temperaturen werden nicht angelegt, denn die PrintLib hängt sie an die einzelnen Spulen.

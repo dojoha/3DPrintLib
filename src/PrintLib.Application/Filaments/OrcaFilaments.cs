@@ -129,6 +129,40 @@ public static class OrcaFilaments
         return buffer.ToArray();
     }
 
+    /// <summary>The presets of an archive exported by OrcaSlicer: every .json of it that is a filament preset.</summary>
+    public static IReadOnlyList<string> ReadArchive(byte[] archive)
+    {
+        ArgumentNullException.ThrowIfNull(archive);
+        const int maximumEntries = 1000;
+        const int maximumEntryBytes = 1024 * 1024;
+        var presets = new List<string>();
+        try
+        {
+            using var zip = new ZipArchive(new MemoryStream(archive), ZipArchiveMode.Read);
+            foreach (var entry in zip.Entries.Take(maximumEntries))
+            {
+                if (!entry.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                    || entry.Length is 0 or > maximumEntryBytes)
+                {
+                    continue;
+                }
+
+                using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
+                var text = reader.ReadToEnd();
+                if (Parse(text) is not null)
+                {
+                    presets.Add(text);
+                }
+            }
+        }
+        catch (InvalidDataException)
+        {
+            // Not an archive: nothing to read.
+        }
+
+        return presets;
+    }
+
     private static JsonArray Array(object value) => new(JsonValue.Create(Convert.ToString(value, CultureInfo.InvariantCulture)));
 
     private static string First(JsonObject preset, string key) => preset[key] switch
