@@ -2,11 +2,11 @@
 
 ## Verhalten
 
-- Upload von STL, 3MF und G-Code, einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
-- **Drag-and-Drop:** Dateien und Ordner lassen sich auf jeder Seite auf das Browserfenster ziehen. Sie werden in das **Stammverzeichnis** der Bibliothek hochgeladen; bei Ordnern bleibt die Unterordner-Struktur erhalten (`Figuren/Klein` landet in `Figuren/Klein`). Es werden nur STL, 3MF und G-Code übernommen, die Zahl der übersprungenen Dateien wird gemeldet. Ein anderes Ziel wählst du über den Dialog „Hochladen“.
+- Upload von STL, 3MF, G-Code und OpenSCAD (`.scad`), einzeln oder als ganzer Ordner. Ablage direkt im Modell-Verzeichnis (`LIBRARY_PATH`, in Docker `LIBRARY_HOST_PATH`) im gewählten Ordner. Alle Benutzer teilen dieses Verzeichnis; wessen Dateien in der Bibliothek erscheinen, entscheidet nur die Benutzerverwaltung.
+- **Drag-and-Drop:** Dateien und Ordner lassen sich auf jeder Seite auf das Browserfenster ziehen. Sie werden in das **Stammverzeichnis** der Bibliothek hochgeladen; bei Ordnern bleibt die Unterordner-Struktur erhalten (`Figuren/Klein` landet in `Figuren/Klein`). Es werden nur STL, 3MF, G-Code und OpenSCAD übernommen, die Zahl der übersprungenen Dateien wird gemeldet. Ein anderes Ziel wählst du über den Dialog „Hochladen“.
 - Der Fortschritt steht unter dem Menü („x von y“, in Prozent) und läuft im Hintergrund weiter, auch beim Seitenwechsel. Duplikate und Fehler erscheinen unter „Details“; Duplikate lassen sich dort trotzdem speichern.
 - **Archive (zip, rar, 7z)** lassen sich wie Dateien hochladen, im Dialog oder per Drag-and-Drop. Das Archiv wird so schnell wie möglich zum Server übertragen und dort im Hintergrund entpackt; der Fortschritt steht unter dem Menü, und du kannst weiterarbeiten. Jedes Archiv bekommt einen **eigenen Ordner** mit dem Namen des Archivs (`Figuren.zip` → `Figuren/`, bei einem zweiten Archiv gleichen Namens `Figuren (2)/`). Enthält ein Archiv einen einzigen Ordner mit allem, wird dieser nicht doppelt angelegt.
-  - Enthält das Archiv **nur STL, 3MF und G-Code**, landen sie mit ihrer Ordnerstruktur in diesem Ordner der Bibliothek. Jede Datei durchläuft die normale Prüfung (Format, Duplikat, Vorschaubild); Duplikate werden übersprungen und gemeldet.
+  - Enthält das Archiv **nur STL, 3MF, G-Code und OpenSCAD**, landen sie mit ihrer Ordnerstruktur in diesem Ordner der Bibliothek. Jede Datei durchläuft die normale Prüfung (Format, Duplikat, Vorschaubild); Duplikate werden übersprungen und gemeldet.
   - Enthält es **auch andere Dateien**, entsteht stattdessen ein **Projekt** mit dem Namen des Archivs, das alle Dateien samt Ordnerstruktur erhält (siehe [07-projekte.md](07-projekte.md)). Die Modelle darin erscheinen in der Bibliothek als Modelle des Projekts.
   - Betriebssystem-Reste (`__MACOSX`, `.DS_Store`, `Thumbs.db`) werden ignoriert. Passwortgeschützte, mehrteilige und beschädigte Archive werden mit einer Meldung abgelehnt. Pfade, die aus dem Zielordner herausführen (`../`), werden nicht entpackt.
   - Grenzen: Archivgröße `MAX_ARCHIVE_MB` (Standard 2048), je Datei `MAX_UPLOAD_MB`, höchstens 20 000 Dateien und 20 GB entpackt. Läuft die Anwendung während des Entpackens neu an, geht das Archiv verloren und muss erneut hochgeladen werden.
@@ -109,4 +109,8 @@ Auf der Modellseite (Reiter **Modell**, neben „Herunterladen“) startet „In
 
 ## Bildbetrachter
 
-Fotos eines Modells (Reiter _Verlauf und Fotos_) und Bilddateien in Projekten öffnen mit einem Klick in einem Overlay. Dort gibt es Vergrößern und Verkleinern (Tasten `+` und `-`), **Einpassen** (`0`), **Originalgröße** (`1`) und **Herunterladen**. Die Bibliothek selbst enthält nur Modelle (STL, 3MF, G-Code); Bilder gibt es dort als Fotos am Modell.
+Fotos eines Modells (Reiter _Verlauf und Fotos_) und Bilddateien in Projekten öffnen mit einem Klick in einem Overlay. Dort gibt es Vergrößern und Verkleinern (Tasten `+` und `-`), **Einpassen** (`0`), **Originalgröße** (`1`) und **Herunterladen**. Die Bibliothek selbst enthält nur Modelle (STL, 3MF, G-Code, OpenSCAD); Bilder gibt es dort als Fotos am Modell.
+
+## OpenSCAD-Dateien
+
+Dateien mit der Endung `.scad` (Quelltext von OpenSCAD) lassen sich wie andere Dateien hochladen, importieren, speichern und herunterladen. Sie müssen Text sein; eine leere oder binäre Datei wird abgelehnt. Die PrintLib rendert sie nicht: Es gibt kein 3D-Vorschaubild, keine Maße und kein „In OrcaSlicer öffnen“. In der Bibliothek erscheinen sie mit einem stilisierten OpenSCAD-Symbol (goldener Würfel mit Bohrung) und im Filter „Typ“ als OpenSCAD. Eine `.scad`-Datei neben einem gleichnamigen STL zeigt die Seite des Modells unter „Passende Dateien im Ordner“.

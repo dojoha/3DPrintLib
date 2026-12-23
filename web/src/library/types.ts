@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-export type ModelFormat = 'Stl' | 'ThreeMf' | 'Gcode';
+export type ModelFormat = 'Stl' | 'ThreeMf' | 'Gcode' | 'Scad';
 export type FileStatus = 'Available' | 'Missing' | 'Changed';
 
 export interface LibraryFile {
@@ -75,6 +75,7 @@ export const formatNames: Record<ModelFormat, string> = {
   Stl: 'STL',
   ThreeMf: '3MF',
   Gcode: 'G-Code',
+  Scad: 'OpenSCAD',
 };
 export const fileStatuses: FileStatus[] = ['Available', 'Missing', 'Changed'];
 

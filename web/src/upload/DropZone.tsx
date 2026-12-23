@@ -5,7 +5,7 @@ import type { LibraryConfig } from '../library/types';
 import { type Entry, useUpload } from './context';
 import { isArchive } from './send';
 
-const supported = /\.(stl|3mf|gcode)$/i;
+const supported = /\.(stl|3mf|gcode|scad)$/i;
 
 const readFile = (entry: FileSystemFileEntry) =>
   new Promise<File>((resolve, reject) => entry.file(resolve, reject));

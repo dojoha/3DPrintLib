@@ -301,7 +301,7 @@ public sealed class PrintHistoryService(
         var matches = found.Items.Where(f =>
             string.Equals(Stem(f.Name), stem, StringComparison.OrdinalIgnoreCase)
             || string.Equals(Stem(f.RelativePath[(f.RelativePath.LastIndexOf('/') + 1)..]), stem, StringComparison.OrdinalIgnoreCase)).ToList();
-        return matches.FirstOrDefault(f => f.Format != ModelFormat.Gcode) ?? matches.FirstOrDefault();
+        return matches.FirstOrDefault(f => f.Format is not (ModelFormat.Gcode or ModelFormat.Scad)) ?? matches.FirstOrDefault();
     }
 
     /// <summary>"Teil.gcode.3mf", "Teil.3mf" and "Teil" all give "Teil".</summary>

@@ -88,7 +88,9 @@ public sealed class FilesController(
 
         Response.Headers.XContentTypeOptions = "nosniff";
         Response.Headers.CacheControl = "private, no-store";
-        var type = entry.Name.EndsWith(".stl", StringComparison.OrdinalIgnoreCase) ? "model/stl" : "model/3mf";
+        var type = entry.Name.EndsWith(".stl", StringComparison.OrdinalIgnoreCase) ? "model/stl"
+            : entry.Name.EndsWith(".scad", StringComparison.OrdinalIgnoreCase) ? "application/x-openscad"
+            : "model/3mf";
         return File(content, type, entry.Name);
     }
 

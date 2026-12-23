@@ -41,12 +41,15 @@ it('closes the dialog at once and shows the progress and the duplicates below th
     </UploadProvider>,
   );
 
-  await userEvent.upload(screen.getByLabelText('Dateien (STL, 3MF, G-Code, ZIP, RAR, 7Z)'), [
-    new File(['1'], 'a.stl'),
-    new File(['2'], 'b.stl'),
-    new File(['3'], 'c.3mf'),
-    new File(['4'], 'notiz.txt'),
-  ]);
+  await userEvent.upload(
+    screen.getByLabelText('Dateien (STL, 3MF, G-Code, OpenSCAD, ZIP, RAR, 7Z)'),
+    [
+      new File(['1'], 'a.stl'),
+      new File(['2'], 'b.stl'),
+      new File(['3'], 'c.3mf'),
+      new File(['4'], 'notiz.txt'),
+    ],
+  );
   expect(screen.getByText('3 Dateien ausgewählt:')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Hochladen starten' }));
 

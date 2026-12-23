@@ -138,7 +138,8 @@
     "printerHost": "Die Adresse ist ungültig. Erlaubt sind IP-Adresse oder Rechnername ohne http://.",
     "printerSerial": "Die Seriennummer ist ungültig (Buchstaben und Ziffern).",
     "printerCode": "Der Zugangscode ist ungültig (Buchstaben und Ziffern).",
-    "printerOwner": "Die E-Mail-Adresse des Kontos ist ungültig."
+    "printerOwner": "Die E-Mail-Adresse des Kontos ist ungültig.",
+    "scadInvalid": "Die OpenSCAD-Datei ist leer oder kein Text."
   },
   "common": {
     "language": "Sprache",
@@ -376,7 +377,7 @@
   "uploadDialog": {
     "title": "Hochladen",
     "target": "Zielordner (leer = oberste Ebene)",
-    "files": "Dateien (STL, 3MF, G-Code, ZIP, RAR, 7Z)",
+    "files": "Dateien (STL, 3MF, G-Code, OpenSCAD, ZIP, RAR, 7Z)",
     "orFolder": "oder ein ganzer Ordner",
     "ignored_one": "{{count}} Datei mit anderem Format wird ausgelassen.",
     "ignored_other": "{{count}} Dateien mit anderem Format werden ausgelassen.",

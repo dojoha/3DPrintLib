@@ -135,7 +135,7 @@ export default function FilePage() {
               <>
                 <div className="model-layout">
                   <div>
-                    {config && file.format !== 'Gcode' && (
+                    {config && file.format !== 'Gcode' && file.format !== 'Scad' && (
                       <ModelViewer
                         file={file}
                         warningMegabytes={config.previewWarningMegabytes}
@@ -155,7 +155,7 @@ export default function FilePage() {
                         <button type="button" onClick={() => void download()}>
                           {t('file.download')}
                         </button>
-                        {file.format !== 'Gcode' && (
+                        {file.format !== 'Gcode' && file.format !== 'Scad' && (
                           <button type="button" onClick={() => void openInOrca()}>
                             {t('file.openInOrca')}
                           </button>

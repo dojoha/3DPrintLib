@@ -138,7 +138,8 @@
     "printerHost": "The address is invalid. Use an IP address or host name without http://.",
     "printerSerial": "The serial number is invalid (letters and digits).",
     "printerCode": "The access code is invalid (letters and digits).",
-    "printerOwner": "The e-mail address of the account is invalid."
+    "printerOwner": "The e-mail address of the account is invalid.",
+    "scadInvalid": "The OpenSCAD file is empty or not text."
   },
   "common": {
     "language": "Language",
@@ -376,7 +377,7 @@
   "uploadDialog": {
     "title": "Upload",
     "target": "Target folder (empty = top level)",
-    "files": "Files (STL, 3MF, G-code, ZIP, RAR, 7Z)",
+    "files": "Files (STL, 3MF, G-code, OpenSCAD, ZIP, RAR, 7Z)",
     "orFolder": "or a whole folder",
     "ignored_one": "{{count}} file of another format is left out.",
     "ignored_other": "{{count}} files of another format are left out.",

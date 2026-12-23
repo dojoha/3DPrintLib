@@ -469,7 +469,7 @@ public sealed class LibraryService(
     public async Task<ArchiveEntry> PrepareSlicerOpenAsync(Guid id, CancellationToken cancellationToken)
     {
         var file = await GetAsync(id, cancellationToken);
-        return file.Format == ModelFormat.Gcode
+        return file.Format is ModelFormat.Gcode or ModelFormat.Scad
             ? throw new AppException(ErrorKind.Invalid, "orcaOnlyModels", "In OrcaSlicer öffnen geht nur mit STL- und 3MF-Dateien.")
             : new ArchiveEntry(file.RootKey, file.RelativePath, file.RelativePath[(file.RelativePath.LastIndexOf('/') + 1)..]);
     }

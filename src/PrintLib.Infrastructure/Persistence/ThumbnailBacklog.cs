@@ -28,6 +28,6 @@ internal sealed class ThumbnailBacklog(AppDbContext db) : IThumbnailBacklog
             .ExecuteUpdateAsync(set => set.SetProperty(f => f.ThumbnailFailed, true), cancellationToken);
 
     private IQueryable<LibraryFile> Pending(long maximumBytes) =>
-        db.Files.AsNoTracking().Where(f => f.ThumbnailVersion == null && !f.ThumbnailFailed && f.Format != ModelFormat.Gcode
+        db.Files.AsNoTracking().Where(f => f.ThumbnailVersion == null && !f.ThumbnailFailed && f.Format != ModelFormat.Gcode && f.Format != ModelFormat.Scad
             && f.Status == FileStatus.Available && f.SizeBytes <= maximumBytes);
 }

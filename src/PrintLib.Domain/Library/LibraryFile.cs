@@ -5,6 +5,9 @@ public enum ModelFormat
     Stl,
     ThreeMf,
     Gcode,
+
+    /// <summary>OpenSCAD source code.</summary>
+    Scad,
 }
 
 /// <summary>How far the user got with a model; independent of whether the file is there.</summary>
