@@ -185,12 +185,14 @@ public sealed class LibraryApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     public async Task TheSlicerGetsAStlModelThroughAShortLivedAddress()
     {
         using var client = await NewUserAsync();
-        var (_, uploaded) = await UploadAsync(client, TestModels.BinaryStl(), "teil.stl");
+        // The name is unique, because the library renames a duplicate ("teil (4).stl").
+        var name = $"slicer-{Guid.NewGuid():N}.stl";
+        var (_, uploaded) = await UploadAsync(client, TestModels.BinaryStl(), name);
 
         var response = await client.PostAsync(new Uri($"/api/files/{uploaded.File!.Id}/slicer-link", UriKind.Relative), null, Ct);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var link = (await response.Content.ReadFromJsonAsync<SlicerLinkDto>(Json, Ct))!;
-        link.Path.Should().EndWith("/teil.stl");
+        link.Path.Should().EndWith($"/{name}");
 
         // The slicer cannot sign in; the address itself is the proof.
         using var anonymous = api.Factory.CreateClient();
