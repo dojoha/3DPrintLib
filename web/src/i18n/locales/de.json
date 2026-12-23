@@ -845,5 +845,14 @@
     "fileCount_one": "ok, {{count}} Datei im Hauptverzeichnis",
     "fileCount_other": "ok, {{count}} Dateien im Hauptverzeichnis",
     "timeout": "keine Antwort in 10 Sekunden. Prüfe Adresse, LAN-Modus und Zugangscode."
+  },
+  "imageViewer": {
+    "zoom": "Zoomstufe",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Einpassen",
+    "original": "Originalgröße",
+    "download": "Herunterladen",
+    "loading": "Bild wird geladen …"
   }
 }

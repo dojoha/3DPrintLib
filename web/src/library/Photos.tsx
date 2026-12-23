@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { api, authorized, failure } from '../api';
 import { formatDateTime } from '../i18n/format';
+import ImageViewer from '../components/ImageViewer';
 import { toJpeg, useAuthorizedImage } from '../photo';
 
 interface Photo {
@@ -19,20 +20,23 @@ function Picture({
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
-  const url = useAuthorizedImage(`/api/files/${fileId}/photos/${photo.id}`);
+  const path = `/api/files/${fileId}/photos/${photo.id}`;
+  const [open, setOpen] = useState(false);
+  const url = useAuthorizedImage(path);
   const alt = t('file.photoAlt', { date: formatDateTime(photo.createdAtUtc) });
   return (
     <li>
       {url ? (
-        <a href={url} target="_blank" rel="noreferrer">
+        <button type="button" className="picture-button" onClick={() => setOpen(true)}>
           <img src={url} alt={alt} />
-        </a>
+        </button>
       ) : (
         <span className="gallery-wait" />
       )}
       <button type="button" onClick={onDelete}>
         {t('file.deletePhoto')}
       </button>
+      {open && <ImageViewer path={path} name={alt} onClose={() => setOpen(false)} />}
     </li>
   );
 }

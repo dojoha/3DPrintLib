@@ -845,5 +845,14 @@
     "fileCount_one": "ok, {{count}} file in the main folder",
     "fileCount_other": "ok, {{count}} files in the main folder",
     "timeout": "no answer within 10 seconds. Check address, LAN mode and access code."
+  },
+  "imageViewer": {
+    "zoom": "Zoom level",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "original": "Original size",
+    "download": "Download",
+    "loading": "Loading picture …"
   }
 }

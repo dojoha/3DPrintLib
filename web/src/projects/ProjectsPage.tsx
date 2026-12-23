@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { api, authorized, failure } from '../api';
 import i18n from '../i18n';
 import CardMenu from '../components/CardMenu';
+import ImageViewer from '../components/ImageViewer';
 import SplitPane from '../components/SplitPane';
 import Tree, { type TreeNode } from '../components/Tree';
 import type { ArchiveLink, Category } from '../library/types';
@@ -58,6 +59,7 @@ export default function ProjectsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [picking, setPicking] = useState(false);
+  const [viewing, setViewing] = useState<ProjectFile | null>(null);
   const files = useRef<HTMLInputElement>(null);
   const directory = useRef<HTMLInputElement>(null);
   const { start, state } = useUpload();
@@ -667,6 +669,10 @@ export default function ProjectsPage() {
                     />
                     {file.modelId ? (
                       <Link to={`/dateien/${file.modelId}`}>{content}</Link>
+                    ) : file.isImage ? (
+                      <button type="button" className="card" onClick={() => setViewing(file)}>
+                        {content}
+                      </button>
                     ) : (
                       <div className="card">{content}</div>
                     )}
@@ -699,6 +705,14 @@ export default function ProjectsPage() {
           </>
         )}
       </SplitPane>
+
+      {viewing && project && (
+        <ImageViewer
+          path={`/api/projects/${project.id}/files/${viewing.id}/content`}
+          name={viewing.name}
+          onClose={() => setViewing(null)}
+        />
+      )}
 
       {picking && project && (
         <LibraryPicker

@@ -755,3 +755,65 @@ form .edit-layout fieldset label:not(.field label) {
   list-style: none;
   padding: 0;
 }
+
+dialog.viewer {
+  width: 96vw;
+  height: 94vh;
+  max-width: none;
+  max-height: none;
+  padding: 0.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+dialog.viewer[open] {
+  display: flex;
+}
+
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.viewer-bar h2 {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.viewer-bar output {
+  min-width: 4ch;
+  text-align: center;
+}
+
+.viewer-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+}
+
+.viewer-stage img {
+  display: block;
+  max-width: none;
+  cursor: zoom-in;
+}
+
+.viewer-stage img.fit {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.picture-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  width: 100%;
+  cursor: zoom-in;
+}
