@@ -61,7 +61,7 @@ if [ "$skip_checks" -eq 0 ]; then
   echo "== Checks =="
   dotnet format PrintLib.slnx --verify-no-changes
   dotnet build PrintLib.slnx -c Release --nologo
-  dotnet test PrintLib.slnx -c Release --no-build --nologo
+  dotnet test PrintLib.slnx -c Release --no-build
   (cd web && npm ci --silent && npm run lint && npm run format:check && npm test -- --run && npm run build)
 fi
 
